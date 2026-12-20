@@ -19,3 +19,6 @@ dist-ssr/
 .vscode/*
 !.vscode/extensions.json
 Thumbs.db
+
+.vercel
+.env*
