@@ -1,0 +1,191 @@
+import { SEED_ORDERS } from '../data/seedData';
+import { storage, generateId } from './storage';
+import { productService } from './productService';
+import { couponService } from './couponService';
+import { activityLogService } from './activityLogService';
+
+const KEY = 'orders';
+
+function nextOrderCode(orders) {
+  const nums = orders
+    .map((o) => {
+      const m = /^PV-(\d+)$/i.exec(o.orderCode || '');
+      return m ? parseInt(m[1], 10) : 1000;
+    })
+    .filter((n) => !Number.isNaN(n));
+  const maxNum = nums.length ? Math.max(...nums) : 1000;
+  return `PV-${maxNum + 1}`;
+}
+
+export const orderService = {
+  getAll() {
+    const list = storage.get(KEY, SEED_ORDERS);
+    return [...list].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  },
+
+  findByCodeOrPhone(query) {
+    const clean = String(query || '').trim().toLowerCase();
+    if (!clean) return [];
+    const digitsOnly = clean.replace(/\D/g, '');
+    return this.getAll().filter((o) => {
+      const codeMatch = o.orderCode.toLowerCase() === clean;
+      const phoneMatch =
+        digitsOnly.length >= 8 &&
+        (o.customer.phone.replace(/\D/g, '') === digitsOnly ||
+          (o.customer.backupPhone || '').replace(/\D/g, '') === digitsOnly);
+      return codeMatch || phoneMatch;
+    });
+  },
+
+  create(payload) {
+    const list = this.getAll();
+    const order = {
+      id: generateId('ord'),
+      orderCode: nextOrderCode(list),
+      createdAt: new Date().toISOString(),
+      status: 'pending',
+      rejectionReason: '',
+      ...payload,
+    };
+    const updated = [order, ...list];
+    storage.set(KEY, updated);
+    if (order.couponCode) {
+      couponService.incrementUsage(order.couponCode);
+    }
+    return order;
+  },
+
+  approve(id) {
+    const list = this.getAll();
+    const target = list.find((o) => o.id === id);
+    if (!target) return null;
+
+    const shouldDeduct = target.status !== 'approved' && target.status !== 'shipped';
+    const updated = list.map((o) =>
+      o.id === id ? { ...o, status: 'approved', rejectionReason: '' } : o
+    );
+    storage.set(KEY, updated);
+
+    if (shouldDeduct) {
+      productService.deductStock(target.items);
+    }
+
+    activityLogService.log({
+      entity: 'order',
+      action: 'تأكيد طلب',
+      summary: `تمت الموافقة على الطلب ${target.orderCode} (${target.customer.fullName}) وخصم المخزون`,
+      oldValue: target.status,
+      newValue: 'approved',
+    });
+
+    return updated.find((o) => o.id === id);
+  },
+
+  markShipped(id) {
+    const list = this.getAll();
+    const target = list.find((o) => o.id === id);
+    if (!target) return null;
+
+    const shouldDeduct = target.status === 'pending' || target.status === 'rejected';
+    const updated = list.map((o) =>
+      o.id === id ? { ...o, status: 'shipped', rejectionReason: '' } : o
+    );
+    storage.set(KEY, updated);
+
+    if (shouldDeduct) {
+      productService.deductStock(target.items);
+    }
+
+    activityLogService.log({
+      entity: 'order',
+      action: 'شحن طلب',
+      summary: `تم تحديث حالة الطلب ${target.orderCode} إلى تم الشحن`,
+      oldValue: target.status,
+      newValue: 'shipped',
+    });
+
+    return updated.find((o) => o.id === id);
+  },
+
+  reject(id, reason) {
+    const list = this.getAll();
+    const target = list.find((o) => o.id === id);
+    if (!target) return null;
+
+    const cleanReason = String(reason || '').trim();
+    const updated = list.map((o) =>
+      o.id === id ? { ...o, status: 'rejected', rejectionReason: cleanReason } : o
+    );
+    storage.set(KEY, updated);
+
+    activityLogService.log({
+      entity: 'order',
+      action: 'رفض طلب',
+      summary: `تم رفض الطلب ${target.orderCode}: ${cleanReason}`,
+      oldValue: target.status,
+      newValue: 'rejected',
+    });
+
+    return updated.find((o) => o.id === id);
+  },
+
+  exportApprovedCSV(orders) {
+    const exportList = orders.filter((o) => o.status === 'approved' || o.status === 'shipped');
+    const headers = [
+      'كود الطلب',
+      'التاريخ',
+      'الحالة',
+      'اسم العميلة',
+      'رقم الهاتف',
+      'هاتف احتياطي',
+      'المحافظة',
+      'المدينة / المنطقة',
+      'العنوان التفصيلي',
+      'المنتجات',
+      'طريقة الدفع',
+      'مرسل التحويل',
+      'المجموع الفرعي',
+      'الخصم',
+      'الشحن',
+      'الإجمالي (ج.م)',
+      'ملاحظات',
+    ];
+
+    const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+    const rows = exportList.map((o) => [
+      o.orderCode,
+      new Date(o.createdAt).toLocaleString('ar-EG'),
+      o.status === 'shipped' ? 'تم الشحن' : 'تم التأكيد',
+      o.customer.fullName,
+      o.customer.phone,
+      o.customer.backupPhone || '-',
+      o.customer.governorate,
+      o.customer.city,
+      o.customer.address,
+      o.items.map((i) => `${i.name} × ${i.quantity}`).join(' | '),
+      o.payment.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash',
+      o.payment.senderIdentifier,
+      o.subtotal,
+      o.discount,
+      o.shippingFee,
+      o.total,
+      o.customer.notes || '-',
+    ]);
+
+    const csvContent =
+      '\uFEFF' + [headers, ...rows].map((row) => row.map(escapeCsv).join(',')).join('\r\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `piovera-approved-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    return exportList.length;
+  },
+};
