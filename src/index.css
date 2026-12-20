@@ -38,6 +38,10 @@
   [role="button"] {
     cursor: pointer;
   }
+
+  section[id] {
+    scroll-margin-top: 7.5rem;
+  }
 }
 
 /* Refined custom scrollbar */
