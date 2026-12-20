@@ -1,0 +1,533 @@
+import { useRef, useState } from 'react';
+import {
+  Plus,
+  Edit3,
+  Trash2,
+  Check,
+  X,
+  Upload,
+  DollarSign,
+} from 'lucide-react';
+import Badge from '../common/Badge';
+import Button from '../common/Button';
+import Modal from '../common/Modal';
+import { useStore } from '../../context/StoreContext';
+import { formatCurrency, PRODUCT_STATUS_META } from '../../utils/formatters';
+
+const EMPTY_FORM = {
+  name: '',
+  englishName: '',
+  categoryId: '',
+  shortDescription: '',
+  fullDescription: '',
+  ingredients: '',
+  usage: '',
+  hairType: 'جميع أنواع الشعر',
+  size: '200 مل',
+  price: '',
+  oldPrice: '',
+  stock: 15,
+  badge: '',
+  status: 'approved',
+  image: '/images/product-serum.jpg',
+};
+
+export default function ProductsManager() {
+  const { products, categories, createProduct, updateProduct, deleteProduct, addToast } = useStore();
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState(EMPTY_FORM);
+
+  // Quick Inline Price Update state
+  const [inlinePriceId, setInlinePriceId] = useState(null);
+  const [inlinePrice, setInlinePrice] = useState('');
+  const [inlineOldPrice, setInlineOldPrice] = useState('');
+
+  const fileInputRef = useRef(null);
+
+  const catMap = new Map(categories.map((c) => [c.id, c.name]));
+
+  const openCreate = () => {
+    setEditingId(null);
+    setForm({
+      ...EMPTY_FORM,
+      categoryId: categories[0]?.id || '',
+    });
+    setModalOpen(true);
+  };
+
+  const openEdit = (product) => {
+    setEditingId(product.id);
+    setForm({
+      name: product.name,
+      englishName: product.englishName || '',
+      categoryId: product.categoryId,
+      shortDescription: product.shortDescription || '',
+      fullDescription: product.fullDescription || '',
+      ingredients: (product.ingredients || []).join('\n'),
+      usage: (product.usage || []).join('\n'),
+      hairType: product.hairType || '',
+      size: product.size || '',
+      price: String(product.price),
+      oldPrice: product.oldPrice ? String(product.oldPrice) : '',
+      stock: product.stock,
+      badge: product.badge || '',
+      status: product.status || 'approved',
+      image: product.image || '/images/product-serum.jpg',
+    });
+    setModalOpen(true);
+  };
+
+  const handleImageUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setForm((prev) => ({ ...prev, image: String(reader.result || prev.image) }));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveProduct = (e) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.price) {
+      addToast('يرجى إدخال اسم المنتج والسعر', 'error');
+      return;
+    }
+
+    const payload = {
+      ...form,
+      price: Number(form.price),
+      oldPrice: form.oldPrice ? Number(form.oldPrice) : null,
+      stock: Number(form.stock) || 0,
+      ingredients: form.ingredients
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      usage: form.usage
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      gallery: [form.image],
+    };
+
+    if (editingId) {
+      updateProduct(editingId, payload);
+      addToast('تم تحديث المنتج بنجاح');
+    } else {
+      createProduct(payload);
+      addToast('تمت إضافة المنتج بنجاح');
+    }
+    setModalOpen(false);
+  };
+
+  const startInlinePrice = (p) => {
+    setInlinePriceId(p.id);
+    setInlinePrice(String(p.price));
+    setInlineOldPrice(p.oldPrice ? String(p.oldPrice) : '');
+  };
+
+  const saveInlinePrice = (id) => {
+    const priceNum = Number(inlinePrice);
+    if (!priceNum || priceNum <= 0) {
+      addToast('أدخلي سعراً صالحاً أكبر من صفر', 'error');
+      return;
+    }
+    const oldNum = inlineOldPrice ? Number(inlineOldPrice) : null;
+    updateProduct(id, { price: priceNum, oldPrice: oldNum });
+    setInlinePriceId(null);
+    addToast('تم تحديث السعر وانعكس فوراً في المتجر');
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-3xl bg-white border border-[#E5DACB] p-5 shadow-xs">
+        <div>
+          <h2 className="text-base font-extrabold text-[#2A1F1A]">
+            إدارة المنتجات وسير عمل الاعتماد ({products.length})
+          </h2>
+          <p className="text-xs text-[#7C6A5F] mt-0.5">
+            المنتجات بحالة «معروض للعملاء» فقط تظهر في المتجر العام. يمكنك تعديل الأسعار فورياً من الجدول.
+          </p>
+        </div>
+        <Button variant="primary" onClick={openCreate}>
+          <Plus className="w-4 h-4 text-[#D4B483]" />
+          <span>إضافة منتج جديد</span>
+        </Button>
+      </div>
+
+      {/* Products Table */}
+      <div className="rounded-3xl bg-white border border-[#E5DACB] shadow-xs overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-right border-collapse min-w-[840px]">
+            <thead>
+              <tr className="bg-[#FAF7F2] text-xs font-bold text-[#7C6A5F] border-b border-[#EAE0D2]">
+                <th className="py-3.5 px-4">المنتج</th>
+                <th className="py-3.5 px-4">التصنيف</th>
+                <th className="py-3.5 px-4">السعر (تعديل سريع)</th>
+                <th className="py-3.5 px-4">المخزون</th>
+                <th className="py-3.5 px-4">حالة العرض والاعتماد</th>
+                <th className="py-3.5 px-4 text-center">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F0E8DC] text-sm">
+              {products.map((product) => {
+                const isEditingPrice = inlinePriceId === product.id;
+                const statusMeta =
+                  PRODUCT_STATUS_META[product.status] || PRODUCT_STATUS_META.pending;
+
+                return (
+                  <tr key={product.id} className="hover:bg-[#FAF7F2]/70 transition-colors">
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="w-12 h-14 rounded-xl object-cover bg-[#F4EFE6] border border-[#EAE0D2] shrink-0"
+                        />
+                        <div>
+                          <p className="font-bold text-[#2A1F1A]">{product.name}</p>
+                          <p className="text-xs text-[#8C7A6E]">{product.size}</p>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-4 text-xs font-semibold text-[#5E4D44]">
+                      {catMap.get(product.categoryId) || 'غير مصنف'}
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      {isEditingPrice ? (
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            value={inlinePrice}
+                            onChange={(e) => setInlinePrice(e.target.value)}
+                            placeholder="السعر"
+                            className="w-20 rounded-lg border border-[#B9935A] px-2 py-1 text-xs font-bold bg-white"
+                          />
+                          <input
+                            type="number"
+                            value={inlineOldPrice}
+                            onChange={(e) => setInlineOldPrice(e.target.value)}
+                            placeholder="قبل الخصم"
+                            className="w-20 rounded-lg border border-[#DDD0BC] px-2 py-1 text-xs bg-white"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => saveInlinePrice(product.id)}
+                            className="p-1.5 rounded-lg bg-[#4E634E] text-white hover:bg-[#3E503E]"
+                            title="حفظ السعر"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setInlinePriceId(null)}
+                            className="p-1.5 rounded-lg bg-[#EAE0D2] text-[#4A3931]"
+                            title="إلغاء"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => startInlinePrice(product)}
+                          className="group inline-flex items-center gap-2 rounded-xl px-2.5 py-1.5 hover:bg-[#FAF4E8] border border-transparent hover:border-[#D4B483] transition-all text-right"
+                          title="اضغطي للتعديل السريع للسعر"
+                        >
+                          <div>
+                            <p className="font-extrabold text-[#2A1F1A]">
+                              {formatCurrency(product.price)}
+                            </p>
+                            {product.oldPrice && product.oldPrice > product.price && (
+                              <p className="text-[11px] text-[#9E8D7F] line-through">
+                                {formatCurrency(product.oldPrice)}
+                              </p>
+                            )}
+                          </div>
+                          <DollarSign className="w-3.5 h-3.5 text-[#93703D] opacity-50 group-hover:opacity-100" />
+                        </button>
+                      )}
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      <Badge tone={product.stock === 0 ? 'danger' : product.stock <= 5 ? 'warning' : 'success'}>
+                        {product.stock === 0 ? 'نفدت الكمية' : `${product.stock} قطعة`}
+                      </Badge>
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={product.status}
+                          onChange={(e) => {
+                            updateProduct(product.id, { status: e.target.value });
+                            addToast('تم تحديث حالة عرض المنتج');
+                          }}
+                          className="rounded-xl border border-[#DDD0BC] bg-white px-2.5 py-1.5 text-xs font-bold text-[#2A1F1A] focus:outline-none focus:ring-2 focus:ring-[#B9935A]/40"
+                        >
+                          <option value="approved">معروض للعملاء (Approved)</option>
+                          <option value="pending">قيد المراجعة (Pending)</option>
+                          <option value="hidden">مخفي (Hidden)</option>
+                        </select>
+                        <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(product)}
+                          className="p-2 rounded-xl text-[#4A3931] hover:bg-[#EAE0D2] transition-colors"
+                          title="تعديل المنتج"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (window.confirm(`هل أنتِ متأكدة من حذف "${product.name}"؟`)) {
+                              deleteProduct(product.id);
+                              addToast('تم حذف المنتج');
+                            }
+                          }}
+                          className="p-2 rounded-xl text-[#A63A3A] hover:bg-[#FCEAEA] transition-colors"
+                          title="حذف المنتج"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Add / Edit Product Modal */}
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editingId ? 'تعديل بيانات المنتج' : 'إضافة منتج جديد'}
+        maxWidth="max-w-3xl"
+      >
+        <form onSubmit={handleSaveProduct} className="p-5 sm:p-7 space-y-4">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">اسم المنتج (بالعربية) *</label>
+              <input
+                type="text"
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3.5 py-2.5 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">الاسم بالإنجليزية</label>
+              <input
+                type="text"
+                dir="ltr"
+                value={form.englishName}
+                onChange={(e) => setForm({ ...form, englishName: e.target.value })}
+                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3.5 py-2.5 text-sm text-right"
+              />
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-4 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">التصنيف *</label>
+              <select
+                value={form.categoryId}
+                onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3 py-2.5 text-sm"
+              >
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">السعر الحالي (ج.م) *</label>
+              <input
+                type="number"
+                required
+                min="1"
+                value={form.price}
+                onChange={(e) => setForm({ ...form, price: e.target.value })}
+                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3 py-2.5 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">السعر قبل الخصم</label>
+              <input
+                type="number"
+                min="0"
+                value={form.oldPrice}
+                onChange={(e) => setForm({ ...form, oldPrice: e.target.value })}
+                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3 py-2.5 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">الكمية بالمخزون *</label>
+              <input
+                type="number"
+                min="0"
+                value={form.stock}
+                onChange={(e) => setForm({ ...form, stock: e.target.value })}
+                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3 py-2.5 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">الحجم</label>
+              <input
+                type="text"
+                value={form.size}
+                onChange={(e) => setForm({ ...form, size: e.target.value })}
+                placeholder="مثال: 200 مل"
+                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3 py-2.5 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">شارة مميزة (Badge)</label>
+              <input
+                type="text"
+                value={form.badge}
+                onChange={(e) => setForm({ ...form, badge: e.target.value })}
+                placeholder="مثال: الأكثر مبيعاً"
+                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3 py-2.5 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">حالة الاعتماد</label>
+              <select
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value })}
+                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3 py-2.5 text-sm"
+              >
+                <option value="approved">معروض للعملاء (Approved)</option>
+                <option value="pending">قيد المراجعة (Pending)</option>
+                <option value="hidden">مخفي (Hidden)</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Image URL or Upload */}
+          <div className="rounded-2xl bg-[#F4EFE6] border border-[#E5DACB] p-4 flex flex-col sm:flex-row items-center gap-4">
+            <img
+              src={form.image}
+              alt="معاينة المنتج"
+              className="w-20 h-24 rounded-xl object-cover bg-white border border-[#DDD0BC] shrink-0"
+            />
+            <div className="flex-1 w-full space-y-2">
+              <label className="block text-xs font-bold text-[#2A1F1A]">
+                رابط صورة المنتج أو رفع صورة من جهازك
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={form.image}
+                  onChange={(e) => setForm({ ...form, image: e.target.value })}
+                  className="flex-1 rounded-xl border border-[#DDD0BC] bg-white px-3 py-2 text-xs"
+                />
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="hidden"
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>رفع</span>
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[#2A1F1A] mb-1">وصف مختصر</label>
+            <input
+              type="text"
+              value={form.shortDescription}
+              onChange={(e) => setForm({ ...form, shortDescription: e.target.value })}
+              className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3.5 py-2.5 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[#2A1F1A] mb-1">الوصف الكامل</label>
+            <textarea
+              rows={2}
+              value={form.fullDescription}
+              onChange={(e) => setForm({ ...form, fullDescription: e.target.value })}
+              className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3.5 py-2.5 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[#2A1F1A] mb-1">نوع الشعر المناسب</label>
+            <input
+              type="text"
+              value={form.hairType}
+              onChange={(e) => setForm({ ...form, hairType: e.target.value })}
+              className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3.5 py-2.5 text-sm"
+            />
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">
+                المكونات الفعّالة (كل مكوّن في سطر)
+              </label>
+              <textarea
+                rows={3}
+                value={form.ingredients}
+                onChange={(e) => setForm({ ...form, ingredients: e.target.value })}
+                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3.5 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">
+                طريقة الاستخدام (كل خطوة في سطر)
+              </label>
+              <textarea
+                rows={3}
+                value={form.usage}
+                onChange={(e) => setForm({ ...form, usage: e.target.value })}
+                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3.5 py-2 text-xs"
+              />
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-[#EAE0D2] flex items-center justify-end gap-2.5">
+            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>
+              إلغاء
+            </Button>
+            <Button type="submit" variant="primary">
+              {editingId ? 'حفظ التعديلات' : 'إضافة المنتج'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
