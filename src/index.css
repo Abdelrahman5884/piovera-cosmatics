@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", "Tajawal", system-ui, -apple-system, sans-serif;
+  --font-display: "Cairo", "Tajawal", sans-serif;
+  --font-serif-en: "Cormorant Garamond", Georgia, serif;
+
+  /* Luxury Cosmetic Palette */
+  --color-ivory: #FAF7F2;
+  --color-cream: #F4EFE6;
+  --color-sand: #EAE0D2;
+  --color-sand-deep: #DDD0BC;
+  --color-espresso: #2A1F1A;
+  --color-espresso-soft: #4A3931;
+  --color-muted: #7C6A5F;
+  --color-gold: #B9935A;
+  --color-gold-light: #D4B483;
+  --color-gold-dark: #93703D;
+  --color-sage: #5E6F5E;
+  --color-sage-soft: #E9EFE8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-ivory);
+    color: var(--color-espresso);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--color-ivory);
+    color: var(--color-espresso);
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+/* Refined custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F4EFE6;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D2C3AE;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B9935A;
+}
+
+/* Luxury glass utility */
+.glass-ivory {
+  background: rgba(250, 247, 242, 0.84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.luxury-shadow {
+  box-shadow: 0 18px 45px -20px rgba(42, 31, 26, 0.14), 0 4px 14px -6px rgba(42, 31, 26, 0.06);
+}
+
+.luxury-shadow-hover {
+  box-shadow: 0 26px 60px -20px rgba(42, 31, 26, 0.2), 0 8px 20px -8px rgba(185, 147, 90, 0.18);
+}
