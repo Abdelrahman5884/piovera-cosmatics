@@ -2,6 +2,9 @@
 
 A luxury Arabic (RTL), mobile-first hair care cosmetics storefront and Super Admin dashboard for **Piovera Cosmatics**, built with **React (Vite)**, **Tailwind CSS v4**, **Framer Motion**, **React Router**, and **Lucide Icons**.
 
+- **Live Production URL:** https://piovera-cosmatics.vercel.app
+- **GitHub Repository:** https://github.com/Abdelrahman5884/piovera-cosmatics (auto-deploys to Vercel on every push to `main`)
+
 ---
 
 ## Quick Start
