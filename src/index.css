@@ -5,7 +5,7 @@
   --font-display: "Cairo", "Tajawal", sans-serif;
   --font-serif-en: "Cormorant Garamond", Georgia, serif;
 
-  /* Luxury Cosmetic Palette */
+  /* Luxury Cosmetic Palette harmonized with Piovera Sapphire Crystal Logo */
   --color-ivory: #FAF7F2;
   --color-cream: #F4EFE6;
   --color-sand: #EAE0D2;
@@ -16,6 +16,8 @@
   --color-gold: #B9935A;
   --color-gold-light: #D4B483;
   --color-gold-dark: #93703D;
+  --color-sapphire: #1D4E9E;
+  --color-sapphire-light: #4B83E2;
   --color-sage: #5E6F5E;
   --color-sage-soft: #E9EFE8;
 }
@@ -32,6 +34,7 @@
     overflow-x: hidden;
     background-color: var(--color-ivory);
     color: var(--color-espresso);
+    -webkit-tap-highlight-color: transparent;
   }
 
   button,
@@ -42,6 +45,15 @@
   section[id] {
     scroll-margin-top: 7.5rem;
   }
+}
+
+/* Hide scrollbars cleanly for horizontal filter rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Refined custom scrollbar */
@@ -63,17 +75,59 @@
   background: #B9935A;
 }
 
-/* Luxury glass utility */
+/* Luxury glass & depth utilities */
 .glass-ivory {
-  background: rgba(250, 247, 242, 0.84);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(250, 247, 242, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .luxury-shadow {
-  box-shadow: 0 18px 45px -20px rgba(42, 31, 26, 0.14), 0 4px 14px -6px rgba(42, 31, 26, 0.06);
+  box-shadow: 0 20px 50px -22px rgba(24, 34, 54, 0.16), 0 6px 18px -8px rgba(42, 31, 26, 0.08);
 }
 
 .luxury-shadow-hover {
-  box-shadow: 0 26px 60px -20px rgba(42, 31, 26, 0.2), 0 8px 20px -8px rgba(185, 147, 90, 0.18);
+  box-shadow: 0 30px 70px -20px rgba(29, 78, 158, 0.22), 0 12px 28px -10px rgba(185, 147, 90, 0.24);
+}
+
+/* Kinetic luxury sheen sweep */
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+.animate-shimmer-sweep {
+  animation: shimmerSweep 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Smooth GPU-accelerated marquee for product showcase ribbon */
+@keyframes marqueeRTL {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-slow {
+  display: flex;
+  width: max-content;
+  animation: marqueeRTL 26s linear infinite;
+}
+
+.animate-marquee-slow:hover,
+.animate-marquee-slow:active {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-slow,
+  .animate-shimmer-sweep {
+    animation: none;
+  }
 }

@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useInView } from 'framer-motion';
 import { MoveHorizontal, Sparkles } from 'lucide-react';
 import ScrollReveal from '../common/ScrollReveal';
 import Badge from '../common/Badge';
@@ -13,6 +14,32 @@ export default function BeforeAfterSlider() {
   const [position, setPosition] = useState(52);
   const containerRef = useRef(null);
   const draggingRef = useRef(false);
+  const userInteractedRef = useRef(false);
+  const isInView = useInView(containerRef, { once: true, amount: 0.4 });
+
+  // Automatic cinematic demo sweep when scrolled into view so users immediately feel the motion
+  useEffect(() => {
+    if (!isInView || userInteractedRef.current) return;
+    let frameId;
+    const start = performance.now();
+    const duration = 2200;
+
+    const animateDemo = (now) => {
+      if (userInteractedRef.current) return;
+      const t = Math.min(1, (now - start) / duration);
+      // Smooth sine wave sweep: 52 -> 78 -> 26 -> 52
+      const wave = 52 + Math.sin(t * Math.PI * 2) * 26;
+      setPosition(wave);
+      if (t < 1) {
+        frameId = requestAnimationFrame(animateDemo);
+      } else {
+        setPosition(52);
+      }
+    };
+
+    frameId = requestAnimationFrame(animateDemo);
+    return () => cancelAnimationFrame(frameId);
+  }, [isInView]);
 
   const updateFromClientX = (clientX) => {
     const el = containerRef.current;
@@ -23,6 +50,7 @@ export default function BeforeAfterSlider() {
   };
 
   const handlePointerDown = (e) => {
+    userInteractedRef.current = true;
     draggingRef.current = true;
     e.currentTarget.setPointerCapture?.(e.pointerId);
     updateFromClientX(e.clientX);
@@ -47,7 +75,7 @@ export default function BeforeAfterSlider() {
               <Sparkles className="w-3.5 h-3.5" />
               <span>نتائج ملموسة وموثّقة</span>
             </Badge>
-            <h2 className="mt-3 text-2xl sm:text-4xl font-extrabold text-[#2A1F1A] leading-tight">
+            <h2 className="mt-3 text-2xl sm:text-4xl font-extrabold text-[#1A1F2B] leading-tight">
               شاهدي الفرق الحقيقي قبل وبعد روتين بيوفيرا
             </h2>
             <p className="mt-3 text-sm sm:text-base text-[#6E5C52] leading-relaxed">
@@ -56,18 +84,23 @@ export default function BeforeAfterSlider() {
             </p>
 
             <div className="mt-7 space-y-3.5">
-              {METRICS.map((m) => (
-                <div
+              {METRICS.map((m, idx) => (
+                <motion.div
                   key={m.label}
-                  className="flex items-center gap-4 rounded-2xl bg-[#F4EFE6] border border-[#E6DACB] p-4"
+                  initial={{ opacity: 0, x: 24 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.4 }}
+                  transition={{ duration: 0.55, delay: idx * 0.1 }}
+                  whileHover={{ x: -4 }}
+                  className="flex items-center gap-4 rounded-2xl bg-white border border-[#E6DACB] p-4 shadow-2xs"
                 >
-                  <span className="text-2xl sm:text-3xl font-extrabold text-[#93703D] min-w-[68px]">
+                  <span className="text-2xl sm:text-3xl font-extrabold text-[#1D4E9E] min-w-[68px]">
                     {m.value}
                   </span>
-                  <p className="text-xs sm:text-sm font-medium text-[#4A3931] leading-snug">
+                  <p className="text-xs sm:text-sm font-semibold text-[#3C332F] leading-snug">
                     {m.label}
                   </p>
-                </div>
+                </motion.div>
               ))}
             </div>
           </ScrollReveal>
@@ -107,40 +140,46 @@ export default function BeforeAfterSlider() {
               {/* Labels */}
               <div
                 dir="rtl"
-                className="pointer-events-none absolute top-4 left-4 rounded-full bg-[#2A1F1A]/80 text-[#FAF7F2] backdrop-blur-md px-3.5 py-1.5 text-xs font-bold border border-white/15"
+                className="pointer-events-none absolute top-4 left-4 rounded-full bg-[#1A1F2B]/82 text-[#FAF7F2] backdrop-blur-md px-3.5 py-1.5 text-xs font-bold border border-white/15"
               >
                 قبل الاستخدام
               </div>
               <div
                 dir="rtl"
-                className="pointer-events-none absolute top-4 right-4 rounded-full bg-[#B9935A]/92 text-[#FAF7F2] backdrop-blur-md px-3.5 py-1.5 text-xs font-bold border border-white/25 shadow-sm"
+                className="pointer-events-none absolute top-4 right-4 rounded-full bg-[#1D4E9E]/92 text-[#FAF7F2] backdrop-blur-md px-3.5 py-1.5 text-xs font-bold border border-white/25 shadow-sm"
               >
                 بعد 6 أسابيع ✨
               </div>
 
               {/* Divider Line & Handle */}
               <div
-                className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-white/95 shadow-[0_0_12px_rgba(42,31,26,0.45)]"
+                className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-white/95 shadow-[0_0_14px_rgba(29,78,158,0.6)]"
                 style={{ left: `${position}%` }}
               >
-                <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-[#FAF7F2] border-2 border-[#B9935A] text-[#2A1F1A] shadow-xl flex items-center justify-center">
-                  <MoveHorizontal className="w-5 h-5 text-[#93703D]" />
-                </div>
+                <motion.div
+                  animate={{ scale: [1, 1.08, 1] }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-[#FAF7F2] border-2 border-[#1D4E9E] text-[#1D4E9E] shadow-xl flex items-center justify-center"
+                >
+                  <MoveHorizontal className="w-5 h-5" />
+                </motion.div>
               </div>
 
-              {/* Accessible Range Input Overlay for Keyboard Support */}
               <input
                 type="range"
                 min={4}
                 max={96}
                 value={Math.round(position)}
-                onChange={(e) => setPosition(Number(e.target.value))}
+                onChange={(e) => {
+                  userInteractedRef.current = true;
+                  setPosition(Number(e.target.value));
+                }}
                 aria-label="مقارنة قبل وبعد استخدام منتجات بيوفيرا"
                 className="sr-only"
               />
             </div>
             <p className="mt-3 text-center text-xs text-[#8C7A6E]">
-              اسحبي الفاصل أفقياً لمعاينة الفرق بين الشعر الجاف والهايش والشعر المعالج بروتين بيوفيرا
+              اسحبي الفاصل أفقياً بإصبعك لمعاينة الفرق قبل وبعد استخدام روتين بيوفيرا
             </p>
           </ScrollReveal>
         </div>

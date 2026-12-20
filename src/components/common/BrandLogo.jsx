@@ -1,57 +1,48 @@
-/**
- * ============================================================================
- * PIOVERA COSMATICS — ISOLATED BRAND LOGO COMPONENT
- * ============================================================================
- * HOW TO SWAP IN THE FINAL LOGO LATER (ONE EDIT):
- * 1. Drop your final logo file into: `src/assets/logo.svg` or `src/assets/logo.png`
- * 2. Import it at the top of this file:
- *      import brandLogoImg from '../../assets/logo.png';
- * 3. Replace the temporary geometric mark + wordmark JSX below with:
- *      <img src={brandLogoImg} alt="Piovera Cosmatics" className="h-10 w-auto object-contain" />
- *
- * This component is used across Navbar, Footer, Checkout Confirmation, and Admin Sidebar.
- * ============================================================================
- */
+import { motion } from 'framer-motion';
+import pioveraMark from '../../assets/piovera-mark.png';
 
-export default function BrandLogo({ variant = 'dark', size = 'md', showSubtitle = true, className = '' }) {
+/**
+ * PIOVERA COSMATICS — OFFICIAL BRAND LOGO COMPONENT
+ * Uses the transparent sapphire crystal droplet-P emblem (`src/assets/piovera-mark.png`)
+ * paired with the signature serif wordmark across Navbar, Footer, Intro Curtain,
+ * Checkout Confirmation, and Admin Sidebar.
+ */
+export default function BrandLogo({
+  variant = 'dark',
+  size = 'md',
+  showSubtitle = true,
+  animated = true,
+  className = '',
+}) {
   const isLight = variant === 'light';
   const sizeClasses = {
-    sm: { mark: 'w-8 h-8', title: 'text-lg', sub: 'text-[9px]' },
-    md: { mark: 'w-10 h-10', title: 'text-xl sm:text-2xl', sub: 'text-[10px]' },
-    lg: { mark: 'w-12 h-12', title: 'text-2xl sm:text-3xl', sub: 'text-[11px]' },
-  }[size] || { mark: 'w-10 h-10', title: 'text-xl', sub: 'text-[10px]' };
+    sm: { wrap: 'w-9 h-9', img: 'h-7 w-7', title: 'text-lg', sub: 'text-[9px]' },
+    md: { wrap: 'w-11 h-11 sm:w-12 sm:h-12', img: 'h-9 w-9 sm:h-10 sm:w-10', title: 'text-xl sm:text-2xl', sub: 'text-[10px]' },
+    lg: { wrap: 'w-16 h-16 sm:w-20 sm:h-20', img: 'h-14 w-14 sm:h-16 sm:w-16', title: 'text-3xl sm:text-4xl', sub: 'text-xs' },
+  }[size] || { wrap: 'w-11 h-11', img: 'h-9 w-9', title: 'text-xl', sub: 'text-[10px]' };
 
   return (
-    <div className={`inline-flex items-center gap-3 select-none ${className}`} dir="ltr">
-      {/* Temporary geometric luxury botanical droplet mark */}
-      <div
-        className={`${sizeClasses.mark} relative flex items-center justify-center rounded-full border transition-colors ${
+    <div className={`inline-flex items-center gap-2.5 sm:gap-3 select-none ${className}`} dir="ltr">
+      <motion.div
+        whileHover={animated ? { scale: 1.08, rotate: -3 } : undefined}
+        transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+        className={`${sizeClasses.wrap} relative flex items-center justify-center rounded-2xl shrink-0 ${
           isLight
-            ? 'border-[#D4B483]/50 bg-[#D4B483]/10 text-[#E6C896]'
-            : 'border-[#B9935A]/40 bg-gradient-to-br from-[#FAF7F2] to-[#EAE0D2] text-[#93703D]'
+            ? 'bg-white/10 ring-1 ring-[#6FA3F7]/35 shadow-[0_0_24px_rgba(75,131,226,0.28)]'
+            : 'bg-gradient-to-br from-white via-[#FAF7F2] to-[#EEF3FB] ring-1 ring-[#1D4E9E]/18 shadow-[0_6px_20px_-6px_rgba(29,78,158,0.25)]'
         }`}
       >
-        <svg viewBox="0 0 36 36" fill="none" className="w-6 h-6" aria-hidden="true">
-          <path
-            d="M18 5C18 5 9.5 14.5 9.5 21.5C9.5 26.2 13.3 30 18 30C22.7 30 26.5 26.2 26.5 21.5C26.5 14.5 18 5 18 5Z"
-            stroke="currentColor"
-            strokeWidth="1.4"
-          />
-          <path
-            d="M18 11.5V26.5M18 19.5C15.5 18.2 14 16.5 13.5 14.5M18 22.5C20.5 21.2 22 19.5 22.5 17.5"
-            stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="round"
-          />
-          <circle cx="18" cy="8.5" r="1.1" fill="currentColor" />
-        </svg>
-      </div>
+        <img
+          src={pioveraMark}
+          alt="Piovera Cosmatics Logo"
+          className={`${sizeClasses.img} object-contain drop-shadow-[0_3px_6px_rgba(20,52,115,0.25)]`}
+        />
+      </motion.div>
 
-      {/* Minimal typographic wordmark */}
       <div className="flex flex-col leading-none text-left">
         <span
-          className={`${sizeClasses.title} font-semibold tracking-[0.16em] uppercase ${
-            isLight ? 'text-[#FAF7F2]' : 'text-[#2A1F1A]'
+          className={`${sizeClasses.title} font-semibold tracking-[0.12em] ${
+            isLight ? 'text-[#FAF7F2]' : 'text-[#141D2B]'
           }`}
           style={{ fontFamily: 'var(--font-serif-en)' }}
         >
@@ -59,8 +50,8 @@ export default function BrandLogo({ variant = 'dark', size = 'md', showSubtitle 
         </span>
         {showSubtitle && (
           <span
-            className={`${sizeClasses.sub} mt-1 tracking-[0.28em] uppercase font-medium ${
-              isLight ? 'text-[#D4B483]' : 'text-[#93703D]'
+            className={`${sizeClasses.sub} mt-1 tracking-[0.28em] uppercase font-semibold ${
+              isLight ? 'text-[#9EC2FA]' : 'text-[#2856A8]'
             }`}
           >
             Cosmatics
