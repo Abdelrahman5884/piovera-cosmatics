@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import BrandIntroOverlay from '../components/store/BrandIntroOverlay';
 import ScrollProgressBar from '../components/store/ScrollProgressBar';
 import StoreNavbar from '../components/store/StoreNavbar';
 import HeroSection from '../components/store/HeroSection';
+import ProductKineticShowcase from '../components/store/ProductKineticShowcase';
 import CategoryFilter from '../components/store/CategoryFilter';
 import ProductCard from '../components/store/ProductCard';
 import ProductDetailsModal from '../components/store/ProductDetailsModal';
@@ -60,10 +62,16 @@ export default function HomePage() {
           onQuickInspect={(p) => setSelectedProduct(p)}
         />
 
-        {/* Products Catalog — Clean, concise, zero fluff */}
+        {/* Restored Kinetic Floating Product Showcase Strip (Strict 3-Color Palette) */}
+        <ProductKineticShowcase
+          products={approvedProducts}
+          onSelectProduct={(p) => setSelectedProduct(p)}
+        />
+
+        {/* Products Catalog with Bold 3D Reveal & Layout Morph Filtering */}
         <section
           id="products"
-          className="py-12 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-[#EAE6DF]"
+          className="py-12 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
         >
           <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
@@ -90,18 +98,23 @@ export default function HomePage() {
               </Button>
             </div>
           ) : (
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-              {filteredProducts.map((product, idx) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  index={idx}
-                  categoryName={categoryNameMap.get(product.categoryId)}
-                  onAddToCart={(p) => addItem(p, 1, true)}
-                  onOpenDetails={(p) => setSelectedProduct(p)}
-                />
-              ))}
-            </div>
+            <motion.div
+              layout
+              className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+            >
+              <AnimatePresence mode="popLayout">
+                {filteredProducts.map((product, idx) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    index={idx}
+                    categoryName={categoryNameMap.get(product.categoryId)}
+                    onAddToCart={(p) => addItem(p, 1, true)}
+                    onOpenDetails={(p) => setSelectedProduct(p)}
+                  />
+                ))}
+              </AnimatePresence>
+            </motion.div>
           )}
         </section>
 

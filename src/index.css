@@ -77,5 +77,47 @@
 }
 
 .luxury-shadow-hover {
-  box-shadow: 0 22px 48px -20px rgba(29, 78, 158, 0.18), 0 8px 20px -8px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 26px 56px -18px rgba(29, 78, 158, 0.24), 0 10px 24px -10px rgba(15, 23, 42, 0.12);
+}
+
+/* Smooth GPU-accelerated marquee for kinetic product showcase */
+@keyframes marqueeRTL {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-slow {
+  display: flex;
+  width: max-content;
+  animation: marqueeRTL 26s linear infinite;
+}
+
+.animate-marquee-slow:hover,
+.animate-marquee-slow:active {
+  animation-play-state: paused;
+}
+
+/* Crisp glass light sweep on product hover */
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(250%) skewX(-20deg);
+  }
+}
+
+.animate-shimmer-sweep {
+  animation: shimmerSweep 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-slow,
+  .animate-shimmer-sweep {
+    animation: none;
+  }
 }
