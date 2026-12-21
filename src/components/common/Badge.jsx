@@ -1,18 +1,19 @@
 const TONES = {
-  gold: 'bg-[#B9935A]/14 text-[#8A6633] border-[#B9935A]/30',
-  espresso: 'bg-[#2A1F1A] text-[#FAF7F2] border-[#2A1F1A]',
-  sand: 'bg-[#EAE0D2]/85 text-[#4A3931] border-[#DDD0BC]',
-  success: 'bg-[#E9EFE8] text-[#3B593B] border-[#C7D8C6]',
-  warning: 'bg-[#FDF3DF] text-[#9A6816] border-[#F0D7A5]',
-  danger: 'bg-[#FCEAEA] text-[#A63A3A] border-[#F2C4C4]',
-  info: 'bg-[#EAF1F8] text-[#2A5A8A] border-[#C4DAEE]',
-  neutral: 'bg-[#EFECE7] text-[#6B5D54] border-[#DDD5CC]',
+  gold: 'bg-[#FEF3C7] text-[#854D0E] border-[#F5D487]',
+  espresso: 'bg-[#0F172A] text-white border-[#0F172A]',
+  sapphire: 'bg-[#EFF6FF] text-[#1D4E9E] border-[#BFDBFE]',
+  sand: 'bg-[#F3EDE4] text-[#1E293B] border-[#DDD2C2]',
+  success: 'bg-[#E9EFE8] text-[#284D28] border-[#C7D8C6]',
+  warning: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
+  danger: 'bg-[#FEE2E2] text-[#991B1B] border-[#FECACA]',
+  info: 'bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]',
+  neutral: 'bg-[#F1F5F9] text-[#334155] border-[#CBD5E1]',
 };
 
 export default function Badge({ children, tone = 'sand', className = '' }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${
         TONES[tone] || TONES.sand
       } ${className}`}
     >

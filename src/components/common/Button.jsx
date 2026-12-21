@@ -2,25 +2,25 @@ import { motion } from 'framer-motion';
 
 const VARIANTS = {
   primary:
-    'bg-[#2A1F1A] text-[#FAF7F2] hover:bg-[#3F2F27] border border-[#2A1F1A] shadow-sm',
+    'bg-[#0F172A] text-white hover:bg-[#1E293B] border border-[#0F172A] shadow-sm',
   gold:
-    'bg-gradient-to-l from-[#B9935A] to-[#9E7A45] text-[#FAF7F2] hover:from-[#A8834B] hover:to-[#8C6A39] border border-[#B9935A]/60 shadow-sm',
+    'bg-gradient-to-l from-[#C59B57] to-[#A47C3D] text-white hover:from-[#D4AA64] hover:to-[#B58B4A] border border-[#C59B57]/60 shadow-sm',
   secondary:
-    'bg-[#F4EFE6] text-[#2A1F1A] hover:bg-[#EAE0D2] border border-[#DDD0BC]',
+    'bg-[#F1ECE4] text-[#0F172A] hover:bg-[#E5DDD0] border border-[#D8CEC0]',
   outline:
-    'bg-transparent text-[#2A1F1A] hover:bg-[#F4EFE6] border border-[#2A1F1A]/25',
+    'bg-transparent text-[#0F172A] hover:bg-[#F1ECE4] border border-[#0F172A]/25',
   ghost:
-    'bg-transparent text-[#4A3931] hover:bg-[#F4EFE6]/80 border border-transparent',
+    'bg-transparent text-[#334155] hover:bg-[#F1ECE4]/80 border border-transparent',
   danger:
-    'bg-[#A63A3A] text-white hover:bg-[#8E2F2F] border border-[#A63A3A]',
+    'bg-[#B91C1C] text-white hover:bg-[#991B1B] border border-[#B91C1C]',
   sage:
-    'bg-[#4E634E] text-[#FAF7F2] hover:bg-[#415341] border border-[#4E634E]',
+    'bg-[#166534] text-white hover:bg-[#14532D] border border-[#166534]',
 };
 
 const SIZES = {
   sm: 'px-3.5 py-2 text-xs rounded-xl gap-1.5',
   md: 'px-5 py-2.5 text-sm rounded-xl gap-2',
-  lg: 'px-7 py-3.5 text-base rounded-2xl gap-2.5',
+  lg: 'px-6 sm:px-7 py-3.5 text-sm sm:text-base rounded-2xl gap-2.5',
 };
 
 export default function Button({
@@ -36,10 +36,10 @@ export default function Button({
   return (
     <motion.button
       type={type}
-      whileTap={disabled ? undefined : { scale: 0.985 }}
+      whileTap={disabled ? undefined : { scale: 0.975 }}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B9935A]/60 disabled:opacity-50 disabled:cursor-not-allowed ${
+      className={`inline-flex items-center justify-center font-bold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]/60 disabled:opacity-50 disabled:cursor-not-allowed ${
         VARIANTS[variant] || VARIANTS.primary
       } ${SIZES[size] || SIZES.md} ${className}`}
       {...props}
