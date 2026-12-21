@@ -73,16 +73,16 @@ export default function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}
             transition={{ duration: 0.36, ease: LUXURY_EASE }}
-            className="relative z-10 w-full max-w-lg bg-[#FAF7F2] h-full shadow-2xl border-r border-[#E5DACB] flex flex-col"
+            className="relative z-10 w-full max-w-lg bg-[#FAF8F5] h-full shadow-2xl border-r border-[#E2E8F0] flex flex-col"
           >
             {/* Header */}
-            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#EAE0D2] bg-[#F4EFE6]/80">
+            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#E2E8F0] bg-white">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#2A1F1A] text-[#D4B483] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[#0F172A] text-white flex items-center justify-center">
                   <ShoppingBag className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-[#2A1F1A]">
+                  <h3 className="text-base font-extrabold text-[#0F172A]">
                     {drawerView === 'cart' && 'سلة الطلبات'}
                     {drawerView === 'checkout' && 'إتمام الطلب والدفع'}
                     {drawerView === 'confirmation' && 'تم استلام طلبك بنجاح'}
@@ -152,7 +152,7 @@ export default function CartDrawer() {
                                 initial={false}
                                 animate={{ width: `${freeShippingProgress}%` }}
                                 transition={{ duration: 0.4, ease: LUXURY_EASE }}
-                                className="h-full rounded-full bg-gradient-to-l from-[#B9935A] to-[#5E6F5E]"
+                                className="h-full rounded-full bg-[#1D4E9E]"
                               />
                             </div>
                           </div>
@@ -355,7 +355,7 @@ export default function CartDrawer() {
                   className="w-full"
                 >
                   <span>متابعة لإتمام الطلب والدفع</span>
-                  <ArrowLeft className="w-4 h-4 text-[#D4B483]" />
+                  <ArrowLeft className="w-4 h-4" />
                 </Button>
               </div>
             )}

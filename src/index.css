@@ -5,21 +5,14 @@
   --font-display: "Cairo", "Tajawal", sans-serif;
   --font-serif-en: "Cormorant Garamond", Georgia, serif;
 
-  /* Luxury Cosmetic Palette harmonized with Piovera Sapphire Crystal Logo */
-  --color-ivory: #FAF7F2;
-  --color-cream: #F4EFE6;
-  --color-sand: #EAE0D2;
-  --color-sand-deep: #DDD0BC;
-  --color-espresso: #2A1F1A;
-  --color-espresso-soft: #4A3931;
-  --color-muted: #7C6A5F;
-  --color-gold: #B9935A;
-  --color-gold-light: #D4B483;
-  --color-gold-dark: #93703D;
+  /* Strict 3-Color Piovera Brand System */
+  --color-ivory: #FAF8F5;
+  --color-surface: #FFFFFF;
+  --color-border: #E6E2DC;
+  --color-midnight: #0F172A;
+  --color-slate: #475569;
   --color-sapphire: #1D4E9E;
-  --color-sapphire-light: #4B83E2;
-  --color-sage: #5E6F5E;
-  --color-sage-soft: #E9EFE8;
+  --color-sapphire-soft: #EFF6FF;
 }
 
 @layer base {
@@ -27,13 +20,13 @@
     scroll-behavior: smooth;
     font-family: var(--font-sans);
     background-color: var(--color-ivory);
-    color: var(--color-espresso);
+    color: var(--color-midnight);
   }
 
   body {
     overflow-x: hidden;
     background-color: var(--color-ivory);
-    color: var(--color-espresso);
+    color: var(--color-midnight);
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -43,11 +36,10 @@
   }
 
   section[id] {
-    scroll-margin-top: 7.5rem;
+    scroll-margin-top: 6.5rem;
   }
 }
 
-/* Hide scrollbars cleanly for horizontal filter rails */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -56,78 +48,34 @@
   scrollbar-width: none;
 }
 
-/* Refined custom scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F4EFE6;
+  background: #F3F4F6;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D2C3AE;
+  background: #CBD5E1;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #B9935A;
+  background: #1D4E9E;
 }
 
-/* Luxury glass & depth utilities */
 .glass-ivory {
-  background: rgba(250, 247, 242, 0.86);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(250, 248, 245, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .luxury-shadow {
-  box-shadow: 0 20px 50px -22px rgba(24, 34, 54, 0.16), 0 6px 18px -8px rgba(42, 31, 26, 0.08);
+  box-shadow: 0 14px 38px -20px rgba(15, 23, 42, 0.14), 0 4px 12px -6px rgba(15, 23, 42, 0.06);
 }
 
 .luxury-shadow-hover {
-  box-shadow: 0 30px 70px -20px rgba(29, 78, 158, 0.22), 0 12px 28px -10px rgba(185, 147, 90, 0.24);
-}
-
-/* Kinetic luxury sheen sweep */
-@keyframes shimmerSweep {
-  0% {
-    transform: translateX(-140%) skewX(-20deg);
-  }
-  100% {
-    transform: translateX(240%) skewX(-20deg);
-  }
-}
-
-.animate-shimmer-sweep {
-  animation: shimmerSweep 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-/* Smooth GPU-accelerated marquee for product showcase ribbon */
-@keyframes marqueeRTL {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.animate-marquee-slow {
-  display: flex;
-  width: max-content;
-  animation: marqueeRTL 26s linear infinite;
-}
-
-.animate-marquee-slow:hover,
-.animate-marquee-slow:active {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee-slow,
-  .animate-shimmer-sweep {
-    animation: none;
-  }
+  box-shadow: 0 22px 48px -20px rgba(29, 78, 158, 0.18), 0 8px 20px -8px rgba(15, 23, 42, 0.08);
 }

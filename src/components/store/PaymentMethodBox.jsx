@@ -105,8 +105,8 @@ export default function PaymentMethodBox({
               onClick={() => onMethodChange(opt.id)}
               className={`relative rounded-2xl border p-3.5 text-right transition-all ${
                 active
-                  ? 'border-[#B9935A] bg-[#FAF4E8] ring-2 ring-[#B9935A]/25 shadow-xs'
-                  : 'border-[#E5DACB] bg-white hover:border-[#D4B483]'
+                  ? 'border-[#1D4E9E] bg-[#EFF6FF] ring-2 ring-[#1D4E9E]/20'
+                  : 'border-[#E2E8F0] bg-white hover:border-[#94A3B8]'
               }`}
             >
               <div className="flex items-center justify-between">
@@ -140,7 +140,7 @@ export default function PaymentMethodBox({
           transition={{ duration: 0.3, ease: LUXURY_EASE }}
           className="overflow-hidden"
         >
-          <div className="rounded-2xl bg-[#2A1F1A] text-[#FAF7F2] p-4 border border-[#B9935A]/40">
+          <div className="rounded-2xl bg-[#0F172A] text-white p-4 border border-[#1E293B]">
             {method === 'vodafone_cash' ? (
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
@@ -160,7 +160,7 @@ export default function PaymentMethodBox({
                     type="button"
                     whileTap={{ scale: 0.94 }}
                     onClick={() => handleCopy(payment.vodafoneCashNumber, 'رقم فودافون كاش')}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#B9935A] hover:bg-[#A68149] px-3 py-1.5 text-xs font-bold text-[#FAF7F2] transition-colors shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4E9E] hover:bg-[#163F82] px-3 py-1.5 text-xs font-bold text-white transition-colors shrink-0"
                   >
                     <AnimatePresence mode="wait" initial={false}>
                       {copiedField === 'رقم فودافون كاش' ? (
@@ -219,7 +219,7 @@ export default function PaymentMethodBox({
                     type="button"
                     whileTap={{ scale: 0.94 }}
                     onClick={() => handleCopy(payment.instaPayHandle, 'حساب إنستاباي')}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#B9935A] hover:bg-[#A68149] px-3 py-1.5 text-xs font-bold text-[#FAF7F2] transition-colors shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4E9E] hover:bg-[#163F82] px-3 py-1.5 text-xs font-bold text-white transition-colors shrink-0"
                   >
                     <AnimatePresence mode="wait" initial={false}>
                       {copiedField === 'حساب إنستاباي' ? (

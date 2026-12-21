@@ -1,52 +1,47 @@
 import { Link } from 'react-router-dom';
-import { ShieldCheck, PackageSearch, Sparkles } from 'lucide-react';
+import { ShieldCheck, PackageSearch } from 'lucide-react';
 import BrandLogo from '../common/BrandLogo';
 
 export default function StoreFooter() {
   return (
-    <footer className="bg-[#0F172A] text-[#E2E8F0] border-t border-[#3B82F6]/25">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
-        <div className="grid md:grid-cols-12 gap-8 sm:gap-10">
+    <footer className="bg-[#0F172A] text-[#E2E8F0]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid md:grid-cols-12 gap-8">
           <div className="md:col-span-5">
-            <BrandLogo variant="light" size="md" />
-            <p className="mt-4 text-sm text-[#CBD5E1] leading-relaxed max-w-md">
-              علامة عناية فاخرة بالشعر تقدّم تركيبات طبيعية متكاملة خالية من السلفات والبارابين،
-              مصممة لإعادة الكثافة واللمعان الحريري لشعركِ بثقة وأمان.
+            <BrandLogo variant="light" size="md" animated={false} />
+            <p className="mt-4 text-sm text-[#94A3B8] leading-relaxed max-w-sm">
+              تركيبات عناية طبيعية بالشعر خالية من السلفات والبارابين — توصيل لجميع محافظات مصر.
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              <span className="rounded-xl bg-white/10 border border-white/15 px-3 py-1.5 text-xs font-bold text-[#F5D487]">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="rounded-lg bg-white/8 border border-white/10 px-3 py-1 text-xs font-bold text-white">
                 InstaPay
               </span>
-              <span className="rounded-xl bg-white/10 border border-white/15 px-3 py-1.5 text-xs font-bold text-[#F5D487]">
+              <span className="rounded-lg bg-white/8 border border-white/10 px-3 py-1 text-xs font-bold text-white">
                 Vodafone Cash
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-xl bg-white/10 border border-white/15 px-3 py-1.5 text-xs font-semibold text-[#E2E8F0]">
-                <Sparkles className="w-3.5 h-3.5 text-[#93C5FD]" />
-                شحن لجميع محافظات مصر
               </span>
             </div>
           </div>
 
           <div className="md:col-span-3">
-            <h4 className="text-sm font-extrabold text-white">روابط سريعة</h4>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#CBD5E1]">
+            <h4 className="text-sm font-extrabold text-white">الأقسام</h4>
+            <ul className="mt-3.5 space-y-2.5 text-sm text-[#CBD5E1]">
               <li>
-                <a href="/#products" className="hover:text-[#F5D487] transition-colors">
-                  المنتجات الخمسة
+                <a href="/#products" className="hover:text-white transition-colors">
+                  المنتجات
                 </a>
               </li>
               <li>
-                <a href="/#bundles" className="hover:text-[#F5D487] transition-colors">
-                  الروتين المتكامل والباقات
+                <a href="/#bundles" className="hover:text-white transition-colors">
+                  الباقات والعروض
                 </a>
               </li>
               <li>
-                <a href="/#results" className="hover:text-[#F5D487] transition-colors">
-                  نتائج قبل وبعد
+                <a href="/#results" className="hover:text-white transition-colors">
+                  النتائج
                 </a>
               </li>
               <li>
-                <a href="/#faq" className="hover:text-[#F5D487] transition-colors">
+                <a href="/#faq" className="hover:text-white transition-colors">
                   الأسئلة الشائعة
                 </a>
               </li>
@@ -54,33 +49,32 @@ export default function StoreFooter() {
           </div>
 
           <div className="md:col-span-4">
-            <h4 className="text-sm font-extrabold text-white">خدمة العميلات والإدارة</h4>
-            <ul className="mt-4 space-y-3 text-sm">
+            <h4 className="text-sm font-extrabold text-white">الطلبات والإدارة</h4>
+            <ul className="mt-3.5 space-y-3 text-sm">
               <li>
                 <Link
                   to="/track"
-                  className="inline-flex items-center gap-2 text-[#E2E8F0] hover:text-[#F5D487] transition-colors"
+                  className="inline-flex items-center gap-2 text-[#CBD5E1] hover:text-white transition-colors"
                 >
-                  <PackageSearch className="w-4 h-4 text-[#93C5FD]" />
-                  <span>تتبع حالة طلبك بكود الطلب أو رقم الموبايل</span>
+                  <PackageSearch className="w-4 h-4 text-[#60A5FA]" />
+                  <span>تتبع الطلبات وتأكيد الاستلام</span>
                 </Link>
               </li>
               <li>
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-2 text-[#CBD5E1] hover:text-[#F5D487] transition-colors"
+                  className="inline-flex items-center gap-2 text-[#94A3B8] hover:text-white transition-colors"
                 >
-                  <ShieldCheck className="w-4 h-4 text-[#F5D487]" />
-                  <span>دخول لوحة تحكم Super Admin</span>
+                  <ShieldCheck className="w-4 h-4 text-[#60A5FA]" />
+                  <span>لوحة تحكم الإدارة</span>
                 </Link>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#94A3B8]">
-          <p>© {new Date().getFullYear()} Piovera Cosmatics. جميع الحقوق محفوظة.</p>
-          <p>صُمم بعناية لتجربة تسوق فاخرة وسريعة على الموبايل والديسكتوب</p>
+        <div className="mt-10 pt-5 border-t border-white/10 text-center sm:text-right text-xs text-[#64748B]">
+          © {new Date().getFullYear()} Piovera Cosmatics. جميع الحقوق محفوظة.
         </div>
       </div>
     </footer>
