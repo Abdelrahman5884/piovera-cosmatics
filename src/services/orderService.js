@@ -7,6 +7,14 @@ import { activityLogService } from './activityLogService';
 const KEY = 'orders';
 const MY_ORDERS_KEY = 'my_order_ids';
 
+const ORDER_STATUS_AR = {
+  pending: 'قيد المراجعة',
+  approved: 'تم التأكيد',
+  shipped: 'تم الشحن',
+  delivered: 'تم الاستلام',
+  rejected: 'مرفوض',
+};
+
 function nextOrderCode(orders) {
   const nums = orders
     .map((o) => {
@@ -91,8 +99,8 @@ export const orderService = {
       entity: 'order',
       action: 'تأكيد طلب',
       summary: `تمت الموافقة على الطلب ${target.orderCode} (${target.customer.fullName}) وخصم المخزون`,
-      oldValue: target.status,
-      newValue: 'approved',
+      oldValue: ORDER_STATUS_AR[target.status] || target.status,
+      newValue: ORDER_STATUS_AR.approved,
     });
 
     return updated.find((o) => o.id === id);
@@ -117,8 +125,8 @@ export const orderService = {
       entity: 'order',
       action: 'شحن طلب',
       summary: `تم تحديث حالة الطلب ${target.orderCode} إلى تم الشحن`,
-      oldValue: target.status,
-      newValue: 'shipped',
+      oldValue: ORDER_STATUS_AR[target.status] || target.status,
+      newValue: ORDER_STATUS_AR.shipped,
     });
 
     return updated.find((o) => o.id === id);
@@ -158,8 +166,8 @@ export const orderService = {
       summary: `تم تأكيد استلام الطلب ${target.orderCode} (${target.customer.fullName})${
         cleanNote ? ` — "${cleanNote}"` : ''
       }`,
-      oldValue: target.status,
-      newValue: 'delivered',
+      oldValue: ORDER_STATUS_AR[target.status] || target.status,
+      newValue: ORDER_STATUS_AR.delivered,
     });
 
     return updated.find((o) => o.id === id);
@@ -180,8 +188,8 @@ export const orderService = {
       entity: 'order',
       action: 'رفض طلب',
       summary: `تم رفض الطلب ${target.orderCode}: ${cleanReason}`,
-      oldValue: target.status,
-      newValue: 'rejected',
+      oldValue: ORDER_STATUS_AR[target.status] || target.status,
+      newValue: ORDER_STATUS_AR.rejected,
     });
 
     return updated.find((o) => o.id === id);

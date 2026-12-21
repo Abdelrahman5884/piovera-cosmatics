@@ -138,7 +138,7 @@ export default function AdminLayout({
   );
 
   return (
-    <div className="min-h-screen bg-[#F5F2EC] flex w-full overflow-x-hidden">
+    <div className="min-h-screen bg-[#F5F2EC] flex w-full max-w-[100vw] overflow-x-clip">
       {/* Desktop Persistent Sidebar */}
       <aside className="hidden lg:block w-72 shrink-0 sticky top-0 h-screen border-l border-[#1E293B]">
         <SidebarContent />
