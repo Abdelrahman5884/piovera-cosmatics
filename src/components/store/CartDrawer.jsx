@@ -78,7 +78,7 @@ export default function CartDrawer() {
             {/* Header */}
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#E2E8F0] bg-white">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#0F172A] text-white flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[#121212] text-[#DFC07A] flex items-center justify-center">
                   <ShoppingBag className="w-4 h-4" />
                 </div>
                 <div>
@@ -152,7 +152,7 @@ export default function CartDrawer() {
                                 initial={false}
                                 animate={{ width: `${freeShippingProgress}%` }}
                                 transition={{ duration: 0.4, ease: LUXURY_EASE }}
-                                className="h-full rounded-full bg-[#1D4E9E]"
+                                className="h-full rounded-full bg-[#B8924A]"
                               />
                             </div>
                           </div>

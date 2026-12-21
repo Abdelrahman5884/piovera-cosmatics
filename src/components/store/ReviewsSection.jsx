@@ -17,7 +17,7 @@ export default function ReviewsSection() {
             <ScrollReveal key={review.id} delay={idx * 0.06}>
               <article className="h-full flex flex-col justify-between rounded-2xl bg-[#FAF8F5] border border-[#E6E2DC] p-5">
                 <div>
-                  <div className="flex items-center gap-0.5 text-[#1D4E9E]">
+                  <div className="flex items-center gap-0.5 text-[#B8924A]">
                     {Array.from({ length: review.rating }).map((_, i) => (
                       <Star key={i} className="w-3.5 h-3.5 fill-current" />
                     ))}

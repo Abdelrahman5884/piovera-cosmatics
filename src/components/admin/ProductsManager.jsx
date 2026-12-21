@@ -29,7 +29,7 @@ const EMPTY_FORM = {
   stock: 15,
   badge: '',
   status: 'approved',
-  image: '/images/product-serum.jpg',
+  image: '/images/gosmooth-serum.jpg',
 };
 
 export default function ProductsManager() {
@@ -73,7 +73,7 @@ export default function ProductsManager() {
       stock: product.stock,
       badge: product.badge || '',
       status: product.status || 'approved',
-      image: product.image || '/images/product-serum.jpg',
+      image: product.image || '/images/gosmooth-serum.jpg',
     });
     setModalOpen(true);
   };

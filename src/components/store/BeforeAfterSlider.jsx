@@ -78,10 +78,10 @@ export default function BeforeAfterSlider() {
                   key={m.label}
                   className="flex items-center gap-4 rounded-2xl bg-white border border-[#E6E2DC] p-4"
                 >
-                  <span className="text-2xl font-extrabold text-[#1D4E9E] min-w-[60px]">
+                  <span className="text-2xl font-extrabold text-[#9A7432] min-w-[60px]">
                     {m.value}
                   </span>
-                  <p className="text-xs sm:text-sm font-bold text-[#0F172A]">{m.label}</p>
+                  <p className="text-xs sm:text-sm font-bold text-[#121212]">{m.label}</p>
                 </div>
               ))}
             </div>
@@ -118,13 +118,13 @@ export default function BeforeAfterSlider() {
 
               <div
                 dir="rtl"
-                className="pointer-events-none absolute top-3.5 left-3.5 rounded-full bg-[#0F172A]/80 text-white px-3 py-1 text-xs font-bold"
+                className="pointer-events-none absolute top-3.5 left-3.5 rounded-full bg-[#121212]/80 text-white px-3 py-1 text-xs font-bold"
               >
                 قبل
               </div>
               <div
                 dir="rtl"
-                className="pointer-events-none absolute top-3.5 right-3.5 rounded-full bg-[#1D4E9E] text-white px-3 py-1 text-xs font-bold"
+                className="pointer-events-none absolute top-3.5 right-3.5 rounded-full bg-[#B8924A] text-white px-3 py-1 text-xs font-bold"
               >
                 بعد 6 أسابيع
               </div>
@@ -133,7 +133,7 @@ export default function BeforeAfterSlider() {
                 className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-white shadow-md"
                 style={{ left: `${position}%` }}
               >
-                <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white border-2 border-[#1D4E9E] text-[#1D4E9E] shadow-lg flex items-center justify-center">
+                <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white border-2 border-[#B8924A] text-[#9A7432] shadow-lg flex items-center justify-center">
                   <MoveHorizontal className="w-4 h-4" />
                 </div>
               </div>

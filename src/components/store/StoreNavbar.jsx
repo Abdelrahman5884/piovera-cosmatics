@@ -59,21 +59,21 @@ export default function StoreNavbar() {
   return (
     <>
       <header className="sticky top-0 z-40">
-        {/* Clean Minimal Announcement Bar */}
-        <div className="bg-[#0F172A] text-white text-[11px] sm:text-xs py-2 px-3 text-center">
+        <div className="bg-[#0D0D0D] text-[#FAF8F5] text-[11px] sm:text-xs py-2 px-3 text-center border-b border-[#B8924A]/25">
           <div className="max-w-7xl mx-auto truncate">
             شحن مجاني فوق{' '}
-            <strong>{settings.freeShippingThreshold.toLocaleString('ar-EG')} ج.م</strong> • كود
-            الخصم <strong className="text-[#93C5FD] tracking-wider">PIOVERA10</strong>
+            <strong className="text-[#DFC07A]">
+              {settings.freeShippingThreshold.toLocaleString('ar-EG')} ج.م
+            </strong>{' '}
+            • كود الخصم <strong className="text-[#DFC07A] tracking-wider">PIOVERA10</strong>
           </div>
         </div>
 
-        {/* Main Navigation Bar */}
         <nav
           className={`transition-all duration-300 border-b ${
             scrolled
-              ? 'bg-[#FAF8F5]/95 backdrop-blur-lg border-[#E2E8F0] shadow-xs'
-              : 'bg-[#FAF8F5] border-[#EAE6DF]'
+              ? 'bg-[#FAF8F5]/95 backdrop-blur-lg border-[#E4DCD0] shadow-xs'
+              : 'bg-[#FAF8F5] border-[#EAE3D8]'
           }`}
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-2">
@@ -91,7 +91,7 @@ export default function StoreNavbar() {
                 <a
                   key={item.href}
                   href={item.href}
-                  className="text-sm font-bold text-[#0F172A] hover:text-[#1D4E9E] transition-colors"
+                  className="text-sm font-bold text-[#121212] hover:text-[#9A7432] transition-colors"
                 >
                   {item.label}
                 </a>
@@ -101,15 +101,15 @@ export default function StoreNavbar() {
             <div className="flex items-center gap-2 shrink-0">
               <Link
                 to="/track"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[#0F172A] hover:bg-white hover:text-[#1D4E9E] transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-[#121212] hover:bg-white hover:text-[#9A7432] transition-colors"
               >
-                <PackageSearch className="w-4 h-4 text-[#1D4E9E]" />
+                <PackageSearch className="w-4 h-4 text-[#B8924A]" />
                 <span>تتبع طلبك</span>
               </Link>
 
               <Link
                 to="/admin"
-                className="hidden md:inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-[#475569] hover:bg-white hover:text-[#0F172A] transition-colors"
+                className="hidden md:inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-[#4A4640] hover:bg-white hover:text-[#121212] transition-colors"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>الإدارة</span>
@@ -118,10 +118,10 @@ export default function StoreNavbar() {
               <button
                 type="button"
                 onClick={() => openCart('cart')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-[#1E293B] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#121212] px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-[#262626] transition-colors"
                 aria-label="سلة الطلبات"
               >
-                <ShoppingBag className="w-4 h-4" />
+                <ShoppingBag className="w-4 h-4 text-[#DFC07A]" />
                 <span className="hidden sm:inline">السلة</span>
                 <AnimatePresence mode="popLayout">
                   {itemCount > 0 && (
@@ -130,7 +130,7 @@ export default function StoreNavbar() {
                       initial={{ scale: 0.7, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0.7, opacity: 0 }}
-                      className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#1D4E9E] text-white text-[11px] font-extrabold"
+                      className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#B8924A] text-white text-[11px] font-extrabold"
                     >
                       {itemCount}
                     </motion.span>
@@ -141,7 +141,7 @@ export default function StoreNavbar() {
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="lg:hidden rounded-xl p-2 text-[#0F172A] bg-white border border-[#E2E8F0] hover:bg-[#F1F5F9]"
+                className="lg:hidden rounded-xl p-2 text-[#121212] bg-white border border-[#E4DCD0] hover:bg-[#F5F1EA]"
                 aria-label="فتح القائمة"
                 aria-expanded={mobileOpen}
               >
@@ -152,7 +152,6 @@ export default function StoreNavbar() {
         </nav>
       </header>
 
-      {/* Mobile Full-Height Slide-In RTL Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex justify-start" role="dialog" aria-modal="true">
@@ -162,7 +161,7 @@ export default function StoreNavbar() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.24 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 bg-[#0F172A]/55 backdrop-blur-xs"
+              className="fixed inset-0 bg-black/60 backdrop-blur-xs"
             />
 
             <motion.aside
@@ -170,15 +169,15 @@ export default function StoreNavbar() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.32, ease: LUXURY_EASE }}
-              className="relative z-10 w-[80vw] max-w-xs h-full bg-[#FAF8F5] shadow-2xl border-l border-[#E2E8F0] flex flex-col"
+              className="relative z-10 w-[80vw] max-w-xs h-full bg-[#FAF8F5] shadow-2xl border-l border-[#E4DCD0] flex flex-col"
             >
-              <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#E2E8F0] bg-white">
+              <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#E4DCD0] bg-white">
                 <BrandLogo size="sm" animated={false} />
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label="إغلاق القائمة"
-                  className="rounded-xl p-2 text-[#0F172A] bg-[#F1F5F9]"
+                  className="rounded-xl p-2 text-[#121212] bg-[#F5F1EA]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -190,44 +189,44 @@ export default function StoreNavbar() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center justify-between rounded-xl px-4 py-3 text-sm font-bold text-[#0F172A] hover:bg-white hover:text-[#1D4E9E] transition-colors"
+                    className="flex items-center justify-between rounded-xl px-4 py-3 text-sm font-bold text-[#121212] hover:bg-white hover:text-[#9A7432] transition-colors"
                   >
                     <span>{item.label}</span>
-                    <ChevronLeft className="w-4 h-4 text-[#94A3B8]" />
+                    <ChevronLeft className="w-4 h-4 text-[#9E9589]" />
                   </a>
                 ))}
 
-                <div className="my-4 border-t border-[#E2E8F0]" />
+                <div className="my-4 border-t border-[#E4DCD0]" />
 
                 <Link
                   to="/track"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-[#0F172A] bg-white border border-[#E2E8F0]"
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-[#121212] bg-white border border-[#E4DCD0]"
                 >
-                  <PackageSearch className="w-4 h-4 text-[#1D4E9E]" />
-                  <span>تتبع الطلبات</span>
+                  <PackageSearch className="w-4 h-4 text-[#B8924A]" />
+                  <span>تتبع الطلبات وتأكيد الاستلام</span>
                 </Link>
 
                 <Link
                   to="/admin"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-[#475569] hover:bg-white"
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-[#4A4640] hover:bg-white"
                 >
                   <ShieldCheck className="w-4 h-4" />
                   <span>لوحة الإدارة</span>
                 </Link>
               </div>
 
-              <div className="p-4 border-t border-[#E2E8F0] bg-white">
+              <div className="p-4 border-t border-[#E4DCD0] bg-white">
                 <button
                   type="button"
                   onClick={() => {
                     setMobileOpen(false);
                     openCart('cart');
                   }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F172A] text-white py-3 text-sm font-bold"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#121212] text-white py-3 text-sm font-bold"
                 >
-                  <ShoppingBag className="w-4 h-4" />
+                  <ShoppingBag className="w-4 h-4 text-[#DFC07A]" />
                   <span>السلة ({itemCount})</span>
                 </button>
               </div>

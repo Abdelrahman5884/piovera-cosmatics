@@ -49,8 +49,8 @@ export const productService = {
             .split('\n')
             .map((s) => s.trim())
             .filter(Boolean),
-      image: data.image || '/images/product-serum.jpg',
-      gallery: data.gallery?.length ? data.gallery : [data.image || '/images/product-serum.jpg'],
+      image: data.image || '/images/gosmooth-serum.jpg',
+      gallery: data.gallery?.length ? data.gallery : [data.image || '/images/gosmooth-serum.jpg'],
       badge: data.badge?.trim() || '',
       status: data.status || 'pending',
       featured: Boolean(data.featured),

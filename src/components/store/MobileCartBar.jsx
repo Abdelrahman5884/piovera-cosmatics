@@ -18,18 +18,18 @@ export default function MobileCartBar({ onOrderRoutine }) {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 70, opacity: 0 }}
             transition={{ duration: 0.32, ease: LUXURY_EASE }}
-            className="pointer-events-auto rounded-2xl bg-[#0F172A] text-white border border-white/15 shadow-2xl px-3.5 py-2.5 flex items-center justify-between gap-3"
+            className="pointer-events-auto rounded-2xl bg-[#111111] text-white border border-[#B8924A]/40 shadow-2xl px-3.5 py-2.5 flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="relative w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                <ShoppingBag className="w-4 h-4 text-white" />
-                <span className="absolute -top-1.5 -left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#1D4E9E] text-white text-[10px] font-extrabold flex items-center justify-center">
+                <ShoppingBag className="w-4 h-4 text-[#DFC07A]" />
+                <span className="absolute -top-1.5 -left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B8924A] text-white text-[10px] font-extrabold flex items-center justify-center">
                   {itemCount}
                 </span>
               </div>
               <div className="min-w-0">
-                <p className="text-[11px] text-[#94A3B8]">الإجمالي</p>
-                <p className="text-sm font-extrabold text-white truncate">
+                <p className="text-[11px] text-[#A8A095]">الإجمالي</p>
+                <p className="text-sm font-extrabold text-[#DFC07A] truncate">
                   {formatCurrency(subtotal)}
                 </p>
               </div>
@@ -38,7 +38,7 @@ export default function MobileCartBar({ onOrderRoutine }) {
             <button
               type="button"
               onClick={() => openCart('checkout')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4E9E] px-4 py-2.5 text-xs font-extrabold text-white shrink-0 active:scale-95 transition-transform"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#B8924A] px-4 py-2.5 text-xs font-extrabold text-white shrink-0 active:scale-95 transition-transform"
             >
               <span>إتمام الطلب</span>
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -51,13 +51,13 @@ export default function MobileCartBar({ onOrderRoutine }) {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 70, opacity: 0 }}
             transition={{ duration: 0.32, ease: LUXURY_EASE }}
-            className="pointer-events-auto rounded-2xl bg-[#0F172A] text-white border border-white/15 shadow-2xl px-3.5 py-2.5 flex items-center justify-between gap-3"
+            className="pointer-events-auto rounded-2xl bg-[#111111] text-white border border-[#B8924A]/40 shadow-2xl px-3.5 py-2.5 flex items-center justify-between gap-3"
           >
-            <span className="text-xs font-bold text-white truncate">الروتين الكامل — خصم 25%</span>
+            <span className="text-xs font-bold text-white truncate">مجموعة GO SMOOTH الكاملة</span>
             <button
               type="button"
               onClick={onOrderRoutine}
-              className="rounded-xl bg-[#1D4E9E] px-3.5 py-2 text-xs font-extrabold text-white shrink-0 active:scale-95 transition-transform"
+              className="rounded-xl bg-[#B8924A] px-3.5 py-2 text-xs font-extrabold text-white shrink-0 active:scale-95 transition-transform"
             >
               اطلبي الآن
             </button>

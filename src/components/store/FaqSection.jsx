@@ -24,7 +24,7 @@ export default function FaqSection() {
               <ScrollReveal key={faq.id} delay={idx * 0.04}>
                 <div
                   className={`rounded-2xl border transition-colors bg-white ${
-                    isOpen ? 'border-[#1D4E9E]/45 shadow-xs' : 'border-[#E6E2DC]'
+                    isOpen ? 'border-[#B8924A]/60 shadow-xs' : 'border-[#E8E2D8]'
                   }`}
                 >
                   <button
@@ -39,7 +39,7 @@ export default function FaqSection() {
                     <motion.span
                       animate={{ rotate: isOpen ? 180 : 0 }}
                       transition={{ duration: 0.28, ease: LUXURY_EASE }}
-                      className="w-8 h-8 rounded-full bg-[#EFF6FF] flex items-center justify-center shrink-0 text-[#1D4E9E]"
+                      className="w-8 h-8 rounded-full bg-[#FBF6EC] flex items-center justify-center shrink-0 text-[#9A7432]"
                     >
                       <ChevronDown className="w-4 h-4" />
                     </motion.span>

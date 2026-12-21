@@ -12,7 +12,7 @@ export default function ScrollProgressBar() {
     <motion.div
       style={{ scaleX }}
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 z-[60] h-[2.5px] origin-right bg-[#1D4E9E] pointer-events-none"
+      className="fixed top-0 left-0 right-0 z-[60] h-[2.5px] origin-right bg-[#B8924A] pointer-events-none"
     />
   );
 }

@@ -10,7 +10,7 @@ const ICONS = {
 };
 
 const STYLES = {
-  success: 'bg-[#0F172A] text-white border-[#1D4E9E]/50',
+  success: 'bg-[#121212] text-white border-[#B8924A]/50',
   error: 'bg-[#991B1B] text-white border-[#FECACA]/30',
   info: 'bg-white text-[#0F172A] border-[#CBD5E1]',
 };
@@ -35,7 +35,7 @@ export default function ToastContainer() {
                 STYLES[toast.type] || STYLES.success
               }`}
             >
-              <Icon className="w-5 h-5 shrink-0 text-[#60A5FA]" />
+              <Icon className="w-5 h-5 shrink-0 text-[#DFC07A]" />
               <p className="text-sm font-medium flex-1 leading-snug">{toast.message}</p>
               <button
                 type="button"
