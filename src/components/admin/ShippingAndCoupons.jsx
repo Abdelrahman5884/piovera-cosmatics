@@ -65,35 +65,35 @@ export default function ShippingAndCoupons() {
   };
 
   return (
-    <div className="grid xl:grid-cols-12 gap-6">
+    <div className="grid xl:grid-cols-12 gap-5 sm:gap-6">
       {/* Shipping Rates Panel */}
       <form
         onSubmit={handleSaveShipping}
-        className="xl:col-span-7 rounded-3xl bg-white border border-[#E5DACB] p-5 sm:p-6 shadow-xs space-y-5"
+        className="xl:col-span-7 rounded-3xl bg-white border border-[#E2D9CC] p-4 sm:p-6 shadow-xs space-y-4 sm:space-y-5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#F0E8DC]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#EFE8DE]">
           <div className="flex items-center gap-2">
-            <Truck className="w-5 h-5 text-[#93703D]" />
+            <Truck className="w-5 h-5 text-[#1D4E9E] shrink-0" />
             <div>
-              <h2 className="text-base font-extrabold text-[#2A1F1A]">
+              <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A]">
                 أسعار الشحن لمحافظات مصر
               </h2>
-              <p className="text-xs text-[#7C6A5F]">
-                تنعكس الأسعار تلقائياً في نموذج إتمام الطلب للعميلة
+              <p className="text-xs text-[#475569]">
+                تنعكس الأسعار تلقائياً في نموذج إتمام الطلب
               </p>
             </div>
           </div>
-          <Button type="submit" variant="primary" size="sm">
-            <Save className="w-4 h-4 text-[#D4B483]" />
+          <Button type="submit" variant="primary" size="sm" className="w-full sm:w-auto min-h-[42px]">
+            <Save className="w-4 h-4 text-[#F5D487]" />
             <span>حفظ التعديلات</span>
           </Button>
         </div>
 
-        <div className="rounded-2xl bg-[#FAF4E8] border border-[#EADBC1] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-bold text-[#2A1F1A]">الحد الأدنى للشحن المجاني (ج.م)</p>
-            <p className="text-xs text-[#7C6A5F]">
-              أي طلب يساوي أو يتجاوز هذا المبلغ يحصل على شحن مجاني تلقائياً (0 لتعطيل الميزة)
+            <p className="text-sm font-extrabold text-[#0F172A]">الحد الأدنى للشحن المجاني (ج.م)</p>
+            <p className="text-xs text-[#334155]">
+              أي طلب يساوي أو يتجاوز هذا المبلغ يحصل على شحن مجاني (0 لتعطيل الميزة)
             </p>
           </div>
           <input
@@ -101,26 +101,26 @@ export default function ShippingAndCoupons() {
             min="0"
             value={freeThreshold}
             onChange={(e) => setFreeThreshold(e.target.value)}
-            className="w-36 rounded-xl border border-[#D4B483] bg-white px-3.5 py-2 text-sm font-extrabold text-[#2A1F1A]"
+            className="w-full sm:w-36 rounded-xl border border-[#93C5FD] bg-white px-3.5 py-2.5 text-sm font-extrabold text-[#0F172A]"
           />
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-2.5 max-h-[460px] overflow-y-auto pl-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[420px] overflow-y-auto pl-1">
           {zones.map((zone) => (
             <div
               key={zone.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-[#EAE0D2] bg-[#FAF7F2] px-3.5 py-2.5"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#E2D9CC] bg-[#FAF8F5] px-3.5 py-2.5"
             >
-              <span className="text-sm font-bold text-[#2A1F1A]">{zone.name}</span>
-              <div className="flex items-center gap-1.5">
+              <span className="text-sm font-bold text-[#0F172A]">{zone.name}</span>
+              <div className="flex items-center gap-1.5 shrink-0">
                 <input
                   type="number"
                   min="0"
                   value={zone.fee}
                   onChange={(e) => handleZoneFee(zone.id, e.target.value)}
-                  className="w-20 rounded-lg border border-[#DDD0BC] bg-white px-2.5 py-1 text-sm font-bold text-center"
+                  className="w-20 rounded-lg border border-[#D8CEC0] bg-white px-2.5 py-1.5 text-sm font-extrabold text-center text-[#0F172A]"
                 />
-                <span className="text-xs text-[#7C6A5F]">ج.م</span>
+                <span className="text-xs font-bold text-[#475569]">ج.م</span>
               </div>
             </div>
           ))}
@@ -131,16 +131,16 @@ export default function ShippingAndCoupons() {
       <div className="xl:col-span-5 space-y-5">
         <form
           onSubmit={handleAddCoupon}
-          className="rounded-3xl bg-white border border-[#E5DACB] p-5 sm:p-6 shadow-xs space-y-4"
+          className="rounded-3xl bg-white border border-[#E2D9CC] p-4 sm:p-6 shadow-xs space-y-4"
         >
-          <div className="flex items-center gap-2 pb-3 border-b border-[#F0E8DC]">
-            <Tag className="w-5 h-5 text-[#93703D]" />
-            <h2 className="text-base font-extrabold text-[#2A1F1A]">إنشاء كود خصم جديد</h2>
+          <div className="flex items-center gap-2 pb-3 border-b border-[#EFE8DE]">
+            <Tag className="w-5 h-5 text-[#1D4E9E]" />
+            <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A]">إنشاء كود خصم جديد</h2>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">الكود *</label>
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">الكود *</label>
               <input
                 type="text"
                 dir="ltr"
@@ -149,16 +149,16 @@ export default function ShippingAndCoupons() {
                   setCouponForm({ ...couponForm, code: e.target.value.toUpperCase() })
                 }
                 placeholder="PIOVERA15"
-                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3 py-2 text-sm uppercase font-bold"
+                className="w-full rounded-xl border border-[#D8CEC0] bg-white px-3 py-2.5 text-sm uppercase font-extrabold text-[#0F172A]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">نوع الخصم</label>
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">نوع الخصم</label>
               <select
                 value={couponForm.type}
                 onChange={(e) => setCouponForm({ ...couponForm, type: e.target.value })}
-                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-[#D8CEC0] bg-white px-3 py-2.5 text-sm text-[#0F172A]"
               >
                 <option value="percent">نسبة مئوية (%)</option>
                 <option value="fixed">مبلغ ثابت (ج.م)</option>
@@ -166,18 +166,18 @@ export default function ShippingAndCoupons() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">القيمة *</label>
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">القيمة *</label>
               <input
                 type="number"
                 min="1"
                 value={couponForm.value}
                 onChange={(e) => setCouponForm({ ...couponForm, value: e.target.value })}
-                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-[#D8CEC0] bg-white px-3 py-2.5 text-sm text-[#0F172A]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">
                 الحد الأدنى للطلب
               </label>
               <input
@@ -185,42 +185,41 @@ export default function ShippingAndCoupons() {
                 min="0"
                 value={couponForm.minOrder}
                 onChange={(e) => setCouponForm({ ...couponForm, minOrder: e.target.value })}
-                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-[#D8CEC0] bg-white px-3 py-2.5 text-sm text-[#0F172A]"
               />
             </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">تاريخ الانتهاء</label>
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">تاريخ الانتهاء</label>
               <input
                 type="date"
                 value={couponForm.expiresAt}
                 onChange={(e) => setCouponForm({ ...couponForm, expiresAt: e.target.value })}
-                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[#D8CEC0] bg-white px-3 py-2.5 text-xs text-[#0F172A]"
               />
             </div>
+
             <div>
-              <label className="block text-xs font-bold text-[#2A1F1A] mb-1">ملاحظة</label>
+              <label className="block text-xs font-bold text-[#0F172A] mb-1">ملاحظة</label>
               <input
                 type="text"
                 value={couponForm.description}
                 onChange={(e) => setCouponForm({ ...couponForm, description: e.target.value })}
                 placeholder="عرض نهاية الأسبوع"
-                className="w-full rounded-xl border border-[#DDD0BC] bg-white px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-[#D8CEC0] bg-white px-3 py-2.5 text-xs text-[#0F172A]"
               />
             </div>
           </div>
 
-          <Button type="submit" variant="gold" className="w-full">
+          <Button type="submit" variant="gold" className="w-full min-h-[44px]">
             <Plus className="w-4 h-4" />
             <span>إضافة كود الخصم</span>
           </Button>
         </form>
 
         {/* Active Coupons List */}
-        <div className="rounded-3xl bg-white border border-[#E5DACB] p-5 shadow-xs space-y-3">
-          <h3 className="text-sm font-extrabold text-[#2A1F1A]">
+        <div className="rounded-3xl bg-white border border-[#E2D9CC] p-4 sm:p-5 shadow-xs space-y-3">
+          <h3 className="text-sm font-extrabold text-[#0F172A]">
             أكواد الخصم الحالية ({coupons.length})
           </h3>
           {coupons.map((cpn) => {
@@ -228,11 +227,11 @@ export default function ShippingAndCoupons() {
             return (
               <div
                 key={cpn.id}
-                className="rounded-2xl border border-[#EAE0D2] bg-[#FAF7F2] p-3.5 flex items-center justify-between gap-3"
+                className="rounded-2xl border border-[#E2D9CC] bg-[#FAF8F5] p-3.5 flex items-center justify-between gap-3"
               >
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-extrabold text-sm tracking-wider text-[#2A1F1A]" dir="ltr">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-extrabold text-sm tracking-wider text-[#0F172A]" dir="ltr">
                       {cpn.code}
                     </span>
                     <Badge tone={expired ? 'danger' : cpn.active ? 'success' : 'neutral'}>
@@ -242,19 +241,19 @@ export default function ShippingAndCoupons() {
                       {cpn.type === 'percent' ? `${cpn.value}%` : formatCurrency(cpn.value)}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#7C6A5F]">
-                    الحد الأدنى: {formatCurrency(cpn.minOrder)} • استُخدم {cpn.usageCount || 0} مرة • ينتهي {cpn.expiresAt || 'غير محدد'}
+                  <p className="mt-1 text-[11px] font-semibold text-[#475569]">
+                    الحد الأدنى: {formatCurrency(cpn.minOrder)} • استُخدم {cpn.usageCount || 0} مرة
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     onClick={() => {
                       updateCoupon(cpn.id, { active: !cpn.active });
                       addToast(cpn.active ? 'تم إيقاف الكود' : 'تم تفعيل الكود');
                     }}
-                    className="p-2 rounded-xl text-[#4A3931] hover:bg-[#EAE0D2]"
+                    className="p-2 rounded-xl bg-white border border-[#E2D9CC] text-[#0F172A] hover:bg-[#EFE8DE]"
                     title={cpn.active ? 'إيقاف' : 'تفعيل'}
                   >
                     <Power className="w-4 h-4" />
@@ -265,7 +264,7 @@ export default function ShippingAndCoupons() {
                       deleteCoupon(cpn.id);
                       addToast('تم حذف كود الخصم');
                     }}
-                    className="p-2 rounded-xl text-[#A63A3A] hover:bg-[#FCEAEA]"
+                    className="p-2 rounded-xl bg-[#FEE2E2] text-[#991B1B] hover:bg-[#FECACA]"
                     title="حذف"
                   >
                     <Trash2 className="w-4 h-4" />

@@ -32,88 +32,93 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#FAF7F2] via-[#F2E9DD] to-[#EAE0D2] flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-[#FAF8F5] via-[#EEF3FA] to-[#E6DDD0] flex flex-col items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: LUXURY_EASE }}
-        className="w-full max-w-md rounded-[2rem] bg-white border border-[#E5DACB] p-7 sm:p-9 luxury-shadow"
+        className="w-full max-w-md rounded-[1.85rem] bg-white border border-[#E2D9CC] p-6 sm:p-9 luxury-shadow"
       >
         <div className="text-center">
           <div className="flex justify-center">
             <BrandLogo size="md" />
           </div>
-          <h1 className="mt-5 text-xl sm:text-2xl font-extrabold text-[#2A1F1A]">
+          <h1 className="mt-5 text-xl sm:text-2xl font-extrabold text-[#0F172A]">
             دخول لوحة Super Admin
           </h1>
-          <p className="mt-1.5 text-xs sm:text-sm text-[#7C6A5F]">
+          <p className="mt-1.5 text-xs sm:text-sm text-[#475569]">
             إدارة الطلبات، مراجعة إيصالات الدفع، المنتجات، والأسعار
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#2A1F1A] mb-1.5">
+            <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
               البريد الإلكتروني
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#9E8D7F] absolute right-3.5 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-[#64748B] absolute right-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="email"
                 dir="ltr"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-[#DDD0BC] bg-[#FAF7F2] pr-10 pl-3.5 py-3 text-sm text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B9935A]/45"
+                className="w-full rounded-xl border border-[#D8CEC0] bg-[#FAF8F5] pr-10 pl-3.5 py-3 text-sm text-right text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/35"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#2A1F1A] mb-1.5">كلمة المرور</label>
+            <label className="block text-xs font-bold text-[#0F172A] mb-1.5">كلمة المرور</label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#9E8D7F] absolute right-3.5 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-[#64748B] absolute right-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
                 dir="ltr"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-[#DDD0BC] bg-[#FAF7F2] pr-10 pl-3.5 py-3 text-sm text-right focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B9935A]/45"
+                className="w-full rounded-xl border border-[#D8CEC0] bg-[#FAF8F5] pr-10 pl-3.5 py-3 text-sm text-right text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/35"
               />
             </div>
           </div>
 
           {error && (
-            <div className="rounded-xl bg-[#FCEAEA] border border-[#F2C4C4] p-3 text-xs font-semibold text-[#8E2F2F] flex items-center gap-2">
+            <div className="rounded-xl bg-[#FEE2E2] border border-[#FECACA] p-3 text-xs font-bold text-[#991B1B] flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          <Button type="submit" variant="primary" size="lg" className="w-full">
+          <Button type="submit" variant="primary" size="lg" className="w-full min-h-[48px]">
             تسجيل الدخول للوحة التحكم
           </Button>
         </form>
 
-        {/* Demo Credentials Box */}
-        <div className="mt-6 rounded-2xl bg-[#FAF4E8] border border-[#EADBC1] p-4 text-xs text-[#5E4D44] space-y-1">
-          <p className="font-extrabold text-[#8A6633] flex items-center gap-1.5">
-            <KeyRound className="w-3.5 h-3.5" />
-            <span>بيانات الدخول التجريبية (Mock Auth جاهزة للربط بـ JWT لاحقاً)</span>
+        <div className="mt-5 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] p-4 text-xs text-[#1E293B] space-y-1">
+          <p className="font-extrabold text-[#1D4E9E] flex items-center gap-1.5">
+            <KeyRound className="w-3.5 h-3.5 shrink-0" />
+            <span>بيانات الدخول التجريبية (Mock Auth)</span>
           </p>
           <p>
-            البريد: <code dir="ltr" className="font-bold text-[#2A1F1A]">{DEMO_ADMIN_CREDENTIALS.email}</code>
+            البريد:{' '}
+            <code dir="ltr" className="font-extrabold text-[#0F172A]">
+              {DEMO_ADMIN_CREDENTIALS.email}
+            </code>
           </p>
           <p>
-            كلمة المرور: <code dir="ltr" className="font-bold text-[#2A1F1A]">{DEMO_ADMIN_CREDENTIALS.password}</code>
+            كلمة المرور:{' '}
+            <code dir="ltr" className="font-extrabold text-[#0F172A]">
+              {DEMO_ADMIN_CREDENTIALS.password}
+            </code>
           </p>
         </div>
 
         <div className="mt-5 text-center">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7C6A5F] hover:text-[#2A1F1A]"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#475569] hover:text-[#0F172A]"
           >
             <ArrowRight className="w-3.5 h-3.5" />
             <span>العودة لمتجر Piovera Cosmatics</span>
