@@ -18,15 +18,15 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
 
   const stats = useMemo(() => {
     const confirmedOrders = orders.filter(
-      (o) => o.status === 'approved' || o.status === 'shipped'
+      (o) => o.status === 'approved' || o.status === 'shipped' || o.status === 'delivered'
     );
     const totalRevenue = confirmedOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
     const pendingCount = orders.filter((o) => o.status === 'pending').length;
     const approvedCount = orders.filter((o) => o.status === 'approved').length;
     const shippedCount = orders.filter((o) => o.status === 'shipped').length;
+    const deliveredCount = orders.filter((o) => o.status === 'delivered').length;
     const rejectedCount = orders.filter((o) => o.status === 'rejected').length;
 
-    // Top selling products/bundles from confirmed & shipped orders
     const salesMap = new Map();
     confirmedOrders.forEach((order) => {
       order.items.forEach((item) => {
@@ -52,6 +52,7 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
       pendingCount,
       approvedCount,
       shippedCount,
+      deliveredCount,
       rejectedCount,
       topProducts,
     };
@@ -69,81 +70,89 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
 
   const KPI_CARDS = [
     {
-      label: 'إجمالي الإيرادات المؤكدة',
+      label: 'الإيرادات المؤكدة',
       value: formatCurrency(stats.totalRevenue),
-      sub: `${stats.approvedCount + stats.shippedCount} طلب مؤكد ومشحون`,
+      sub: `${stats.approvedCount + stats.shippedCount + stats.deliveredCount} طلب مؤكد`,
       icon: TrendingUp,
-      accent: 'bg-[#2A1F1A] text-[#E6C896]',
+      accent: 'bg-[#0F172A] text-[#F5D487]',
     },
     {
-      label: 'طلبات قيد مراجعة الدفع',
+      label: 'بانتظار المراجعة',
       value: formatNumber(stats.pendingCount),
-      sub: 'بانتظار مراجعة الإيصال',
+      sub: 'إيصالات للمراجعة',
       icon: Clock,
-      accent: 'bg-[#FDF3DF] text-[#9A6816]',
+      accent: 'bg-[#FEF3C7] text-[#92400E]',
     },
     {
-      label: 'طلبات مؤكدة ومشحونة',
-      value: formatNumber(stats.approvedCount + stats.shippedCount),
-      sub: `${stats.approvedCount} مؤكد • ${stats.shippedCount} مشحون`,
+      label: 'مؤكد / مشحون / مستلم',
+      value: formatNumber(stats.approvedCount + stats.shippedCount + stats.deliveredCount),
+      sub: `${stats.shippedCount} مشحون • ${stats.deliveredCount} مستلم`,
       icon: CheckCircle2,
-      accent: 'bg-[#E9EFE8] text-[#3B593B]',
+      accent: 'bg-[#ECFDF5] text-[#166534]',
     },
     {
       label: 'طلبات مرفوضة',
       value: formatNumber(stats.rejectedCount),
-      sub: 'مرفوضة مع سبب موضّح للعميلة',
+      sub: 'بسبب موضّح للعميلة',
       icon: XCircle,
-      accent: 'bg-[#FCEAEA] text-[#A63A3A]',
+      accent: 'bg-[#FEE2E2] text-[#991B1B]',
     },
   ];
 
   return (
-    <div className="space-y-6">
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div className="space-y-5 sm:space-y-6">
+      {/* Compact 2x2 KPI Grid on Mobile, 4-Col on Desktop */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {KPI_CARDS.map((card) => {
           const Icon = card.icon;
           return (
             <div
               key={card.label}
-              className="rounded-3xl bg-white border border-[#E5DACB] p-5 shadow-xs flex items-start justify-between gap-3"
+              className="rounded-2xl sm:rounded-3xl bg-white border border-[#E2D9CC] p-3.5 sm:p-5 shadow-xs flex flex-col justify-between gap-2.5"
             >
-              <div>
-                <p className="text-xs font-semibold text-[#7C6A5F]">{card.label}</p>
-                <p className="mt-2 text-2xl font-extrabold text-[#2A1F1A]">{card.value}</p>
-                <p className="mt-1 text-[11px] text-[#8C7A6E]">{card.sub}</p>
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-[11px] sm:text-xs font-bold text-[#475569] leading-snug">
+                  {card.label}
+                </p>
+                <div
+                  className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 ${card.accent}`}
+                >
+                  <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
+                </div>
               </div>
-              <div
-                className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${card.accent}`}
-              >
-                <Icon className="w-5 h-5" />
+              <div>
+                <p className="text-lg sm:text-2xl font-extrabold text-[#0F172A] break-words">
+                  {card.value}
+                </p>
+                <p className="mt-0.5 text-[10px] sm:text-[11px] font-semibold text-[#64748B]">
+                  {card.sub}
+                </p>
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="grid lg:grid-cols-12 gap-6">
+      <div className="grid lg:grid-cols-12 gap-5 sm:gap-6">
         {/* Pending Orders Requiring Action */}
-        <div className="lg:col-span-7 rounded-3xl bg-white border border-[#E5DACB] p-5 sm:p-6 shadow-xs">
-          <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#F0E8DC]">
-            <div>
-              <h2 className="text-base font-extrabold text-[#2A1F1A]">
+        <div className="lg:col-span-7 rounded-3xl bg-white border border-[#E2D9CC] p-4 sm:p-6 shadow-xs">
+          <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#EFE8DE]">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A]">
                 طلبات بانتظار مراجعة الدفع
               </h2>
-              <p className="text-xs text-[#7C6A5F]">
-                راجعي إيصالات InstaPay و Vodafone Cash لتأكيد الطلبات بسرعة
+              <p className="text-xs text-[#64748B] mt-0.5">
+                راجعي الإيصالات لتأكيد الطلبات بسرعة
               </p>
             </div>
-            <Button variant="secondary" size="sm" onClick={onGoToOrders}>
-              <span>عرض الكل</span>
+            <Button variant="secondary" size="sm" onClick={onGoToOrders} className="shrink-0">
+              <span>الكل</span>
               <ArrowLeft className="w-3.5 h-3.5" />
             </Button>
           </div>
 
           {recentPending.length === 0 ? (
-            <div className="py-10 text-center text-sm text-[#7C6A5F]">
+            <div className="py-10 text-center text-sm font-semibold text-[#64748B]">
               ممتاز! لا توجد طلبات معلّقة بانتظار المراجعة حالياً.
             </div>
           ) : (
@@ -151,29 +160,35 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
               {recentPending.map((order) => (
                 <div
                   key={order.id}
-                  className="rounded-2xl border border-[#EAE0D2] bg-[#FAF7F2] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="rounded-2xl border border-[#E2D9CC] bg-[#FAF8F5] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
-                  <div>
+                  <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-extrabold text-sm text-[#2A1F1A]" dir="ltr">
+                      <span className="font-extrabold text-sm text-[#0F172A]" dir="ltr">
                         {order.orderCode}
                       </span>
                       <Badge tone={ORDER_STATUS_META[order.status].tone}>
                         {ORDER_STATUS_META[order.status].shortLabel}
                       </Badge>
-                      <Badge tone="sand">
+                      <Badge tone="sapphire">
                         {order.payment.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash'}
                       </Badge>
                     </div>
-                    <p className="mt-1 text-sm font-semibold text-[#4A3931]">
+                    <p className="text-sm font-bold text-[#1E293B]">
                       {order.customer.fullName} • {order.customer.governorate}
                     </p>
-                    <p className="text-xs text-[#7C6A5F]">
-                      الإجمالي: <strong className="text-[#93703D]">{formatCurrency(order.total)}</strong>
+                    <p className="text-xs text-[#475569]">
+                      الإجمالي:{' '}
+                      <strong className="text-[#1D4E9E]">{formatCurrency(order.total)}</strong>
                     </p>
                   </div>
 
-                  <Button variant="primary" size="sm" onClick={() => onReviewOrder(order)}>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => onReviewOrder(order)}
+                    className="w-full sm:w-auto min-h-[42px]"
+                  >
                     مراجعة الإيصال والقرار
                   </Button>
                 </div>
@@ -183,41 +198,41 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
         </div>
 
         {/* Top Selling Products */}
-        <div className="lg:col-span-5 rounded-3xl bg-white border border-[#E5DACB] p-5 sm:p-6 shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-5 rounded-3xl bg-white border border-[#E2D9CC] p-4 sm:p-6 shadow-xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2 pb-4 border-b border-[#F0E8DC]">
-              <Award className="w-5 h-5 text-[#B9935A]" />
-              <h2 className="text-base font-extrabold text-[#2A1F1A]">الأكثر مبيعاً</h2>
+            <div className="flex items-center gap-2 pb-4 border-b border-[#EFE8DE]">
+              <Award className="w-5 h-5 text-[#C59B57]" />
+              <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A]">الأكثر مبيعاً</h2>
             </div>
 
             {stats.topProducts.length === 0 ? (
-              <p className="py-8 text-center text-sm text-[#7C6A5F]">
+              <p className="py-8 text-center text-sm text-[#64748B]">
                 ستظهر بيانات الأكثر مبيعاً فور تأكيد الطلبات.
               </p>
             ) : (
-              <div className="mt-4 space-y-3">
+              <div className="mt-4 space-y-2.5">
                 {stats.topProducts.map((item, idx) => (
                   <div
                     key={item.id}
-                    className="flex items-center gap-3 rounded-2xl bg-[#FAF7F2] border border-[#EAE0D2] p-3"
+                    className="flex items-center gap-3 rounded-2xl bg-[#FAF8F5] border border-[#EAE2D6] p-3"
                   >
-                    <span className="w-6 h-6 rounded-full bg-[#2A1F1A] text-[#E6C896] text-xs font-bold flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded-full bg-[#0F172A] text-[#F5D487] text-xs font-bold flex items-center justify-center shrink-0">
                       {idx + 1}
                     </span>
                     <img
                       src={item.image}
                       alt={item.name}
-                      className="w-11 h-11 rounded-xl object-cover bg-[#EAE0D2] shrink-0"
+                      className="w-10 h-10 rounded-xl object-cover bg-[#EFE8DE] shrink-0"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs sm:text-sm font-bold text-[#2A1F1A] truncate">
+                      <p className="text-xs sm:text-sm font-extrabold text-[#0F172A] truncate">
                         {item.name}
                       </p>
-                      <p className="text-[11px] text-[#7C6A5F]">
+                      <p className="text-[11px] font-semibold text-[#64748B]">
                         {item.units} وحدة مباعة
                       </p>
                     </div>
-                    <span className="text-xs sm:text-sm font-extrabold text-[#93703D] shrink-0">
+                    <span className="text-xs sm:text-sm font-extrabold text-[#1D4E9E] shrink-0">
                       {formatCurrency(item.revenue)}
                     </span>
                   </div>
@@ -226,16 +241,15 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
             )}
           </div>
 
-          {/* Low Stock Notice */}
-          <div className="mt-5 pt-4 border-t border-[#F0E8DC]">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-[#4A3931] flex items-center gap-1.5">
-                <Truck className="w-4 h-4 text-[#93703D]" />
+          <div className="mt-5 pt-4 border-t border-[#EFE8DE]">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-[#1E293B] flex items-center gap-1.5">
+                <Truck className="w-4 h-4 text-[#1D4E9E]" />
                 <span>حالة المخزون</span>
               </span>
-              <span className="text-[#7C6A5F]">
+              <span className="font-semibold text-[#475569]">
                 {lowStockProducts.length === 0
-                  ? 'جميع المنتجات متوفرة بكمية آمنة'
+                  ? 'كل المنتجات متوفرة بكمية آمنة'
                   : `${lowStockProducts.length} منتج بمخزون منخفض`}
               </span>
             </div>

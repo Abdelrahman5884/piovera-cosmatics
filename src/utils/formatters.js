@@ -55,9 +55,14 @@ export const ORDER_STATUS_META = {
     tone: 'success',
   },
   shipped: {
-    label: 'تم الشحن',
+    label: 'تم الشحن وفي الطريق',
     shortLabel: 'تم الشحن',
     tone: 'info',
+  },
+  delivered: {
+    label: 'تم الاستلام بنجاح',
+    shortLabel: 'تم الاستلام',
+    tone: 'success',
   },
   rejected: {
     label: 'مرفوض',

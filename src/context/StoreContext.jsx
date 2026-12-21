@@ -137,6 +137,14 @@ export function StoreProvider({ children }) {
     return updated;
   }, [refreshLogs]);
 
+  const confirmOrderDelivery = useCallback((id, options) => {
+    const updated = orderService.confirmDelivery(id, options);
+    setOrders(orderService.getAll());
+    setProducts(productService.getAll());
+    refreshLogs();
+    return updated;
+  }, [refreshLogs]);
+
   const rejectOrder = useCallback((id, reason) => {
     const updated = orderService.reject(id, reason);
     setOrders(orderService.getAll());
@@ -220,6 +228,7 @@ export function StoreProvider({ children }) {
       createOrder,
       approveOrder,
       markOrderShipped,
+      confirmOrderDelivery,
       rejectOrder,
       updatePaymentSettings,
       updateShippingSettings,
@@ -253,6 +262,7 @@ export function StoreProvider({ children }) {
       createOrder,
       approveOrder,
       markOrderShipped,
+      confirmOrderDelivery,
       rejectOrder,
       updatePaymentSettings,
       updateShippingSettings,

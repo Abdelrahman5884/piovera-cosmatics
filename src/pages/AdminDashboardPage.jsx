@@ -18,6 +18,7 @@ export default function AdminDashboardPage() {
     orders,
     approveOrder,
     markOrderShipped,
+    confirmOrderDelivery,
     rejectOrder,
     addToast,
   } = useStore();
@@ -80,6 +81,10 @@ export default function AdminDashboardPage() {
         onMarkShipped={(id) => {
           markOrderShipped(id);
           addToast('تم تحديث حالة الطلب إلى تم الشحن');
+        }}
+        onConfirmDelivery={(id) => {
+          confirmOrderDelivery(id, { actor: 'Super Admin' });
+          addToast('تم تأكيد استلام الطلب بنجاح');
         }}
         onReject={(id, reason) => {
           rejectOrder(id, reason);

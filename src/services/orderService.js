@@ -5,6 +5,7 @@ import { couponService } from './couponService';
 import { activityLogService } from './activityLogService';
 
 const KEY = 'orders';
+const MY_ORDERS_KEY = 'my_order_ids';
 
 function nextOrderCode(orders) {
   const nums = orders
@@ -23,17 +24,23 @@ export const orderService = {
     return [...list].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   },
 
+  getMyOrderIds() {
+    return storage.get(MY_ORDERS_KEY, []);
+  },
+
   findByCodeOrPhone(query) {
     const clean = String(query || '').trim().toLowerCase();
-    if (!clean) return [];
+    if (!clean) return this.getAll();
     const digitsOnly = clean.replace(/\D/g, '');
     return this.getAll().filter((o) => {
-      const codeMatch = o.orderCode.toLowerCase() === clean;
+      const codeMatch = o.orderCode.toLowerCase().includes(clean);
+      const nameMatch = (o.customer.fullName || '').toLowerCase().includes(clean);
+      const govMatch = (o.customer.governorate || '').toLowerCase().includes(clean);
       const phoneMatch =
-        digitsOnly.length >= 8 &&
-        (o.customer.phone.replace(/\D/g, '') === digitsOnly ||
-          (o.customer.backupPhone || '').replace(/\D/g, '') === digitsOnly);
-      return codeMatch || phoneMatch;
+        digitsOnly.length >= 4 &&
+        (o.customer.phone.replace(/\D/g, '').includes(digitsOnly) ||
+          (o.customer.backupPhone || '').replace(/\D/g, '').includes(digitsOnly));
+      return codeMatch || nameMatch || govMatch || phoneMatch;
     });
   },
 
@@ -45,10 +52,17 @@ export const orderService = {
       createdAt: new Date().toISOString(),
       status: 'pending',
       rejectionReason: '',
+      deliveredAt: '',
+      deliveryNote: '',
+      deliveryRating: 0,
       ...payload,
     };
     const updated = [order, ...list];
     storage.set(KEY, updated);
+
+    const myIds = this.getMyOrderIds();
+    storage.set(MY_ORDERS_KEY, [order.id, ...myIds].slice(0, 50));
+
     if (order.couponCode) {
       couponService.incrementUsage(order.couponCode);
     }
@@ -60,7 +74,10 @@ export const orderService = {
     const target = list.find((o) => o.id === id);
     if (!target) return null;
 
-    const shouldDeduct = target.status !== 'approved' && target.status !== 'shipped';
+    const shouldDeduct =
+      target.status !== 'approved' &&
+      target.status !== 'shipped' &&
+      target.status !== 'delivered';
     const updated = list.map((o) =>
       o.id === id ? { ...o, status: 'approved', rejectionReason: '' } : o
     );
@@ -107,6 +124,47 @@ export const orderService = {
     return updated.find((o) => o.id === id);
   },
 
+  confirmDelivery(id, { rating = 5, note = '', actor = 'العميلة' } = {}) {
+    const list = this.getAll();
+    const target = list.find((o) => o.id === id);
+    if (!target) return null;
+
+    const shouldDeduct = target.status === 'pending' || target.status === 'rejected';
+    const now = new Date().toISOString();
+    const cleanNote = String(note || '').trim();
+
+    const updated = list.map((o) =>
+      o.id === id
+        ? {
+            ...o,
+            status: 'delivered',
+            rejectionReason: '',
+            deliveredAt: now,
+            deliveryRating: rating || 5,
+            deliveryNote: cleanNote,
+          }
+        : o
+    );
+    storage.set(KEY, updated);
+
+    if (shouldDeduct) {
+      productService.deductStock(target.items);
+    }
+
+    activityLogService.log({
+      entity: 'order',
+      actor,
+      action: 'تأكيد استلام الطلب',
+      summary: `تم تأكيد استلام الطلب ${target.orderCode} (${target.customer.fullName})${
+        cleanNote ? ` — "${cleanNote}"` : ''
+      }`,
+      oldValue: target.status,
+      newValue: 'delivered',
+    });
+
+    return updated.find((o) => o.id === id);
+  },
+
   reject(id, reason) {
     const list = this.getAll();
     const target = list.find((o) => o.id === id);
@@ -130,7 +188,9 @@ export const orderService = {
   },
 
   exportApprovedCSV(orders) {
-    const exportList = orders.filter((o) => o.status === 'approved' || o.status === 'shipped');
+    const exportList = orders.filter(
+      (o) => o.status === 'approved' || o.status === 'shipped' || o.status === 'delivered'
+    );
     const headers = [
       'كود الطلب',
       'التاريخ',
@@ -151,12 +211,18 @@ export const orderService = {
       'ملاحظات',
     ];
 
+    const statusAr = {
+      approved: 'تم التأكيد',
+      shipped: 'تم الشحن',
+      delivered: 'تم الاستلام',
+    };
+
     const escapeCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
 
     const rows = exportList.map((o) => [
       o.orderCode,
       new Date(o.createdAt).toLocaleString('ar-EG'),
-      o.status === 'shipped' ? 'تم الشحن' : 'تم التأكيد',
+      statusAr[o.status] || o.status,
       o.customer.fullName,
       o.customer.phone,
       o.customer.backupPhone || '-',
