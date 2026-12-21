@@ -62,85 +62,84 @@ export default function OrderReviewModal({
         subtitle={`تاريخ الإنشاء: ${formatDateTime(order.createdAt)}`}
       >
         <div className="p-4 sm:p-7 space-y-5">
-          {/* Status Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#FAF8F5] border border-[#E2D9CC] p-3.5 sm:p-4">
+          {/* Status Summary */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#FAF8F5] border border-[#E8E1D5] p-3.5 sm:p-4">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold text-[#475569]">الحالة:</span>
+              <span className="text-xs font-bold text-[#6E675E]">الحالة:</span>
               <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
-              <Badge tone="sapphire">
+              <Badge tone="gold">
                 {order.payment.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash'}
               </Badge>
             </div>
             <div>
-              <span className="text-xs text-[#475569] ml-1.5">الإجمالي:</span>
-              <span className="text-lg sm:text-xl font-extrabold text-[#1D4E9E]">
+              <span className="text-xs text-[#6E675E] ml-1.5">الإجمالي:</span>
+              <span className="text-lg sm:text-xl font-extrabold text-[#9A7432]">
                 {formatCurrency(order.total)}
               </span>
             </div>
           </div>
 
           <div className="grid md:grid-cols-12 gap-5">
-            {/* Customer + Items */}
             <div className="md:col-span-7 space-y-4">
-              <div className="rounded-2xl bg-white border border-[#E2D9CC] p-4 space-y-2.5 text-sm">
-                <h4 className="text-xs font-extrabold text-[#1D4E9E]">بيانات العميلة والشحن</h4>
-                <p className="flex items-center gap-2 font-bold text-[#0F172A]">
-                  <User className="w-4 h-4 text-[#1D4E9E] shrink-0" />
+              <div className="rounded-2xl bg-white border border-[#E8E1D5] p-4 space-y-2.5 text-sm">
+                <h4 className="text-xs font-extrabold text-[#9A7432]">بيانات العميلة والشحن</h4>
+                <p className="flex items-center gap-2 font-bold text-[#121212]">
+                  <User className="w-4 h-4 text-[#B8924A] shrink-0" />
                   <span>{order.customer.fullName}</span>
                 </p>
-                <p className="flex items-center gap-2 flex-wrap text-[#334155]">
-                  <Phone className="w-4 h-4 text-[#1D4E9E] shrink-0" />
+                <p className="flex items-center gap-2 flex-wrap text-[#4A4640]">
+                  <Phone className="w-4 h-4 text-[#B8924A] shrink-0" />
                   <span dir="ltr" className="font-bold">{order.customer.phone}</span>
                   {order.customer.backupPhone && (
-                    <span className="text-xs text-[#64748B]" dir="ltr">
+                    <span className="text-xs text-[#6E675E]" dir="ltr">
                       (احتياطي: {order.customer.backupPhone})
                     </span>
                   )}
                 </p>
-                <p className="flex items-start gap-2 text-[#334155]">
-                  <MapPin className="w-4 h-4 text-[#1D4E9E] shrink-0 mt-0.5" />
+                <p className="flex items-start gap-2 text-[#4A4640]">
+                  <MapPin className="w-4 h-4 text-[#B8924A] shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-[#0F172A]">{order.customer.governorate}</strong> —{' '}
+                    <strong className="text-[#121212]">{order.customer.governorate}</strong> —{' '}
                     {order.customer.city}، {order.customer.address}
                   </span>
                 </p>
                 {order.customer.notes && (
-                  <p className="rounded-xl bg-[#FAF8F5] px-3 py-2 text-xs text-[#475569] border border-[#EFE8DE]">
+                  <p className="rounded-xl bg-[#FAF8F5] px-3 py-2 text-xs text-[#4A4640] border border-[#EFE8DE]">
                     <strong>ملاحظة:</strong> {order.customer.notes}
                   </p>
                 )}
               </div>
 
-              <div className="rounded-2xl bg-white border border-[#E2D9CC] p-4 space-y-3">
-                <h4 className="text-xs font-extrabold text-[#1D4E9E]">المنتجات المطلوبة</h4>
+              <div className="rounded-2xl bg-white border border-[#E8E1D5] p-4 space-y-3">
+                <h4 className="text-xs font-extrabold text-[#9A7432]">المنتجات المطلوبة</h4>
                 <div className="space-y-2.5">
                   {order.items.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between gap-2.5 text-xs sm:text-sm pb-2.5 border-b border-[#EFE8DE] last:border-0 last:pb-0"
+                      className="flex items-center justify-between gap-2.5 text-xs sm:text-sm pb-2.5 border-b border-[#F1ECE4] last:border-0 last:pb-0"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="w-10 h-10 rounded-xl object-cover bg-[#F4EFE6] shrink-0"
+                          className="w-10 h-10 rounded-xl object-cover bg-[#FAF8F5] shrink-0"
                         />
                         <div className="min-w-0">
-                          <p className="font-bold text-[#0F172A] truncate">{item.name}</p>
-                          <p className="text-xs text-[#64748B]">
+                          <p className="font-bold text-[#121212] truncate">{item.name}</p>
+                          <p className="text-xs text-[#6E675E]">
                             {formatCurrency(item.price)} × {item.quantity}
                           </p>
                         </div>
                       </div>
-                      <span className="font-extrabold text-[#0F172A] shrink-0">
+                      <span className="font-extrabold text-[#121212] shrink-0">
                         {formatCurrency(item.price * item.quantity)}
                       </span>
                     </div>
                   ))}
                 </div>
 
-                <div className="pt-3 border-t border-[#E2D9CC] space-y-1.5 text-xs sm:text-sm">
-                  <div className="flex justify-between text-[#475569]">
+                <div className="pt-3 border-t border-[#E8E1D5] space-y-1.5 text-xs sm:text-sm">
+                  <div className="flex justify-between text-[#6E675E]">
                     <span>المجموع الفرعي</span>
                     <span>{formatCurrency(order.subtotal)}</span>
                   </div>
@@ -150,38 +149,37 @@ export default function OrderReviewModal({
                       <span>- {formatCurrency(order.discount)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-[#475569]">
+                  <div className="flex justify-between text-[#6E675E]">
                     <span>مصاريف الشحن</span>
                     <span>
                       {order.shippingFee === 0 ? 'مجاني' : formatCurrency(order.shippingFee)}
                     </span>
                   </div>
-                  <div className="flex justify-between font-extrabold text-[#0F172A] text-base pt-1.5 border-t border-[#EFE8DE]">
+                  <div className="flex justify-between font-extrabold text-[#121212] text-base pt-1.5 border-t border-[#F1ECE4]">
                     <span>الإجمالي النهائي</span>
-                    <span className="text-[#1D4E9E]">{formatCurrency(order.total)}</span>
+                    <span className="text-[#9A7432]">{formatCurrency(order.total)}</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Payment Receipt */}
             <div className="md:col-span-5">
-              <div className="rounded-2xl bg-white border border-[#E2D9CC] p-4 space-y-3">
-                <h4 className="text-xs font-extrabold text-[#1D4E9E] flex items-center gap-1.5">
+              <div className="rounded-2xl bg-white border border-[#E8E1D5] p-4 space-y-3">
+                <h4 className="text-xs font-extrabold text-[#9A7432] flex items-center gap-1.5">
                   <CreditCard className="w-4 h-4" />
                   <span>إيصال التحويل</span>
                 </h4>
 
-                <div className="text-xs bg-[#FAF8F5] rounded-xl p-3 border border-[#E2D9CC] space-y-1">
-                  <p className="text-[#475569]">
+                <div className="text-xs bg-[#FAF8F5] rounded-xl p-3 border border-[#E8E1D5] space-y-1">
+                  <p className="text-[#6E675E]">
                     الطريقة:{' '}
-                    <strong className="text-[#0F172A]">
+                    <strong className="text-[#121212]">
                       {order.payment.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash'}
                     </strong>
                   </p>
-                  <p className="text-[#475569] break-all">
+                  <p className="text-[#6E675E] break-all">
                     مرسل التحويل:{' '}
-                    <strong className="text-[#0F172A]" dir="ltr">
+                    <strong className="text-[#121212]" dir="ltr">
                       {order.payment.senderIdentifier}
                     </strong>
                   </p>
@@ -191,7 +189,7 @@ export default function OrderReviewModal({
                   <button
                     type="button"
                     onClick={() => setLightboxOpen(true)}
-                    className="group relative w-full aspect-[3/4] max-h-72 sm:max-h-none rounded-2xl overflow-hidden border border-[#D8CEC0] bg-[#F4EFE6] block focus:outline-none"
+                    className="group relative w-full aspect-[3/4] max-h-72 sm:max-h-none rounded-2xl overflow-hidden border border-[#DDD4C6] bg-[#FAF8F5] block focus:outline-none"
                   >
                     <img
                       src={order.payment.receiptImage}
@@ -199,14 +197,14 @@ export default function OrderReviewModal({
                       className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-103"
                     />
                     <div className="absolute bottom-2.5 inset-x-2.5 flex justify-center">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F172A]/85 text-white px-3 py-1.5 text-xs font-bold shadow-md">
-                        <ZoomIn className="w-3.5 h-3.5 text-[#F5D487]" />
-                        <span>اضغطي لتكبير الإيصال</span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#121212]/90 text-white px-3 py-1.5 text-xs font-bold shadow-md">
+                        <ZoomIn className="w-3.5 h-3.5 text-[#DFC07A]" />
+                        <span>تكبير الإيصال</span>
                       </span>
                     </div>
                   </button>
                 ) : (
-                  <div className="rounded-2xl border border-dashed border-[#D8CEC0] p-8 text-center text-xs text-[#64748B]">
+                  <div className="rounded-2xl border border-dashed border-[#DDD4C6] p-8 text-center text-xs text-[#6E675E]">
                     لا توجد صورة إيصال مرفقة
                   </div>
                 )}
@@ -216,7 +214,7 @@ export default function OrderReviewModal({
 
           {order.status === 'rejected' && order.rejectionReason && (
             <div className="rounded-2xl bg-[#FEE2E2] border border-[#FECACA] p-4 text-sm text-[#7F1D1D]">
-              <strong>سبب الرفض المسجّل:</strong> {order.rejectionReason}
+              <strong>سبب الرفض:</strong> {order.rejectionReason}
             </div>
           )}
 
@@ -228,7 +226,6 @@ export default function OrderReviewModal({
             </div>
           )}
 
-          {/* Rejection Form */}
           <AnimatePresence>
             {rejectMode && (
               <motion.div
@@ -249,7 +246,7 @@ export default function OrderReviewModal({
                       setRejectError('');
                     }}
                     placeholder="مثال: الإيصال غير واضح أو المبلغ المحوّل أقل من إجمالي الطلب..."
-                    className="w-full rounded-xl border border-[#FCA5A5] bg-white px-3.5 py-2.5 text-sm text-[#0F172A]"
+                    className="w-full rounded-xl border border-[#FCA5A5] bg-white px-3.5 py-2.5 text-sm text-[#121212]"
                   />
                   {rejectError && (
                     <p className="text-xs text-[#991B1B] flex items-center gap-1">
@@ -278,8 +275,7 @@ export default function OrderReviewModal({
             )}
           </AnimatePresence>
 
-          {/* Action Buttons — Full-Width Friendly on Mobile */}
-          <div className="pt-4 border-t border-[#E2D9CC] flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5">
+          <div className="pt-4 border-t border-[#E8E1D5] flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5">
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
               {order.status !== 'approved' &&
                 order.status !== 'shipped' &&
@@ -293,7 +289,7 @@ export default function OrderReviewModal({
                     className="min-h-[44px]"
                   >
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>موافقة وتأكيد (وخصم المخزون)</span>
+                    <span>موافقة وتأكيد</span>
                   </Button>
                 )}
 
@@ -306,8 +302,8 @@ export default function OrderReviewModal({
                   }}
                   className="min-h-[44px]"
                 >
-                  <Truck className="w-4 h-4 text-[#F5D487]" />
-                  <span>تحديد كـ تم الشحن</span>
+                  <Truck className="w-4 h-4 text-[#DFC07A]" />
+                  <span>تم الشحن</span>
                 </Button>
               )}
 
@@ -321,7 +317,7 @@ export default function OrderReviewModal({
                   className="min-h-[44px]"
                 >
                   <PackageCheck className="w-4 h-4" />
-                  <span>تأكيد الاستلام (Delivered)</span>
+                  <span>تم الاستلام</span>
                 </Button>
               )}
 
@@ -344,7 +340,6 @@ export default function OrderReviewModal({
         </div>
       </Modal>
 
-      {/* Receipt Zoom Lightbox */}
       <AnimatePresence>
         {lightboxOpen && order.payment.receiptImage && (
           <div

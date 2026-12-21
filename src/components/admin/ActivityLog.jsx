@@ -8,7 +8,7 @@ const ENTITY_META = {
   order: { label: 'طلبات', tone: 'gold' },
   product: { label: 'منتجات', tone: 'info' },
   payment: { label: 'دفع', tone: 'warning' },
-  shipping: { label: 'شحن', tone: 'sapphire' },
+  shipping: { label: 'شحن', tone: 'gold' },
   coupon: { label: 'كوبونات', tone: 'success' },
   category: { label: 'تصنيفات', tone: 'neutral' },
   auth: { label: 'أمان', tone: 'espresso' },
@@ -25,14 +25,14 @@ export default function ActivityLog() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <div className="rounded-3xl bg-white border border-[#E2D9CC] p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-3xl bg-white border border-[#E8E1D5] p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-2.5">
-          <History className="w-5 h-5 text-[#1D4E9E] shrink-0 mt-0.5" />
+          <History className="w-5 h-5 text-[#B8924A] shrink-0 mt-0.5" />
           <div>
-            <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A]">
+            <h2 className="text-sm sm:text-base font-extrabold text-[#121212]">
               سجل النشاط والعمليات ({filtered.length})
             </h2>
-            <p className="text-xs text-[#475569] mt-0.5 leading-relaxed">
+            <p className="text-xs text-[#6E675E] mt-0.5 leading-relaxed">
               يتابع تلقائياً تغييرات الأسعار، اعتماد المنتجات، تأكيد/رفض/استلام الطلبات، وتعديلات أرقام الدفع.
             </p>
           </div>
@@ -41,7 +41,7 @@ export default function ActivityLog() {
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="w-full sm:w-auto rounded-xl border border-[#D8CEC0] bg-[#FAF8F5] px-3.5 py-2.5 text-xs font-bold text-[#0F172A]"
+          className="w-full sm:w-auto rounded-xl border border-[#D8CEC0] bg-[#FAF8F5] px-3.5 py-2.5 text-xs font-bold text-[#121212]"
         >
           <option value="all">جميع العمليات</option>
           <option value="order">الطلبات</option>
@@ -53,7 +53,7 @@ export default function ActivityLog() {
         </select>
       </div>
 
-      <div className="rounded-3xl bg-white border border-[#E2D9CC] shadow-xs divide-y divide-[#EFE8DE] overflow-hidden">
+      <div className="rounded-3xl bg-white border border-[#E8E1D5] shadow-xs divide-y divide-[#EFE8DE] overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-10 text-center text-sm font-semibold text-[#64748B]">
             لا توجد سجلات مطابقة لهذا التصنيف.
@@ -69,7 +69,7 @@ export default function ActivityLog() {
                 <div className="space-y-1.5 min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge tone={meta.tone}>{meta.label}</Badge>
-                    <span className="text-sm font-extrabold text-[#0F172A]">{entry.action}</span>
+                    <span className="text-sm font-extrabold text-[#121212]">{entry.action}</span>
                     <span className="text-[11px] font-semibold text-[#64748B]">
                       • {entry.actor}
                     </span>
@@ -85,7 +85,7 @@ export default function ActivityLog() {
                         </span>
                       )}
                       {entry.oldValue && entry.newValue && (
-                        <ArrowLeft className="w-3.5 h-3.5 text-[#1D4E9E] shrink-0" />
+                        <ArrowLeft className="w-3.5 h-3.5 text-[#B8924A] shrink-0" />
                       )}
                       {entry.newValue && (
                         <span className="rounded-lg bg-[#ECFDF5] text-[#166534] px-2 py-0.5 font-bold break-all">

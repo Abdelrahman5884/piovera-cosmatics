@@ -116,7 +116,7 @@ export default function TrackOrderPage() {
       <main className="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-8 sm:py-14">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#475569] hover:text-[#0F172A]"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#475569] hover:text-[#121212]"
         >
           <ArrowRight className="w-4 h-4" />
           <span>العودة للمتجر</span>
@@ -126,11 +126,11 @@ export default function TrackOrderPage() {
         <div className="mt-4 rounded-3xl bg-white border border-[#E2D9CC] p-5 sm:p-8 luxury-shadow">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] text-[#1D4E9E] flex items-center justify-center border border-[#BFDBFE] shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-[#FBF6EC] text-[#9A7432] flex items-center justify-center border border-[#E7D5AE] shrink-0">
                 <PackageSearch className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="text-xl sm:text-3xl font-extrabold text-[#0F172A]">
+                <h1 className="text-xl sm:text-3xl font-extrabold text-[#121212]">
                   تتبع الطلبات وتأكيد الاستلام
                 </h1>
                 <p className="mt-1 text-xs sm:text-sm text-[#475569] leading-relaxed">
@@ -140,9 +140,9 @@ export default function TrackOrderPage() {
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-2 rounded-2xl bg-[#FAF8F5] border border-[#E2D9CC] px-3.5 py-2 text-xs font-extrabold text-[#0F172A] self-start sm:self-center shrink-0">
+            <div className="inline-flex items-center gap-2 rounded-2xl bg-[#FAF8F5] border border-[#E2D9CC] px-3.5 py-2 text-xs font-extrabold text-[#121212] self-start sm:self-center shrink-0">
               <span>إجمالي الطلبات:</span>
-              <span className="text-[#1D4E9E] text-sm">{visibleOrders.length}</span>
+              <span className="text-[#9A7432] text-sm">{visibleOrders.length}</span>
             </div>
           </div>
 
@@ -154,7 +154,7 @@ export default function TrackOrderPage() {
               value={query}
               onChange={(e) => handleQueryChange(e.target.value)}
               placeholder="ابحثي اختيارياً بكود الطلب (PV-1001) أو رقم الموبايل أو الاسم..."
-              className="w-full rounded-2xl border border-[#D8CEC0] bg-[#FAF8F5] pr-11 pl-10 py-3 text-sm font-medium text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/35 focus:bg-white"
+              className="w-full rounded-2xl border border-[#D8CEC0] bg-[#FAF8F5] pr-11 pl-10 py-3 text-sm font-medium text-[#121212] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B8924A]/40 focus:bg-white"
             />
             {query && (
               <button
@@ -183,7 +183,7 @@ export default function TrackOrderPage() {
                   onClick={() => setStatusFilter(tab.id)}
                   className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-colors ${
                     active
-                      ? 'bg-[#0F172A] text-white shadow-xs'
+                      ? 'bg-[#121212] text-white shadow-xs'
                       : 'bg-[#F3EFE8] text-[#1E293B] hover:bg-[#E6DDD0]'
                   }`}
                 >
@@ -209,7 +209,7 @@ export default function TrackOrderPage() {
               animate={{ opacity: 1, y: 0 }}
               className="rounded-3xl bg-white border border-[#E2D9CC] p-10 text-center space-y-3"
             >
-              <p className="text-base font-extrabold text-[#0F172A]">
+              <p className="text-base font-extrabold text-[#121212]">
                 لا توجد طلبات مطابقة للبحث الحالي
               </p>
               <Button
@@ -239,14 +239,14 @@ export default function TrackOrderPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.42, delay: Math.min(orderIdx * 0.05, 0.25), ease: LUXURY_EASE }}
                   className={`rounded-3xl bg-white border p-4 sm:p-7 luxury-shadow space-y-5 ${
-                    isMyRecentOrder ? 'border-[#3B82F6]/50 ring-2 ring-[#3B82F6]/12' : 'border-[#E2D9CC]'
+                    isMyRecentOrder ? 'border-[#B8924A]/50 ring-2 ring-[#B8924A]/15' : 'border-[#E2D9CC]'
                   }`}
                 >
                   {/* Top Header */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFE8DE] pb-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h2 className="text-lg sm:text-xl font-extrabold text-[#0F172A]" dir="ltr">
+                        <h2 className="text-lg sm:text-xl font-extrabold text-[#121212]" dir="ltr">
                           {order.orderCode}
                         </h2>
                         <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
@@ -258,14 +258,14 @@ export default function TrackOrderPage() {
                         )}
                       </div>
                       <p className="text-xs sm:text-sm text-[#475569]">
-                        <strong className="text-[#0F172A]">{order.customer.fullName}</strong> •{' '}
+                        <strong className="text-[#121212]">{order.customer.fullName}</strong> •{' '}
                         {formatDateTime(order.createdAt)}
                       </p>
                     </div>
 
                     <div className="flex sm:flex-col items-center sm:items-end justify-between bg-[#FAF8F5] sm:bg-transparent rounded-2xl px-3.5 py-2 sm:p-0 border sm:border-0 border-[#EFE8DE]">
                       <span className="text-xs font-bold text-[#64748B]">الإجمالي</span>
-                      <span className="text-lg sm:text-xl font-extrabold text-[#1D4E9E]">
+                      <span className="text-lg sm:text-xl font-extrabold text-[#9A7432]">
                         {formatCurrency(order.total)}
                       </span>
                     </div>
@@ -297,7 +297,7 @@ export default function TrackOrderPage() {
                             className={`rounded-2xl border p-3 flex items-center gap-2.5 transition-all ${
                               completed
                                 ? isCurrent
-                                  ? 'bg-[#EFF6FF] border-[#3B82F6]/60 shadow-2xs'
+                                  ? 'bg-[#FBF6EC] border-[#B8924A]/60 shadow-2xs'
                                   : 'bg-[#F8FAFC] border-[#CBD5E1]'
                                 : 'bg-[#FAF8F5] border-[#EAE2D6] opacity-55'
                             }`}
@@ -307,7 +307,7 @@ export default function TrackOrderPage() {
                                 completed
                                   ? idx === 3
                                     ? 'bg-[#166534] text-white'
-                                    : 'bg-[#0F172A] text-[#F5D487]'
+                                    : 'bg-[#121212] text-[#DFC07A]'
                                   : 'bg-[#E6DDD0] text-[#64748B]'
                               }`}
                             >
@@ -315,7 +315,7 @@ export default function TrackOrderPage() {
                             </div>
                             <div className="min-w-0">
                               <p className="text-[10px] font-bold text-[#64748B]">مرحلة {idx + 1}</p>
-                              <p className="text-xs font-extrabold text-[#0F172A] leading-snug">
+                              <p className="text-xs font-extrabold text-[#121212] leading-snug">
                                 {step.label}
                               </p>
                             </div>
@@ -396,7 +396,7 @@ export default function TrackOrderPage() {
                               value={deliveryNote}
                               onChange={(e) => setDeliveryNote(e.target.value)}
                               placeholder="ملاحظة اختيارية عن الطلب أو التغليف..."
-                              className="w-full rounded-xl border border-[#86EFAC] bg-white px-3.5 py-2.5 text-xs sm:text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/40"
+                              className="w-full rounded-xl border border-[#86EFAC] bg-white px-3.5 py-2.5 text-xs sm:text-sm text-[#121212] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/40"
                             />
 
                             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
@@ -458,7 +458,7 @@ export default function TrackOrderPage() {
                   {/* Ordered Items & Shipping Details */}
                   <div className="grid md:grid-cols-2 gap-4 pt-1">
                     <div className="rounded-2xl bg-[#FAF8F5] border border-[#EAE2D6] p-4 space-y-2.5">
-                      <h3 className="text-xs font-extrabold text-[#0F172A]">المنتجات المطلوبة</h3>
+                      <h3 className="text-xs font-extrabold text-[#121212]">المنتجات المطلوبة</h3>
                       {order.items.map((item) => (
                         <div
                           key={item.id}
@@ -474,7 +474,7 @@ export default function TrackOrderPage() {
                               {item.name} × <strong>{item.quantity}</strong>
                             </span>
                           </div>
-                          <span className="font-extrabold text-[#0F172A] shrink-0">
+                          <span className="font-extrabold text-[#121212] shrink-0">
                             {formatCurrency(item.price * item.quantity)}
                           </span>
                         </div>
@@ -482,19 +482,19 @@ export default function TrackOrderPage() {
                     </div>
 
                     <div className="rounded-2xl bg-[#FAF8F5] border border-[#EAE2D6] p-4 space-y-2 text-xs sm:text-sm">
-                      <h3 className="text-xs font-extrabold text-[#0F172A] flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#1D4E9E]" />
+                      <h3 className="text-xs font-extrabold text-[#121212] flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#9A7432]" />
                         <span>بيانات التوصيل والدفع</span>
                       </h3>
-                      <p className="text-[#0F172A] font-bold">
+                      <p className="text-[#121212] font-bold">
                         {order.customer.governorate} — {order.customer.city}
                       </p>
                       <p className="text-[#475569] leading-relaxed">{order.customer.address}</p>
                       <p className="text-[#334155] flex items-center gap-1.5 pt-1">
-                        <CreditCard className="w-3.5 h-3.5 text-[#1D4E9E]" />
+                        <CreditCard className="w-3.5 h-3.5 text-[#9A7432]" />
                         <span>
                           الدفع عبر:{' '}
-                          <strong className="text-[#0F172A]">
+                          <strong className="text-[#121212]">
                             {order.payment.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash'}
                           </strong>
                         </span>

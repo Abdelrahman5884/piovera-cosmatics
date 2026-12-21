@@ -69,9 +69,9 @@ export default function CategoriesManager() {
     <div className="space-y-5">
       <form
         onSubmit={handleCreate}
-        className="rounded-3xl bg-white border border-[#E2D9CC] p-4 sm:p-6 shadow-xs space-y-3.5"
+        className="rounded-3xl bg-white border border-[#E8E1D5] p-4 sm:p-6 shadow-xs space-y-3.5"
       >
-        <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A]">إضافة تصنيف جديد</h2>
+        <h2 className="text-sm sm:text-base font-extrabold text-[#121212]">إضافة تصنيف جديد</h2>
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
           <div className="sm:col-span-4">
             <input
@@ -79,7 +79,7 @@ export default function CategoriesManager() {
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="اسم التصنيف (مثال: عناية بالشعر الكيرلي)"
-              className="w-full rounded-xl border border-[#D8CEC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/35"
+              className="w-full rounded-xl border border-[#D8CEC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#121212] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B8924A]/40"
             />
           </div>
           <div className="sm:col-span-6">
@@ -88,19 +88,19 @@ export default function CategoriesManager() {
               value={newDesc}
               onChange={(e) => setNewDesc(e.target.value)}
               placeholder="وصف مختصر للتصنيف (اختياري)"
-              className="w-full rounded-xl border border-[#D8CEC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/35"
+              className="w-full rounded-xl border border-[#D8CEC0] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-[#121212] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B8924A]/40"
             />
           </div>
           <div className="sm:col-span-2">
             <Button type="submit" variant="primary" className="w-full min-h-[44px]">
-              <Plus className="w-4 h-4 text-[#F5D487]" />
+              <Plus className="w-4 h-4 text-[#DFC07A]" />
               <span>إضافة</span>
             </Button>
           </div>
         </div>
       </form>
 
-      <div className="rounded-3xl bg-white border border-[#E2D9CC] shadow-xs overflow-hidden divide-y divide-[#EFE8DE]">
+      <div className="rounded-3xl bg-white border border-[#E8E1D5] shadow-xs overflow-hidden divide-y divide-[#EFE8DE]">
         {categories.map((cat, idx) => {
           const isEditing = editingId === cat.id;
           const count = products.filter((p) => p.categoryId === cat.id).length;
@@ -116,7 +116,7 @@ export default function CategoriesManager() {
                     type="button"
                     disabled={idx === 0}
                     onClick={() => handleMove(idx, -1)}
-                    className="p-1.5 rounded-lg border border-[#E2D9CC] text-[#334155] hover:bg-[#EFE8DE] disabled:opacity-30"
+                    className="p-1.5 rounded-lg border border-[#E8E1D5] text-[#334155] hover:bg-[#EFE8DE] disabled:opacity-30"
                     title="تحريك لأعلى"
                   >
                     <ArrowUp className="w-3.5 h-3.5" />
@@ -125,7 +125,7 @@ export default function CategoriesManager() {
                     type="button"
                     disabled={idx === categories.length - 1}
                     onClick={() => handleMove(idx, 1)}
-                    className="p-1.5 rounded-lg border border-[#E2D9CC] text-[#334155] hover:bg-[#EFE8DE] disabled:opacity-30"
+                    className="p-1.5 rounded-lg border border-[#E8E1D5] text-[#334155] hover:bg-[#EFE8DE] disabled:opacity-30"
                     title="تحريك لأسفل"
                   >
                     <ArrowDown className="w-3.5 h-3.5" />
@@ -138,28 +138,28 @@ export default function CategoriesManager() {
                       type="text"
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      className="rounded-xl border border-[#3B82F6] bg-white px-3 py-2 text-sm font-bold text-[#0F172A]"
+                      className="rounded-xl border border-[#B8924A] bg-white px-3 py-2 text-sm font-bold text-[#121212]"
                     />
                     <input
                       type="text"
                       value={editDesc}
                       onChange={(e) => setEditDesc(e.target.value)}
-                      className="rounded-xl border border-[#D8CEC0] bg-white px-3 py-2 text-sm text-[#0F172A]"
+                      className="rounded-xl border border-[#D8CEC0] bg-white px-3 py-2 text-sm text-[#121212]"
                     />
                   </div>
                 ) : (
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-sm sm:text-base font-extrabold text-[#0F172A]">
+                      <h3 className="text-sm sm:text-base font-extrabold text-[#121212]">
                         {cat.name}
                       </h3>
                       <Badge tone={cat.visible ? 'success' : 'neutral'}>
                         {cat.visible ? 'ظاهر' : 'مخفي'}
                       </Badge>
-                      <Badge tone="sapphire">{count} منتجات</Badge>
+                      <Badge tone="gold">{count} منتجات</Badge>
                     </div>
                     {cat.description && (
-                      <p className="mt-1 text-xs text-[#475569] leading-relaxed">{cat.description}</p>
+                      <p className="mt-1 text-xs text-[#6E675E] leading-relaxed">{cat.description}</p>
                     )}
                   </div>
                 )}
@@ -184,7 +184,7 @@ export default function CategoriesManager() {
                         updateCategory(cat.id, { visible: !cat.visible });
                         addToast(cat.visible ? 'تم إخفاء التصنيف' : 'تم إظهار التصنيف');
                       }}
-                      className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E2D9CC] text-[#334155] hover:bg-[#EFE8DE]"
+                      className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8E1D5] text-[#334155] hover:bg-[#EFE8DE]"
                       title={cat.visible ? 'إخفاء من المتجر' : 'إظهار بالمتجر'}
                     >
                       {cat.visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -192,7 +192,7 @@ export default function CategoriesManager() {
                     <button
                       type="button"
                       onClick={() => startEdit(cat)}
-                      className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E2D9CC] text-[#0F172A] hover:bg-[#EFE8DE]"
+                      className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E8E1D5] text-[#121212] hover:bg-[#EFE8DE]"
                       title="تعديل"
                     >
                       <Edit3 className="w-4 h-4" />
