@@ -1,9 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Search,
-  PackageSearch,
   Clock,
   CheckCircle2,
   Truck,
@@ -15,6 +14,8 @@ import {
   Star,
   Sparkles,
   X,
+  ChevronDown,
+  Receipt,
 } from 'lucide-react';
 import StoreNavbar from '../components/store/StoreNavbar';
 import StoreFooter from '../components/store/StoreFooter';
@@ -26,11 +27,12 @@ import { orderService } from '../services/orderService';
 import {
   formatCurrency,
   formatDateTime,
+  formatShortDate,
   LUXURY_EASE,
   ORDER_STATUS_META,
 } from '../utils/formatters';
 
-const STEPS = [
+const TIMELINE_STEPS = [
   { key: 'pending', label: 'مراجعة الدفع', icon: Clock },
   { key: 'approved', label: 'تأكيد وتجهيز', icon: CheckCircle2 },
   { key: 'shipped', label: 'تم الشحن', icon: Truck },
@@ -38,10 +40,10 @@ const STEPS = [
 ];
 
 const STATUS_TABS = [
-  { id: 'all', label: 'كل الطلبات' },
+  { id: 'all', label: 'الكل' },
   { id: 'pending', label: 'قيد المراجعة' },
-  { id: 'approved', label: 'تم التأكيد' },
-  { id: 'shipped', label: 'تم الشحن' },
+  { id: 'approved', label: 'مؤكد' },
+  { id: 'shipped', label: 'مشحون' },
   { id: 'delivered', label: 'تم الاستلام' },
   { id: 'rejected', label: 'مرفوض' },
 ];
@@ -60,14 +62,8 @@ export default function TrackOrderPage() {
   const [query, setQuery] = useState(() => searchParams.get('code') || '');
   const [statusFilter, setStatusFilter] = useState('all');
 
-  // Inline delivery confirmation box state
-  const [confirmingOrderId, setConfirmingOrderId] = useState(null);
-  const [deliveryRating, setDeliveryRating] = useState(5);
-  const [deliveryNote, setDeliveryNote] = useState('');
-
   const myOrderIds = useMemo(() => new Set(orderService.getMyOrderIds()), [orders]);
 
-  // Show ALL orders right away — search & status tabs filter them live with zero friction!
   const visibleOrders = useMemo(() => {
     const clean = query.trim().toLowerCase();
     const digitsOnly = clean.replace(/\D/g, '');
@@ -88,6 +84,24 @@ export default function TrackOrderPage() {
     });
   }, [orders, query, statusFilter]);
 
+  // Keep the first matching order cleanly expanded by default; user can expand/collapse any row
+  const [expandedId, setExpandedId] = useState(() => visibleOrders[0]?.id || null);
+
+  useEffect(() => {
+    if (!visibleOrders.length) {
+      setExpandedId(null);
+      return;
+    }
+    if (!visibleOrders.some((o) => o.id === expandedId)) {
+      setExpandedId(visibleOrders[0].id);
+    }
+  }, [visibleOrders, expandedId]);
+
+  // Delivery confirmation drawer state inside an order
+  const [confirmingOrderId, setConfirmingOrderId] = useState(null);
+  const [deliveryRating, setDeliveryRating] = useState(5);
+  const [deliveryNote, setDeliveryNote] = useState('');
+
   const handleQueryChange = (val) => {
     setQuery(val);
     if (val.trim()) {
@@ -106,91 +120,101 @@ export default function TrackOrderPage() {
     setConfirmingOrderId(null);
     setDeliveryNote('');
     setDeliveryRating(5);
-    addToast('شكراً لكِ! تم تأكيد استلام الطلب بنجاح 🎉');
+    addToast('شكراً لكِ! تم تأكيد استلام الطلب بنجاح');
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
       <StoreNavbar />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-8 sm:py-14">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#475569] hover:text-[#121212]"
-        >
-          <ArrowRight className="w-4 h-4" />
-          <span>العودة للمتجر</span>
-        </Link>
+      {/* Obsidian Concierge Hero Header */}
+      <section className="relative bg-[#0C0C0C] text-white border-b border-[#B8924A]/30">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[1px] bg-gradient-to-r from-transparent via-[#DFC07A]/60 to-transparent"
+        />
 
-        {/* Header + Optional Live Search + Status Filter Tabs */}
-        <div className="mt-4 rounded-3xl bg-white border border-[#E2D9CC] p-5 sm:p-8 luxury-shadow">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-[#FBF6EC] text-[#9A7432] flex items-center justify-center border border-[#E7D5AE] shrink-0">
-                <PackageSearch className="w-6 h-6" />
-              </div>
-              <div>
-                <h1 className="text-xl sm:text-3xl font-extrabold text-[#121212]">
-                  تتبع الطلبات وتأكيد الاستلام
-                </h1>
-                <p className="mt-1 text-xs sm:text-sm text-[#475569] leading-relaxed">
-                  كل طلباتك ظاهرة بالأسفل مباشرة بدون الحاجة لإدخال كود — ويمكنكِ البحث بالاسم أو
-                  رقم الموبايل أو تأكيد استلام طلبك بضغطة واحدة.
-                </p>
-              </div>
-            </div>
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-12">
+          <div className="flex items-center justify-between gap-3">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B8B0A4] hover:text-[#DFC07A] transition-colors"
+            >
+              <ArrowRight className="w-4 h-4" />
+              <span>العودة للمتجر</span>
+            </Link>
 
-            <div className="inline-flex items-center gap-2 rounded-2xl bg-[#FAF8F5] border border-[#E2D9CC] px-3.5 py-2 text-xs font-extrabold text-[#121212] self-start sm:self-center shrink-0">
-              <span>إجمالي الطلبات:</span>
-              <span className="text-[#9A7432] text-sm">{visibleOrders.length}</span>
-            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 border border-[#B8924A]/35 px-3 py-1 text-[11px] font-bold text-[#DFC07A]">
+              <span>{visibleOrders.length}</span>
+              <span>طلبات</span>
+            </span>
           </div>
 
-          {/* Instant Filter Search Bar (Optional) */}
-          <div className="mt-5 relative">
-            <Search className="w-4 h-4 text-[#64748B] absolute right-4 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => handleQueryChange(e.target.value)}
-              placeholder="ابحثي اختيارياً بكود الطلب (PV-1001) أو رقم الموبايل أو الاسم..."
-              className="w-full rounded-2xl border border-[#D8CEC0] bg-[#FAF8F5] pr-11 pl-10 py-3 text-sm font-medium text-[#121212] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#B8924A]/40 focus:bg-white"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => handleQueryChange('')}
-                aria-label="مسح البحث"
-                className="absolute left-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-[#64748B] hover:bg-[#EFE8DE]"
+          <div className="mt-5 flex flex-col md:flex-row md:items-end justify-between gap-5">
+            <div>
+              <p
+                dir="ltr"
+                className="text-[10px] tracking-[0.32em] uppercase text-[#DFC07A] font-semibold text-right"
               >
-                <X className="w-4 h-4" />
-              </button>
-            )}
+                PIOVERA ORDER CONCIERGE
+              </p>
+              <h1 className="mt-1.5 text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                تتبع طلباتكِ وتأكيد الاستلام
+              </h1>
+            </div>
+
+            {/* Sleek Integrated Search Input */}
+            <div className="relative w-full md:w-80">
+              <Search className="w-4 h-4 text-[#DFC07A] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => handleQueryChange(e.target.value)}
+                placeholder="بحث بالكود أو الاسم أو الموبايل..."
+                className="w-full rounded-full border border-white/15 bg-white/8 pr-11 pl-9 py-2.5 text-sm text-white placeholder:text-[#9E9589] focus:outline-none focus:border-[#DFC07A] focus:bg-white/12 transition-colors"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => handleQueryChange('')}
+                  aria-label="مسح البحث"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-[#B8B0A4] hover:text-white"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* Status Filter Pills */}
-          <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          {/* Gliding Status Filter Pills */}
+          <div className="mt-7 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
             {STATUS_TABS.map((tab) => {
               const active = statusFilter === tab.id;
               const count =
                 tab.id === 'all'
                   ? orders.length
                   : orders.filter((o) => o.status === tab.id).length;
+
               return (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-colors ${
-                    active
-                      ? 'bg-[#121212] text-white shadow-xs'
-                      : 'bg-[#F3EFE8] text-[#1E293B] hover:bg-[#E6DDD0]'
+                  className={`relative shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors ${
+                    active ? 'text-[#0C0C0C]' : 'text-[#CFC8BD] hover:text-white'
                   }`}
                 >
-                  <span>{tab.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="trackStatusPill"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 rounded-full bg-[#DFC07A]"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                   <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-                      active ? 'bg-white/20 text-[#F5D487]' : 'bg-white text-[#475569]'
+                    className={`relative z-10 text-[10px] px-1.5 py-0.2 rounded-full ${
+                      active ? 'bg-[#0C0C0C]/15 text-[#0C0C0C]' : 'bg-white/10 text-[#DFC07A]'
                     }`}
                   >
                     {count}
@@ -200,312 +224,444 @@ export default function TrackOrderPage() {
             })}
           </div>
         </div>
+      </section>
 
-        {/* Orders List — Always Visible Immediately */}
-        <div className="mt-6 space-y-5">
-          {visibleOrders.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="rounded-3xl bg-white border border-[#E2D9CC] p-10 text-center space-y-3"
+      {/* Orders Concierge List */}
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        {visibleOrders.length === 0 ? (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="rounded-3xl bg-white border border-[#E8E1D5] p-12 text-center space-y-4 luxury-shadow"
+          >
+            <div className="w-12 h-12 rounded-full bg-[#FBF6EC] text-[#B8924A] mx-auto flex items-center justify-center border border-[#E7D5AE]">
+              <Receipt className="w-5 h-5" />
+            </div>
+            <p className="text-base font-extrabold text-[#121212]">
+              لا توجد طلبات مطابقة لخيارات البحث الحالية
+            </p>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                handleQueryChange('');
+                setStatusFilter('all');
+              }}
             >
-              <p className="text-base font-extrabold text-[#121212]">
-                لا توجد طلبات مطابقة للبحث الحالي
-              </p>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  handleQueryChange('');
-                  setStatusFilter('all');
-                }}
-              >
-                عرض جميع الطلبات
-              </Button>
-            </motion.div>
-          ) : (
-            visibleOrders.map((order, orderIdx) => {
+              عرض جميع الطلبات
+            </Button>
+          </motion.div>
+        ) : (
+          <div className="space-y-4">
+            {visibleOrders.map((order, idx) => {
               const statusMeta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.pending;
               const currentStep = getStepIndex(order.status);
+              const isExpanded = expandedId === order.id;
               const isMyRecentOrder = myOrderIds.has(order.id);
               const canConfirmDelivery =
                 order.status === 'shipped' || order.status === 'approved';
               const isConfirmOpen = confirmingOrderId === order.id;
+              const progressPct =
+                currentStep <= 0 ? 0 : Math.min(100, Math.round((currentStep / 3) * 100));
 
               return (
                 <motion.article
                   key={order.id}
-                  initial={{ opacity: 0, y: 18 }}
+                  layout
+                  initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.42, delay: Math.min(orderIdx * 0.05, 0.25), ease: LUXURY_EASE }}
-                  className={`rounded-3xl bg-white border p-4 sm:p-7 luxury-shadow space-y-5 ${
-                    isMyRecentOrder ? 'border-[#B8924A]/50 ring-2 ring-[#B8924A]/15' : 'border-[#E2D9CC]'
+                  transition={{ duration: 0.38, delay: Math.min(idx * 0.04, 0.2), ease: LUXURY_EASE }}
+                  className={`rounded-3xl bg-white border transition-all overflow-hidden ${
+                    isExpanded
+                      ? 'border-[#B8924A]/60 shadow-[0_18px_45px_-22px_rgba(18,18,18,0.18)]'
+                      : 'border-[#E8E1D5] hover:border-[#D6C7AF]'
                   }`}
                 >
-                  {/* Top Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFE8DE] pb-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h2 className="text-lg sm:text-xl font-extrabold text-[#121212]" dir="ltr">
-                          {order.orderCode}
-                        </h2>
-                        <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
-                        {isMyRecentOrder && (
-                          <Badge tone="sapphire">
-                            <Sparkles className="w-3 h-3" />
-                            طلبك الأخير
-                          </Badge>
+                  {/* Clean Clickable Luxury Summary Row */}
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(isExpanded ? null : order.id)}
+                    aria-expanded={isExpanded}
+                    className="w-full px-4 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-3 text-right hover:bg-[#FAF8F5]/60 transition-colors"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      {/* Stacked Product Thumbnail Preview */}
+                      <div className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden bg-[#F5F1EA] border border-[#E8E1D5] shrink-0">
+                        <img
+                          src={order.items[0]?.image || '/images/gosmooth-collection.jpg'}
+                          alt=""
+                          className="w-full h-full object-cover"
+                        />
+                        {order.items.length > 1 && (
+                          <span className="absolute bottom-1 left-1 rounded-md bg-[#111111]/85 text-[#DFC07A] px-1.5 py-0.2 text-[10px] font-extrabold">
+                            +{order.items.length - 1}
+                          </span>
                         )}
                       </div>
-                      <p className="text-xs sm:text-sm text-[#475569]">
-                        <strong className="text-[#121212]">{order.customer.fullName}</strong> •{' '}
-                        {formatDateTime(order.createdAt)}
-                      </p>
-                    </div>
 
-                    <div className="flex sm:flex-col items-center sm:items-end justify-between bg-[#FAF8F5] sm:bg-transparent rounded-2xl px-3.5 py-2 sm:p-0 border sm:border-0 border-[#EFE8DE]">
-                      <span className="text-xs font-bold text-[#64748B]">الإجمالي</span>
-                      <span className="text-lg sm:text-xl font-extrabold text-[#9A7432]">
-                        {formatCurrency(order.total)}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* 4-Stage Visual Progress Stepper OR Rejection Alert */}
-                  {order.status === 'rejected' ? (
-                    <div className="rounded-2xl bg-[#FEE2E2] border border-[#FECACA] p-4 flex items-start gap-3">
-                      <XCircle className="w-5 h-5 text-[#991B1B] shrink-0 mt-0.5" />
-                      <div>
-                        <h3 className="text-sm font-extrabold text-[#991B1B]">
-                          تعذّر تأكيد الطلب (مرفوض)
-                        </h3>
-                        <p className="mt-1 text-xs sm:text-sm text-[#7F1D1D] leading-relaxed">
-                          {order.rejectionReason ||
-                            'يرجى التواصل مع خدمة عملاء Piovera Cosmatics لمراجعة إيصال التحويل.'}
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-base sm:text-lg font-extrabold text-[#121212]" dir="ltr">
+                            {order.orderCode}
+                          </span>
+                          <Badge tone={statusMeta.tone}>{statusMeta.shortLabel}</Badge>
+                          {isMyRecentOrder && (
+                            <Badge tone="gold">
+                              <Sparkles className="w-3 h-3" />
+                              طلبكِ
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-xs sm:text-sm text-[#4A4640] truncate">
+                          <strong className="text-[#121212]">{order.customer.fullName}</strong>
+                          <span className="mx-1.5 text-[#C4BCB0]">•</span>
+                          <span>{order.customer.governorate}</span>
+                          <span className="hidden sm:inline mx-1.5 text-[#C4BCB0]">•</span>
+                          <span className="hidden sm:inline text-[#6E675E]">
+                            {formatShortDate(order.createdAt)}
+                          </span>
                         </p>
                       </div>
                     </div>
-                  ) : (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      {STEPS.map((step, idx) => {
-                        const Icon = step.icon;
-                        const completed = idx <= currentStep;
-                        const isCurrent = idx === currentStep;
-                        return (
-                          <div
-                            key={step.key}
-                            className={`rounded-2xl border p-3 flex items-center gap-2.5 transition-all ${
-                              completed
-                                ? isCurrent
-                                  ? 'bg-[#FBF6EC] border-[#B8924A]/60 shadow-2xs'
-                                  : 'bg-[#F8FAFC] border-[#CBD5E1]'
-                                : 'bg-[#FAF8F5] border-[#EAE2D6] opacity-55'
-                            }`}
-                          >
-                            <div
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                completed
-                                  ? idx === 3
-                                    ? 'bg-[#166534] text-white'
-                                    : 'bg-[#121212] text-[#DFC07A]'
-                                  : 'bg-[#E6DDD0] text-[#64748B]'
-                              }`}
-                            >
-                              <Icon className="w-4 h-4" />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-[10px] font-bold text-[#64748B]">مرحلة {idx + 1}</p>
-                              <p className="text-xs font-extrabold text-[#121212] leading-snug">
-                                {step.label}
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
 
-                  {/* Confirm Order Received Box (Available for Shipped / Approved orders) */}
-                  {canConfirmDelivery && (
-                    <div className="rounded-2xl bg-gradient-to-l from-[#ECFDF5] to-[#F0FDF4] border border-[#86EFAC] p-4 space-y-3">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="flex items-start gap-2.5">
-                          <PackageCheck className="w-5 h-5 text-[#166534] shrink-0 mt-0.5" />
-                          <div>
-                            <p className="text-sm font-extrabold text-[#14532D]">
-                              هل وصلكِ الطلب واستلمتيه بالفعل؟
-                            </p>
-                            <p className="text-xs text-[#166534] mt-0.5">
-                              اضغطي على تأكيد الاستلام لإغلاق الطلب بنجاح وتسجيل تقييمك السريع.
-                            </p>
-                          </div>
-                        </div>
-
-                        {!isConfirmOpen && (
-                          <Button
-                            variant="sage"
-                            size="sm"
-                            onClick={() => {
-                              setConfirmingOrderId(order.id);
-                              setDeliveryRating(5);
-                              setDeliveryNote('');
-                            }}
-                            className="w-full sm:w-auto min-h-[42px] shrink-0"
-                          >
-                            <PackageCheck className="w-4 h-4" />
-                            <span>تأكيد استلام الطلب ✓</span>
-                          </Button>
-                        )}
+                    <div className="flex items-center gap-3 shrink-0">
+                      <div className="text-left">
+                        <p className="text-sm sm:text-lg font-extrabold text-[#9A7432]">
+                          {formatCurrency(order.total)}
+                        </p>
+                        <p className="text-[10px] font-semibold text-[#8C8479] hidden sm:block">
+                          {order.payment.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash'}
+                        </p>
                       </div>
+                      <motion.span
+                        animate={{ rotate: isExpanded ? 180 : 0 }}
+                        transition={{ duration: 0.28, ease: LUXURY_EASE }}
+                        className={`w-8 h-8 rounded-full flex items-center justify-center border transition-colors ${
+                          isExpanded
+                            ? 'bg-[#111111] text-[#DFC07A] border-[#111111]'
+                            : 'bg-[#FAF8F5] text-[#6E675E] border-[#E8E1D5]'
+                        }`}
+                      >
+                        <ChevronDown className="w-4 h-4" />
+                      </motion.span>
+                    </div>
+                  </button>
 
-                      <AnimatePresence>
-                        {isConfirmOpen && (
-                          <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="overflow-hidden pt-2 border-t border-[#BBF7D0] space-y-3"
-                          >
-                            <div className="flex items-center justify-between flex-wrap gap-2">
-                              <span className="text-xs font-bold text-[#14532D]">
-                                قيّمي تجربة التوصيل والتغليف:
-                              </span>
-                              <div className="flex items-center gap-1">
-                                {[1, 2, 3, 4, 5].map((star) => (
-                                  <button
-                                    key={star}
-                                    type="button"
-                                    onClick={() => setDeliveryRating(star)}
-                                    aria-label={`${star} نجوم`}
-                                    className="p-1"
+                  {/* Smooth Expandable Concierge Folio */}
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.34, ease: LUXURY_EASE }}
+                        className="overflow-hidden border-t border-[#F1ECE4]"
+                      >
+                        <div className="p-4 sm:p-7 space-y-6 bg-[#FAF8F5]/45">
+                          {/* Connected Golden Progress Timeline OR Rejection Notice */}
+                          {order.status === 'rejected' ? (
+                            <div className="rounded-2xl bg-[#FEE2E2] border border-[#FECACA] p-4 sm:p-5 flex items-start gap-3">
+                              <XCircle className="w-5 h-5 text-[#991B1B] shrink-0 mt-0.5" />
+                              <div>
+                                <h3 className="text-sm font-extrabold text-[#991B1B]">
+                                  تم رفض الطلب — يرجى المراجعة
+                                </h3>
+                                <p className="mt-1 text-xs sm:text-sm text-[#7F1D1D] leading-relaxed">
+                                  {order.rejectionReason ||
+                                    'يرجى التواصل مع خدمة عميلات PIOVERA لمراجعة إيصال التحويل.'}
+                                </p>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="rounded-2xl bg-white border border-[#E8E1D5] p-5 sm:p-6">
+                              <div className="relative">
+                                {/* Connecting Track Line (RTL: flows from right to left) */}
+                                <div className="hidden sm:block absolute top-5 right-8 left-8 h-[2px] bg-[#ECE5DA]">
+                                  <motion.div
+                                    initial={{ width: 0 }}
+                                    animate={{ width: `${progressPct}%` }}
+                                    transition={{ duration: 0.7, ease: LUXURY_EASE }}
+                                    className="h-full bg-gradient-to-l from-[#B8924A] to-[#DFC07A]"
+                                  />
+                                </div>
+
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-2 relative z-10">
+                                  {TIMELINE_STEPS.map((step, sIdx) => {
+                                    const Icon = step.icon;
+                                    const completed = sIdx <= currentStep;
+                                    const isCurrent = sIdx === currentStep;
+
+                                    return (
+                                      <div
+                                        key={step.key}
+                                        className="flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2.5"
+                                      >
+                                        <div
+                                          className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all shrink-0 ${
+                                            completed
+                                              ? sIdx === 3
+                                                ? 'bg-[#166534] border-[#166534] text-white shadow-sm'
+                                                : isCurrent
+                                                ? 'bg-[#111111] border-[#B8924A] text-[#DFC07A] shadow-md ring-4 ring-[#FBF6EC]'
+                                                : 'bg-[#111111] border-[#111111] text-[#DFC07A]'
+                                              : 'bg-[#FAF8F5] border-[#E4DCD0] text-[#9E9589]'
+                                          }`}
+                                        >
+                                          <Icon className="w-4 h-4" />
+                                        </div>
+                                        <div className="min-w-0">
+                                          <p
+                                            className={`text-xs font-extrabold ${
+                                              completed ? 'text-[#121212]' : 'text-[#8C8479]'
+                                            }`}
+                                          >
+                                            {step.label}
+                                          </p>
+                                          {isCurrent && (
+                                            <p className="text-[10px] font-bold text-[#9A7432] mt-0.5">
+                                              المرحلة الحالية
+                                            </p>
+                                          )}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Luxury Obsidian & Gold Delivery Confirmation Action Card */}
+                          {canConfirmDelivery && (
+                            <div className="rounded-2xl bg-[#111111] text-white border border-[#B8924A]/40 p-4 sm:p-5 space-y-4">
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div className="flex items-start gap-3">
+                                  <span className="w-10 h-10 rounded-xl bg-[#B8924A]/20 border border-[#B8924A]/40 text-[#DFC07A] flex items-center justify-center shrink-0">
+                                    <PackageCheck className="w-5 h-5" />
+                                  </span>
+                                  <div>
+                                    <p className="text-sm font-extrabold text-white">
+                                      هل وصلكِ الطلب واستلمتيه بالفعل؟
+                                    </p>
+                                    <p className="text-xs text-[#C4BCB0] mt-0.5">
+                                      أكّدي الاستلام بضغطة واحدة وشاركينا تقييمكِ لتجربة التوصيل.
+                                    </p>
+                                  </div>
+                                </div>
+
+                                {!isConfirmOpen && (
+                                  <Button
+                                    variant="gold"
+                                    size="sm"
+                                    onClick={() => {
+                                      setConfirmingOrderId(order.id);
+                                      setDeliveryRating(5);
+                                      setDeliveryNote('');
+                                    }}
+                                    className="w-full sm:w-auto min-h-[42px] shrink-0"
                                   >
-                                    <Star
-                                      className={`w-5 h-5 transition-colors ${
-                                        star <= deliveryRating
-                                          ? 'fill-[#D97706] text-[#D97706]'
-                                          : 'text-[#CBD5E1]'
-                                      }`}
+                                    <PackageCheck className="w-4 h-4" />
+                                    <span>تأكيد استلام الطلب ✓</span>
+                                  </Button>
+                                )}
+                              </div>
+
+                              <AnimatePresence>
+                                {isConfirmOpen && (
+                                  <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    className="overflow-hidden pt-3 border-t border-white/12 space-y-3"
+                                  >
+                                    <div className="flex items-center justify-between flex-wrap gap-2">
+                                      <span className="text-xs font-bold text-[#DFC07A]">
+                                        تقييمكِ للتوصيل والتغليف:
+                                      </span>
+                                      <div className="flex items-center gap-1">
+                                        {[1, 2, 3, 4, 5].map((star) => (
+                                          <button
+                                            key={star}
+                                            type="button"
+                                            onClick={() => setDeliveryRating(star)}
+                                            aria-label={`${star} نجوم`}
+                                            className="p-1"
+                                          >
+                                            <Star
+                                              className={`w-5 h-5 transition-colors ${
+                                                star <= deliveryRating
+                                                  ? 'fill-[#DFC07A] text-[#DFC07A]'
+                                                  : 'text-white/25'
+                                              }`}
+                                            />
+                                          </button>
+                                        ))}
+                                      </div>
+                                    </div>
+
+                                    <input
+                                      type="text"
+                                      value={deliveryNote}
+                                      onChange={(e) => setDeliveryNote(e.target.value)}
+                                      placeholder="ملاحظة اختيارية عن الطلب أو التغليف..."
+                                      className="w-full rounded-xl border border-white/15 bg-white/8 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-[#9E9589] focus:outline-none focus:border-[#DFC07A]"
                                     />
-                                  </button>
+
+                                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                      <Button
+                                        variant="gold"
+                                        size="sm"
+                                        onClick={() => handleConfirmDelivery(order.id)}
+                                        className="min-h-[42px]"
+                                      >
+                                        <CheckCircle2 className="w-4 h-4" />
+                                        <span>تأكيد الاستلام الآن</span>
+                                      </Button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmingOrderId(null)}
+                                        className="px-4 py-2 text-xs font-bold text-[#C4BCB0] hover:text-white"
+                                      >
+                                        إلغاء
+                                      </button>
+                                    </div>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            </div>
+                          )}
+
+                          {/* Confirmed Delivery Receipt Banner */}
+                          {order.status === 'delivered' && (
+                            <div className="rounded-2xl bg-[#ECFDF5] border border-[#BBF7D0] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                              <div className="flex items-start gap-2.5">
+                                <CheckCircle2 className="w-5 h-5 text-[#166534] shrink-0 mt-0.5" />
+                                <div>
+                                  <p className="text-sm font-extrabold text-[#14532D]">
+                                    تم استلام الطلب بنجاح
+                                  </p>
+                                  {order.deliveredAt && (
+                                    <p className="text-xs text-[#166534]">
+                                      بتاريخ {formatDateTime(order.deliveredAt)}
+                                    </p>
+                                  )}
+                                  {order.deliveryNote && (
+                                    <p className="mt-1 text-xs font-semibold text-[#14532D]">
+                                      "{order.deliveryNote}"
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                              {order.deliveryRating > 0 && (
+                                <div className="flex items-center gap-0.5 text-[#B8924A] shrink-0">
+                                  {Array.from({ length: order.deliveryRating }).map((_, i) => (
+                                    <Star key={i} className="w-4 h-4 fill-current" />
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Clean 2-Column Products & Delivery Summary */}
+                          <div className="grid md:grid-cols-12 gap-4">
+                            <div className="md:col-span-7 rounded-2xl bg-white border border-[#E8E1D5] p-4 sm:p-5 space-y-3">
+                              <h3 className="text-xs font-extrabold text-[#9A7432]">
+                                المنتجات المطلوبة
+                              </h3>
+                              <div className="space-y-3">
+                                {order.items.map((item) => (
+                                  <div
+                                    key={item.id}
+                                    className="flex items-center justify-between gap-3 text-xs sm:text-sm"
+                                  >
+                                    <div className="flex items-center gap-3 min-w-0">
+                                      <img
+                                        src={item.image}
+                                        alt={item.name}
+                                        className="w-11 h-11 rounded-xl object-cover bg-[#FAF8F5] border border-[#E8E1D5] shrink-0"
+                                      />
+                                      <div className="min-w-0">
+                                        <p className="font-bold text-[#121212] truncate">
+                                          {item.name}
+                                        </p>
+                                        <p className="text-[11px] text-[#6E675E]">
+                                          الكمية: {item.quantity}
+                                        </p>
+                                      </div>
+                                    </div>
+                                    <span className="font-extrabold text-[#121212] shrink-0">
+                                      {formatCurrency(item.price * item.quantity)}
+                                    </span>
+                                  </div>
                                 ))}
+                              </div>
+
+                              <div className="pt-3 border-t border-[#F1ECE4] space-y-1 text-xs">
+                                {order.discount > 0 && (
+                                  <div className="flex justify-between text-[#166534] font-bold">
+                                    <span>خصم ({order.couponCode || 'كوبون'})</span>
+                                    <span>- {formatCurrency(order.discount)}</span>
+                                  </div>
+                                )}
+                                <div className="flex justify-between text-[#6E675E]">
+                                  <span>الشحن</span>
+                                  <span>
+                                    {order.shippingFee === 0
+                                      ? 'مجاني'
+                                      : formatCurrency(order.shippingFee)}
+                                  </span>
+                                </div>
+                                <div className="flex justify-between text-sm font-extrabold text-[#121212] pt-1">
+                                  <span>الإجمالي</span>
+                                  <span className="text-[#9A7432]">
+                                    {formatCurrency(order.total)}
+                                  </span>
+                                </div>
                               </div>
                             </div>
 
-                            <input
-                              type="text"
-                              value={deliveryNote}
-                              onChange={(e) => setDeliveryNote(e.target.value)}
-                              placeholder="ملاحظة اختيارية عن الطلب أو التغليف..."
-                              className="w-full rounded-xl border border-[#86EFAC] bg-white px-3.5 py-2.5 text-xs sm:text-sm text-[#121212] focus:outline-none focus:ring-2 focus:ring-[#16A34A]/40"
-                            />
+                            <div className="md:col-span-5 rounded-2xl bg-white border border-[#E8E1D5] p-4 sm:p-5 space-y-3 text-xs sm:text-sm">
+                              <h3 className="text-xs font-extrabold text-[#9A7432]">
+                                بيانات التوصيل والدفع
+                              </h3>
+                              <div className="flex items-start gap-2.5">
+                                <MapPin className="w-4 h-4 text-[#B8924A] shrink-0 mt-0.5" />
+                                <div>
+                                  <p className="font-bold text-[#121212]">
+                                    {order.customer.governorate} — {order.customer.city}
+                                  </p>
+                                  <p className="text-xs text-[#6E675E] mt-0.5 leading-relaxed">
+                                    {order.customer.address}
+                                  </p>
+                                </div>
+                              </div>
 
-                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                              <Button
-                                variant="sage"
-                                size="sm"
-                                onClick={() => handleConfirmDelivery(order.id)}
-                                className="min-h-[42px]"
-                              >
-                                <CheckCircle2 className="w-4 h-4" />
-                                <span>تأكيد الاستلام الآن</span>
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setConfirmingOrderId(null)}
-                                className="min-h-[42px]"
-                              >
-                                إلغاء
-                              </Button>
+                              <div className="flex items-center gap-2.5 pt-1">
+                                <CreditCard className="w-4 h-4 text-[#B8924A] shrink-0" />
+                                <span className="text-xs text-[#4A4640]">
+                                  الدفع:{' '}
+                                  <strong className="text-[#121212]">
+                                    {order.payment.method === 'instapay'
+                                      ? 'InstaPay'
+                                      : 'Vodafone Cash'}
+                                  </strong>
+                                </span>
+                              </div>
+
+                              <div className="pt-2 border-t border-[#F1ECE4] text-[11px] text-[#8C8479]">
+                                تاريخ الطلب: {formatDateTime(order.createdAt)}
+                              </div>
                             </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  )}
-
-                  {/* Delivered Confirmation Banner */}
-                  {order.status === 'delivered' && (
-                    <div className="rounded-2xl bg-[#ECFDF5] border border-[#86EFAC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                      <div className="flex items-start gap-2.5">
-                        <CheckCircle2 className="w-5 h-5 text-[#166534] shrink-0 mt-0.5" />
-                        <div>
-                          <p className="text-sm font-extrabold text-[#14532D]">
-                            تم تأكيد استلام هذا الطلب بنجاح 🎉
-                          </p>
-                          {order.deliveredAt && (
-                            <p className="text-xs text-[#166534]">
-                              بتاريخ: {formatDateTime(order.deliveredAt)}
-                            </p>
-                          )}
-                          {order.deliveryNote && (
-                            <p className="mt-1 text-xs font-semibold text-[#14532D]">
-                              ملاحظتك: "{order.deliveryNote}"
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {order.deliveryRating > 0 && (
-                        <div className="flex items-center gap-0.5 text-[#D97706] shrink-0">
-                          {Array.from({ length: order.deliveryRating }).map((_, i) => (
-                            <Star key={i} className="w-4 h-4 fill-current" />
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Ordered Items & Shipping Details */}
-                  <div className="grid md:grid-cols-2 gap-4 pt-1">
-                    <div className="rounded-2xl bg-[#FAF8F5] border border-[#EAE2D6] p-4 space-y-2.5">
-                      <h3 className="text-xs font-extrabold text-[#121212]">المنتجات المطلوبة</h3>
-                      {order.items.map((item) => (
-                        <div
-                          key={item.id}
-                          className="flex items-center justify-between gap-2 text-xs sm:text-sm"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <img
-                              src={item.image}
-                              alt={item.name}
-                              className="w-9 h-9 rounded-lg object-cover bg-white border border-[#E2D9CC] shrink-0"
-                            />
-                            <span className="text-[#1E293B] font-semibold truncate">
-                              {item.name} × <strong>{item.quantity}</strong>
-                            </span>
                           </div>
-                          <span className="font-extrabold text-[#121212] shrink-0">
-                            {formatCurrency(item.price * item.quantity)}
-                          </span>
                         </div>
-                      ))}
-                    </div>
-
-                    <div className="rounded-2xl bg-[#FAF8F5] border border-[#EAE2D6] p-4 space-y-2 text-xs sm:text-sm">
-                      <h3 className="text-xs font-extrabold text-[#121212] flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#9A7432]" />
-                        <span>بيانات التوصيل والدفع</span>
-                      </h3>
-                      <p className="text-[#121212] font-bold">
-                        {order.customer.governorate} — {order.customer.city}
-                      </p>
-                      <p className="text-[#475569] leading-relaxed">{order.customer.address}</p>
-                      <p className="text-[#334155] flex items-center gap-1.5 pt-1">
-                        <CreditCard className="w-3.5 h-3.5 text-[#9A7432]" />
-                        <span>
-                          الدفع عبر:{' '}
-                          <strong className="text-[#121212]">
-                            {order.payment.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash'}
-                          </strong>
-                        </span>
-                      </p>
-                    </div>
-                  </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </motion.article>
               );
-            })
-          )}
-        </div>
+            })}
+          </div>
+        )}
       </main>
 
       <StoreFooter />
