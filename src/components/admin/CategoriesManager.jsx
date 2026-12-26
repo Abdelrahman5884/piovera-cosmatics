@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import {
   Plus,
   Edit3,
@@ -34,13 +34,13 @@ export default function CategoriesManager() {
   const handleCreate = (e) => {
     e.preventDefault();
     if (newName.trim().length < 2) {
-      addToast('ÙŠØ±Ø¬Ù‰ ÙƒØªØ§Ø¨Ø© Ø§Ø³Ù… Ø§Ù„ØªØµÙ†ÙŠÙ', 'error');
+      addToast('يرجى كتابة اسم التصنيف', 'error');
       return;
     }
     createCategory({ name: newName.trim(), description: newDesc.trim(), visible: true });
     setNewName('');
     setNewDesc('');
-    addToast('ØªÙ…Øª Ø¥Ø¶Ø§ÙØ© Ø§Ù„ØªØµÙ†ÙŠÙ Ø¨Ù†Ø¬Ø§Ø­');
+    addToast('تمت إضافة التصنيف بنجاح');
   };
 
   const handleMove = (index, direction) => {
@@ -49,7 +49,7 @@ export default function CategoriesManager() {
     const ids = categories.map((c) => c.id);
     [ids[index], ids[target]] = [ids[target], ids[index]];
     reorderCategories(ids);
-    addToast('ØªÙ… ØªØ­Ø¯ÙŠØ« ØªØ±ØªÙŠØ¨ Ø§Ù„ØªØµÙ†ÙŠÙØ§Øª');
+    addToast('تم تحديث ترتيب التصنيفات');
   };
 
   const startEdit = (cat) => {
@@ -62,7 +62,7 @@ export default function CategoriesManager() {
     if (editName.trim().length < 2) return;
     updateCategory(id, { name: editName.trim(), description: editDesc.trim() });
     setEditingId(null);
-    addToast('ØªÙ… Ø­ÙØ¸ ØªØ¹Ø¯ÙŠÙ„Ø§Øª Ø§Ù„ØªØµÙ†ÙŠÙ');
+    addToast('تم حفظ تعديلات التصنيف');
   };
 
   return (
@@ -71,14 +71,14 @@ export default function CategoriesManager() {
         onSubmit={handleCreate}
         className="rounded-3xl bg-white border border-[#E8E1D5] p-4 sm:p-6 shadow-xs space-y-3.5"
       >
-        <h2 className="text-sm sm:text-base font-extrabold text-[#121212]">Ø¥Ø¶Ø§ÙØ© ØªØµÙ†ÙŠÙ Ø¬Ø¯ÙŠØ¯</h2>
+        <h2 className="text-sm sm:text-base font-extrabold text-[#121212]">إضافة تصنيف جديد</h2>
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
           <div className="sm:col-span-4">
             <input
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="Ø§Ø³Ù… Ø§Ù„ØªØµÙ†ÙŠÙ (Ù…Ø«Ø§Ù„: Ø¹Ù†Ø§ÙŠØ© Ø¨Ø§Ù„Ø´Ø¹Ø± Ø§Ù„ÙƒÙŠØ±Ù„ÙŠ)"
+              placeholder="اسم التصنيف (مثال: عناية بالشعر الكيرلي)"
               className="w-full rounded-xl border border-[#D8CEC0] bg-[#F6FAFD] px-3.5 py-2.5 text-sm text-[#121212] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40"
             />
           </div>
@@ -87,14 +87,14 @@ export default function CategoriesManager() {
               type="text"
               value={newDesc}
               onChange={(e) => setNewDesc(e.target.value)}
-              placeholder="ÙˆØµÙ Ù…Ø®ØªØµØ± Ù„Ù„ØªØµÙ†ÙŠÙ (Ø§Ø®ØªÙŠØ§Ø±ÙŠ)"
+              placeholder="وصف مختصر للتصنيف (اختياري)"
               className="w-full rounded-xl border border-[#D8CEC0] bg-[#F6FAFD] px-3.5 py-2.5 text-sm text-[#121212] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40"
             />
           </div>
           <div className="sm:col-span-2">
             <Button type="submit" variant="primary" className="w-full min-h-[44px]">
               <Plus className="w-4 h-4 text-[#38C6F0]" />
-              <span>Ø¥Ø¶Ø§ÙØ©</span>
+              <span>إضافة</span>
             </Button>
           </div>
         </div>
@@ -117,7 +117,7 @@ export default function CategoriesManager() {
                     disabled={idx === 0}
                     onClick={() => handleMove(idx, -1)}
                     className="p-1.5 rounded-lg border border-[#E8E1D5] text-[#334155] hover:bg-[#EFE8DE] disabled:opacity-30"
-                    title="ØªØ­Ø±ÙŠÙƒ Ù„Ø£Ø¹Ù„Ù‰"
+                    title="تحريك لأعلى"
                   >
                     <ArrowUp className="w-3.5 h-3.5" />
                   </button>
@@ -126,7 +126,7 @@ export default function CategoriesManager() {
                     disabled={idx === categories.length - 1}
                     onClick={() => handleMove(idx, 1)}
                     className="p-1.5 rounded-lg border border-[#E8E1D5] text-[#334155] hover:bg-[#EFE8DE] disabled:opacity-30"
-                    title="ØªØ­Ø±ÙŠÙƒ Ù„Ø£Ø³ÙÙ„"
+                    title="تحريك لأسفل"
                   >
                     <ArrowDown className="w-3.5 h-3.5" />
                   </button>
@@ -154,9 +154,9 @@ export default function CategoriesManager() {
                         {cat.name}
                       </h3>
                       <Badge tone={cat.visible ? 'success' : 'neutral'}>
-                        {cat.visible ? 'Ø¸Ø§Ù‡Ø±' : 'Ù…Ø®ÙÙŠ'}
+                        {cat.visible ? 'ظاهر' : 'مخفي'}
                       </Badge>
-                      <Badge tone="gold">{count} Ù…Ù†ØªØ¬Ø§Øª</Badge>
+                      <Badge tone="gold">{count} منتجات</Badge>
                     </div>
                     {cat.description && (
                       <p className="mt-1 text-xs text-[#64748B] leading-relaxed">{cat.description}</p>
@@ -170,7 +170,7 @@ export default function CategoriesManager() {
                   <>
                     <Button variant="sage" size="sm" onClick={() => saveEdit(cat.id)}>
                       <Save className="w-3.5 h-3.5" />
-                      <span>Ø­ÙØ¸</span>
+                      <span>حفظ</span>
                     </Button>
                     <Button variant="ghost" size="sm" onClick={() => setEditingId(null)}>
                       <X className="w-4 h-4" />
@@ -182,10 +182,10 @@ export default function CategoriesManager() {
                       type="button"
                       onClick={() => {
                         updateCategory(cat.id, { visible: !cat.visible });
-                        addToast(cat.visible ? 'ØªÙ… Ø¥Ø®ÙØ§Ø¡ Ø§Ù„ØªØµÙ†ÙŠÙ' : 'ØªÙ… Ø¥Ø¸Ù‡Ø§Ø± Ø§Ù„ØªØµÙ†ÙŠÙ');
+                        addToast(cat.visible ? 'تم إخفاء التصنيف' : 'تم إظهار التصنيف');
                       }}
                       className="p-2.5 rounded-xl bg-[#F6FAFD] border border-[#E8E1D5] text-[#334155] hover:bg-[#EFE8DE]"
-                      title={cat.visible ? 'Ø¥Ø®ÙØ§Ø¡ Ù…Ù† Ø§Ù„Ù…ØªØ¬Ø±' : 'Ø¥Ø¸Ù‡Ø§Ø± Ø¨Ø§Ù„Ù…ØªØ¬Ø±'}
+                      title={cat.visible ? 'إخفاء من المتجر' : 'إظهار بالمتجر'}
                     >
                       {cat.visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                     </button>
@@ -193,20 +193,20 @@ export default function CategoriesManager() {
                       type="button"
                       onClick={() => startEdit(cat)}
                       className="p-2.5 rounded-xl bg-[#F6FAFD] border border-[#E8E1D5] text-[#121212] hover:bg-[#EFE8DE]"
-                      title="ØªØ¹Ø¯ÙŠÙ„"
+                      title="تعديل"
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => {
-                        if (window.confirm(`Ø­Ø°Ù ØªØµÙ†ÙŠÙ "${cat.name}"ØŸ`)) {
+                        if (window.confirm(`حذف تصنيف "${cat.name}"؟`)) {
                           deleteCategory(cat.id);
-                          addToast('ØªÙ… Ø­Ø°Ù Ø§Ù„ØªØµÙ†ÙŠÙ');
+                          addToast('تم حذف التصنيف');
                         }
                       }}
                       className="p-2.5 rounded-xl bg-[#FEE2E2] text-[#991B1B] hover:bg-[#FECACA]"
-                      title="Ø­Ø°Ù"
+                      title="حذف"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

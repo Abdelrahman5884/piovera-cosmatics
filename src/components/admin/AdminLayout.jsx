@@ -21,20 +21,20 @@ import { LUXURY_EASE } from '../../utils/formatters';
 
 const NAV_GROUPS = [
   {
-    title: 'Ø§Ù„Ø¹Ù…Ù„ÙŠØ§Øª ÙˆØ§Ù„Ù…ØªØ§Ø¨Ø¹Ø©',
+    title: 'العمليات والمتابعة',
     items: [
-      { id: 'overview', label: 'Ù†Ø¸Ø±Ø© Ø¹Ø§Ù…Ø©', subtitle: 'Ù…Ù„Ø®Øµ Ø§Ù„Ù…Ø¨ÙŠØ¹Ø§Øª ÙˆØ§Ù„Ø¥ÙŠØ±Ø§Ø¯Ø§Øª ÙˆØ§Ù„Ø·Ù„Ø¨Ø§Øª', icon: LayoutDashboard },
-      { id: 'orders', label: 'Ø§Ù„Ø·Ù„Ø¨Ø§Øª ÙˆØ§Ù„Ø¯ÙØ¹', subtitle: 'Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„Ø¥ÙŠØµØ§Ù„Ø§Øª ÙˆØªØ£ÙƒÙŠØ¯ ÙˆØ´Ø­Ù† Ø§Ù„Ø·Ù„Ø¨Ø§Øª', icon: ShoppingBag },
-      { id: 'activity', label: 'Ø³Ø¬Ù„ Ø§Ù„Ù†Ø´Ø§Ø·', subtitle: 'Ù…ØªØ§Ø¨Ø¹Ø© ÙƒØ§ÙØ© Ø§Ù„ØªØ¹Ø¯ÙŠÙ„Ø§Øª ÙˆØ§Ù„Ø¹Ù…Ù„ÙŠØ§Øª Ø§Ù„Ø­Ø³Ø§Ø³Ø©', icon: History },
+      { id: 'overview', label: 'نظرة عامة', subtitle: 'ملخص المبيعات والإيرادات والطلبات', icon: LayoutDashboard },
+      { id: 'orders', label: 'الطلبات والدفع', subtitle: 'مراجعة الإيصالات وتأكيد وشحن الطلبات', icon: ShoppingBag },
+      { id: 'activity', label: 'سجل النشاط', subtitle: 'متابعة كافة التعديلات والعمليات الحساسة', icon: History },
     ],
   },
   {
-    title: 'Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù…ØªØ¬Ø±',
+    title: 'إدارة المتجر',
     items: [
-      { id: 'products', label: 'Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª ÙˆØ§Ù„Ø§Ø¹ØªÙ…Ø§Ø¯', subtitle: 'ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ø£Ø³Ø¹Ø§Ø± ÙˆØ§Ù„Ù…Ø®Ø²ÙˆÙ† ÙˆØ­Ø§Ù„Ø© Ø§Ù„Ø¹Ø±Ø¶', icon: Package },
-      { id: 'categories', label: 'Ø§Ù„ØªØµÙ†ÙŠÙØ§Øª', subtitle: 'ØªÙ†Ø¸ÙŠÙ… ÙˆØªØ±ØªÙŠØ¨ Ø£Ù‚Ø³Ø§Ù… Ø§Ù„Ù…ØªØ¬Ø±', icon: FolderTree },
-      { id: 'shipping', label: 'Ø§Ù„Ø´Ø­Ù† ÙˆØ§Ù„ÙƒÙˆØ¨ÙˆÙ†Ø§Øª', subtitle: 'Ø£Ø³Ø¹Ø§Ø± Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø§Øª ÙˆØ£ÙƒÙˆØ§Ø¯ Ø§Ù„Ø®ØµÙ…', icon: Truck },
-      { id: 'payments', label: 'Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù„Ø¯ÙØ¹', subtitle: 'Ø£Ø±Ù‚Ø§Ù… InstaPay Ùˆ Vodafone Cash', icon: CreditCard },
+      { id: 'products', label: 'المنتجات والاعتماد', subtitle: 'تعديل الأسعار والمخزون وحالة العرض', icon: Package },
+      { id: 'categories', label: 'التصنيفات', subtitle: 'تنظيم وترتيب أقسام المتجر', icon: FolderTree },
+      { id: 'shipping', label: 'الشحن والكوبونات', subtitle: 'أسعار المحافظات وأكواد الخصم', icon: Truck },
+      { id: 'payments', label: 'إعدادات الدفع', subtitle: 'أرقام InstaPay و Vodafone Cash', icon: CreditCard },
     ],
   },
 ];
@@ -42,10 +42,10 @@ const NAV_GROUPS = [
 const ALL_NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 const MOBILE_BOTTOM_TABS = [
-  { id: 'overview', label: 'Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©', icon: LayoutDashboard },
-  { id: 'orders', label: 'Ø§Ù„Ø·Ù„Ø¨Ø§Øª', icon: ShoppingBag },
-  { id: 'products', label: 'Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª', icon: Package },
-  { id: 'more', label: 'Ø§Ù„Ù…Ø²ÙŠØ¯', icon: Menu },
+  { id: 'overview', label: 'الرئيسية', icon: LayoutDashboard },
+  { id: 'orders', label: 'الطلبات', icon: ShoppingBag },
+  { id: 'products', label: 'المنتجات', icon: Package },
+  { id: 'more', label: 'المزيد', icon: Menu },
 ];
 
 export default function AdminLayout({
@@ -82,14 +82,14 @@ export default function AdminLayout({
           <BrandLogo variant="light" size="md" animated={false} />
           <div className="inline-flex items-center gap-1.5 rounded-full bg-[#00B2E3]/15 border border-[#00B2E3]/35 px-2.5 py-0.5 text-[10px] font-bold text-[#38C6F0]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#38C6F0]" />
-            <span>Ù„ÙˆØ­Ø© Ø§Ù„Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„ØªÙ†ÙÙŠØ°ÙŠØ©</span>
+            <span>لوحة الإدارة التنفيذية</span>
           </div>
         </div>
         <button
           type="button"
           onClick={() => setSidebarOpen(false)}
           className="lg:hidden rounded-xl p-2 text-[#D5CEC3] bg-white/8 hover:bg-white/15 border border-white/10"
-          aria-label="Ø¥ØºÙ„Ø§Ù‚ Ø§Ù„Ù‚Ø§Ø¦Ù…Ø©"
+          aria-label="إغلاق القائمة"
         >
           <X className="w-5 h-5" />
         </button>
@@ -162,7 +162,7 @@ export default function AdminLayout({
             className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-[#E6E0D6] bg-white/6 hover:bg-white/12 transition-colors"
           >
             <ExternalLink className="w-3.5 h-3.5 text-[#38C6F0]" />
-            <span>Ø§Ù„Ù…ØªØ¬Ø±</span>
+            <span>المتجر</span>
           </Link>
           <Link
             to="/track"
@@ -170,7 +170,7 @@ export default function AdminLayout({
             className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-[#E6E0D6] bg-white/6 hover:bg-white/12 transition-colors"
           >
             <PackageSearch className="w-3.5 h-3.5 text-[#38C6F0]" />
-            <span>Ø§Ù„ØªØªØ¨Ø¹</span>
+            <span>التتبع</span>
           </Link>
         </div>
 
@@ -180,7 +180,7 @@ export default function AdminLayout({
           className="w-full flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-[#FCA5A5] bg-[#B91C1C]/12 hover:bg-[#B91C1C]/25 border border-[#B91C1C]/25 transition-colors"
         >
           <LogOut className="w-3.5 h-3.5" />
-          <span>ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø®Ø±ÙˆØ¬</span>
+          <span>تسجيل الخروج</span>
         </button>
       </div>
     </div>
@@ -229,7 +229,7 @@ export default function AdminLayout({
                 type="button"
                 onClick={() => setSidebarOpen(true)}
                 className="lg:hidden w-10 h-10 rounded-xl overflow-hidden bg-white ring-1 ring-[#00B2E3]/50 shrink-0 shadow-xs p-0.5"
-                aria-label="ÙØªØ­ Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ø¥Ø¯Ø§Ø±Ø©"
+                aria-label="فتح قائمة الإدارة"
               >
                 <img
                   src="/images/piovera-favicon.png"
@@ -258,7 +258,7 @@ export default function AdminLayout({
                 >
                   <Bell className="w-3.5 h-3.5 text-[#00B2E3]" />
                   <span>{pendingOrdersCount}</span>
-                  <span className="hidden sm:inline">Ø¨Ø§Ù†ØªØ¸Ø§Ø± Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©</span>
+                  <span className="hidden sm:inline">بانتظار المراجعة</span>
                 </button>
               )}
 
@@ -267,7 +267,7 @@ export default function AdminLayout({
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#121212] text-white px-3 sm:px-4 py-2 text-xs font-bold hover:bg-[#262626] transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5 text-[#38C6F0]" />
-                <span>Ø§Ù„Ù…ØªØ¬Ø±</span>
+                <span>المتجر</span>
               </Link>
             </div>
           </div>
@@ -281,7 +281,7 @@ export default function AdminLayout({
 
       {/* Native-Style Mobile Bottom Navigation Bar (lg:hidden) */}
       <nav
-        aria-label="ØªÙ†Ù‚Ù„ Ù„ÙˆØ­Ø© Ø§Ù„ØªØ­ÙƒÙ… Ø§Ù„Ø³Ø±ÙŠØ¹"
+        aria-label="تنقل لوحة التحكم السريع"
         className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0B1622]/96 backdrop-blur-lg border-t border-[#00B2E3]/30 px-2 py-1.5 shadow-[0_-8px_30px_rgba(0,0,0,0.22)]"
       >
         <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">

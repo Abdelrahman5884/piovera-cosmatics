@@ -1,4 +1,4 @@
-﻿import { lazy, Suspense } from 'react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { StoreProvider } from './context/StoreContext';
@@ -15,7 +15,7 @@ function PageLoader() {
     <div className="min-h-screen bg-[#F6FAFD] flex items-center justify-center">
       <div className="flex flex-col items-center gap-3">
         <div className="w-10 h-10 rounded-full border-2 border-[#C6DFEC] border-t-[#00B2E3] animate-spin" />
-        <span className="text-xs font-semibold text-[#64748B]">Ø¬Ø§Ø±ÙŠ Ø§Ù„ØªØ­Ù…ÙŠÙ„...</span>
+        <span className="text-xs font-semibold text-[#64748B]">جاري التحميل...</span>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-﻿import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ShoppingBag, ArrowLeft } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { formatCurrency, LUXURY_EASE } from '../../utils/formatters';
@@ -28,7 +28,7 @@ export default function MobileCartBar({ onOrderRoutine }) {
                 </span>
               </div>
               <div className="min-w-0">
-                <p className="text-[11px] text-[#94A3B8]">Ø§Ù„Ø¥Ø¬Ù…Ø§Ù„ÙŠ</p>
+                <p className="text-[11px] text-[#94A3B8]">الإجمالي</p>
                 <p className="text-sm font-extrabold text-[#38C6F0] truncate">
                   {formatCurrency(subtotal)}
                 </p>
@@ -40,7 +40,7 @@ export default function MobileCartBar({ onOrderRoutine }) {
               onClick={() => openCart('checkout')}
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#00B2E3] px-4 py-2.5 text-xs font-extrabold text-white shrink-0 active:scale-95 transition-transform"
             >
-              <span>Ø¥ØªÙ…Ø§Ù… Ø§Ù„Ø·Ù„Ø¨</span>
+              <span>إتمام الطلب</span>
               <ArrowLeft className="w-3.5 h-3.5" />
             </button>
           </motion.div>
@@ -53,13 +53,13 @@ export default function MobileCartBar({ onOrderRoutine }) {
             transition={{ duration: 0.32, ease: LUXURY_EASE }}
             className="pointer-events-auto rounded-2xl bg-[#111111] text-white border border-[#00B2E3]/40 shadow-2xl px-3.5 py-2.5 flex items-center justify-between gap-3"
           >
-            <span className="text-xs font-bold text-white truncate">Ù…Ø¬Ù…ÙˆØ¹Ø© GO SMOOTH Ø§Ù„ÙƒØ§Ù…Ù„Ø©</span>
+            <span className="text-xs font-bold text-white truncate">مجموعة GO SMOOTH الكاملة</span>
             <button
               type="button"
               onClick={onOrderRoutine}
               className="rounded-xl bg-[#00B2E3] px-3.5 py-2 text-xs font-extrabold text-white shrink-0 active:scale-95 transition-transform"
             >
-              Ø§Ø·Ù„Ø¨ÙŠ Ø§Ù„Ø¢Ù†
+              اطلبي الآن
             </button>
           </motion.div>
         )}

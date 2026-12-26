@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ShoppingBag, CheckCircle2, Sparkles, Droplets, Plus, Minus, Star } from 'lucide-react';
 import Modal from '../common/Modal';
 import Badge from '../common/Badge';
@@ -35,7 +35,7 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
             />
             {discount > 0 && !isOutOfStock && (
               <div className="absolute top-3 right-3">
-                <Badge tone="espresso">Ø®ØµÙ… {discount}%</Badge>
+                <Badge tone="espresso">خصم {discount}%</Badge>
               </div>
             )}
           </div>
@@ -66,14 +66,14 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
             <div className="flex flex-wrap items-center gap-2">
               {categoryName && <Badge tone="sand">{categoryName}</Badge>}
               {product.badge && <Badge tone="gold">{product.badge}</Badge>}
-              {isOutOfStock && <Badge tone="danger">Ù†ÙØ¯Øª Ø§Ù„ÙƒÙ…ÙŠØ©</Badge>}
+              {isOutOfStock && <Badge tone="danger">نفدت الكمية</Badge>}
             </div>
             <button
               type="button"
               onClick={onClose}
               className="text-xs font-semibold text-[#64748B] hover:text-[#111111] px-2.5 py-1 rounded-lg hover:bg-[#EEF7FB]"
             >
-              Ø¥ØºÙ„Ø§Ù‚ âœ•
+              إغلاق ✕
             </button>
           </div>
 
@@ -86,7 +86,7 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
               dir="ltr"
               style={{ textAlign: 'right' }}
             >
-              {product.englishName} â€¢ {product.size}
+              {product.englishName} • {product.size}
             </p>
           )}
 
@@ -105,7 +105,7 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
               <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#007CA3] bg-[#E6F7FC] px-3 py-1 rounded-full border border-[#B6E6F6]">
                 <Star className="w-3.5 h-3.5 fill-[#00B2E3] text-[#00B2E3]" />
                 <span>{product.rating}</span>
-                <span className="text-[#64748B]">({product.reviewsCount} ØªÙ‚ÙŠÙŠÙ…)</span>
+                <span className="text-[#64748B]">({product.reviewsCount} تقييم)</span>
               </div>
             )}
           </div>
@@ -118,7 +118,7 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
           <div className="mt-4 rounded-2xl bg-[#EEF7FB]/80 border border-[#D4E6F0] p-3.5 flex items-start gap-2.5">
             <Sparkles className="w-4 h-4 text-[#008BB8] mt-0.5 shrink-0" />
             <div className="text-xs sm:text-sm">
-              <span className="font-bold text-[#111111]">Ù…Ù†Ø§Ø³Ø¨ Ù„Ù€: </span>
+              <span className="font-bold text-[#111111]">مناسب لـ: </span>
               <span className="text-[#475569]">{product.hairType}</span>
             </div>
           </div>
@@ -128,7 +128,7 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
             <div className="mt-4">
               <h4 className="text-sm font-bold text-[#111111] flex items-center gap-1.5">
                 <Droplets className="w-4 h-4 text-[#008BB8]" />
-                <span>Ø£Ø¨Ø±Ø² Ø§Ù„Ù…ÙƒÙˆÙ†Ø§Øª Ø§Ù„ÙØ¹Ù‘Ø§Ù„Ø©</span>
+                <span>أبرز المكونات الفعّالة</span>
               </h4>
               <ul className="mt-2 grid sm:grid-cols-2 gap-1.5">
                 {product.ingredients.map((item) => (
@@ -147,7 +147,7 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
           {/* Usage */}
           {product.usage?.length > 0 && (
             <div className="mt-4">
-              <h4 className="text-sm font-bold text-[#111111]">Ø·Ø±ÙŠÙ‚Ø© Ø§Ù„Ø§Ø³ØªØ®Ø¯Ø§Ù…</h4>
+              <h4 className="text-sm font-bold text-[#111111]">طريقة الاستخدام</h4>
               <ol className="mt-2 space-y-1.5">
                 {product.usage.map((step, idx) => (
                   <li
@@ -172,7 +172,7 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
                   type="button"
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
                   className="p-1.5 rounded-lg hover:bg-[#D8EAF3] text-[#111111]"
-                  aria-label="ØªÙ‚Ù„ÙŠÙ„ Ø§Ù„ÙƒÙ…ÙŠØ©"
+                  aria-label="تقليل الكمية"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -181,7 +181,7 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
                   type="button"
                   onClick={() => setQty((q) => Math.min(product.stock || 10, q + 1))}
                   className="p-1.5 rounded-lg hover:bg-[#D8EAF3] text-[#111111]"
-                  aria-label="Ø²ÙŠØ§Ø¯Ø© Ø§Ù„ÙƒÙ…ÙŠØ©"
+                  aria-label="زيادة الكمية"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -201,8 +201,8 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
               <ShoppingBag className="w-4 h-4 text-[#38C6F0]" />
               <span>
                 {isOutOfStock
-                  ? 'Ù†ÙØ¯Øª Ø§Ù„ÙƒÙ…ÙŠØ© Ø­Ø§Ù„ÙŠØ§Ù‹'
-                  : `Ø£Ø¶ÙŠÙÙŠ Ø¥Ù„Ù‰ Ø§Ù„Ø·Ù„Ø¨ â€¢ ${formatCurrency(product.price * qty)}`}
+                  ? 'نفدت الكمية حالياً'
+                  : `أضيفي إلى الطلب • ${formatCurrency(product.price * qty)}`}
               </span>
             </Button>
           </div>

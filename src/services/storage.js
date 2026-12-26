@@ -1,4 +1,4 @@
-const STORAGE_PREFIX = 'piovera_cosmatics_v2_';
+const STORAGE_PREFIX = 'piovera_cosmatics_v3_';
 
 export const storage = {
   get(key, fallback) {

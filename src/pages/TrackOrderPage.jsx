@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -33,19 +33,19 @@ import {
 } from '../utils/formatters';
 
 const TIMELINE_STEPS = [
-  { key: 'pending', label: 'Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„Ø¯ÙØ¹', icon: Clock },
-  { key: 'approved', label: 'ØªØ£ÙƒÙŠØ¯ ÙˆØªØ¬Ù‡ÙŠØ²', icon: CheckCircle2 },
-  { key: 'shipped', label: 'ØªÙ… Ø§Ù„Ø´Ø­Ù†', icon: Truck },
-  { key: 'delivered', label: 'ØªÙ… Ø§Ù„Ø§Ø³ØªÙ„Ø§Ù…', icon: PackageCheck },
+  { key: 'pending', label: 'مراجعة الدفع', icon: Clock },
+  { key: 'approved', label: 'تأكيد وتجهيز', icon: CheckCircle2 },
+  { key: 'shipped', label: 'تم الشحن', icon: Truck },
+  { key: 'delivered', label: 'تم الاستلام', icon: PackageCheck },
 ];
 
 const STATUS_TABS = [
-  { id: 'all', label: 'Ø§Ù„ÙƒÙ„' },
-  { id: 'pending', label: 'Ù‚ÙŠØ¯ Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©' },
-  { id: 'approved', label: 'Ù…Ø¤ÙƒØ¯' },
-  { id: 'shipped', label: 'Ù…Ø´Ø­ÙˆÙ†' },
-  { id: 'delivered', label: 'ØªÙ… Ø§Ù„Ø§Ø³ØªÙ„Ø§Ù…' },
-  { id: 'rejected', label: 'Ù…Ø±ÙÙˆØ¶' },
+  { id: 'all', label: 'الكل' },
+  { id: 'pending', label: 'قيد المراجعة' },
+  { id: 'approved', label: 'مؤكد' },
+  { id: 'shipped', label: 'مشحون' },
+  { id: 'delivered', label: 'تم الاستلام' },
+  { id: 'rejected', label: 'مرفوض' },
 ];
 
 function getStepIndex(status) {
@@ -115,12 +115,12 @@ export default function TrackOrderPage() {
     confirmOrderDelivery(orderId, {
       rating: deliveryRating,
       note: deliveryNote,
-      actor: 'Ø§Ù„Ø¹Ù…ÙŠÙ„Ø© (ØªØ£ÙƒÙŠØ¯ Ø§Ø³ØªÙ„Ø§Ù…)',
+      actor: 'العميلة (تأكيد استلام)',
     });
     setConfirmingOrderId(null);
     setDeliveryNote('');
     setDeliveryRating(5);
-    addToast('Ø´ÙƒØ±Ø§Ù‹ Ù„ÙƒÙ! ØªÙ… ØªØ£ÙƒÙŠØ¯ Ø§Ø³ØªÙ„Ø§Ù… Ø§Ù„Ø·Ù„Ø¨ Ø¨Ù†Ø¬Ø§Ø­');
+    addToast('شكراً لكِ! تم تأكيد استلام الطلب بنجاح');
   };
 
   return (
@@ -141,12 +141,12 @@ export default function TrackOrderPage() {
               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B8B0A4] hover:text-[#38C6F0] transition-colors"
             >
               <ArrowRight className="w-4 h-4" />
-              <span>Ø§Ù„Ø¹ÙˆØ¯Ø© Ù„Ù„Ù…ØªØ¬Ø±</span>
+              <span>العودة للمتجر</span>
             </Link>
 
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/8 border border-[#00B2E3]/35 px-3 py-1 text-[11px] font-bold text-[#38C6F0]">
               <span>{visibleOrders.length}</span>
-              <span>Ø·Ù„Ø¨Ø§Øª</span>
+              <span>طلبات</span>
             </span>
           </div>
 
@@ -159,7 +159,7 @@ export default function TrackOrderPage() {
                 PIOVERA ORDER CONCIERGE
               </p>
               <h1 className="mt-1.5 text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-                ØªØªØ¨Ø¹ Ø·Ù„Ø¨Ø§ØªÙƒÙ ÙˆØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø§Ø³ØªÙ„Ø§Ù…
+                تتبع طلباتكِ وتأكيد الاستلام
               </h1>
             </div>
 
@@ -170,14 +170,14 @@ export default function TrackOrderPage() {
                 type="text"
                 value={query}
                 onChange={(e) => handleQueryChange(e.target.value)}
-                placeholder="Ø¨Ø­Ø« Ø¨Ø§Ù„ÙƒÙˆØ¯ Ø£Ùˆ Ø§Ù„Ø§Ø³Ù… Ø£Ùˆ Ø§Ù„Ù…ÙˆØ¨Ø§ÙŠÙ„..."
+                placeholder="بحث بالكود أو الاسم أو الموبايل..."
                 className="w-full rounded-full border border-white/15 bg-white/8 pr-11 pl-9 py-2.5 text-sm text-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#38C6F0] focus:bg-white/12 transition-colors"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => handleQueryChange('')}
-                  aria-label="Ù…Ø³Ø­ Ø§Ù„Ø¨Ø­Ø«"
+                  aria-label="مسح البحث"
                   className="absolute left-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-[#B8B0A4] hover:text-white"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -238,7 +238,7 @@ export default function TrackOrderPage() {
               <Receipt className="w-5 h-5" />
             </div>
             <p className="text-base font-extrabold text-[#121212]">
-              Ù„Ø§ ØªÙˆØ¬Ø¯ Ø·Ù„Ø¨Ø§Øª Ù…Ø·Ø§Ø¨Ù‚Ø© Ù„Ø®ÙŠØ§Ø±Ø§Øª Ø§Ù„Ø¨Ø­Ø« Ø§Ù„Ø­Ø§Ù„ÙŠØ©
+              لا توجد طلبات مطابقة لخيارات البحث الحالية
             </p>
             <Button
               variant="secondary"
@@ -248,7 +248,7 @@ export default function TrackOrderPage() {
                 setStatusFilter('all');
               }}
             >
-              Ø¹Ø±Ø¶ Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø·Ù„Ø¨Ø§Øª
+              عرض جميع الطلبات
             </Button>
           </motion.div>
         ) : (
@@ -308,15 +308,15 @@ export default function TrackOrderPage() {
                           {isMyRecentOrder && (
                             <Badge tone="gold">
                               <Sparkles className="w-3 h-3" />
-                              Ø·Ù„Ø¨ÙƒÙ
+                              طلبكِ
                             </Badge>
                           )}
                         </div>
                         <p className="text-xs sm:text-sm text-[#475569] truncate">
                           <strong className="text-[#121212]">{order.customer.fullName}</strong>
-                          <span className="mx-1.5 text-[#C4BCB0]">â€¢</span>
+                          <span className="mx-1.5 text-[#C4BCB0]">•</span>
                           <span>{order.customer.governorate}</span>
-                          <span className="hidden sm:inline mx-1.5 text-[#C4BCB0]">â€¢</span>
+                          <span className="hidden sm:inline mx-1.5 text-[#C4BCB0]">•</span>
                           <span className="hidden sm:inline text-[#64748B]">
                             {formatShortDate(order.createdAt)}
                           </span>
@@ -364,11 +364,11 @@ export default function TrackOrderPage() {
                               <XCircle className="w-5 h-5 text-[#991B1B] shrink-0 mt-0.5" />
                               <div>
                                 <h3 className="text-sm font-extrabold text-[#991B1B]">
-                                  ØªÙ… Ø±ÙØ¶ Ø§Ù„Ø·Ù„Ø¨ â€” ÙŠØ±Ø¬Ù‰ Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©
+                                  تم رفض الطلب — يرجى المراجعة
                                 </h3>
                                 <p className="mt-1 text-xs sm:text-sm text-[#7F1D1D] leading-relaxed">
                                   {order.rejectionReason ||
-                                    'ÙŠØ±Ø¬Ù‰ Ø§Ù„ØªÙˆØ§ØµÙ„ Ù…Ø¹ Ø®Ø¯Ù…Ø© Ø¹Ù…ÙŠÙ„Ø§Øª PIOVERA Ù„Ù…Ø±Ø§Ø¬Ø¹Ø© Ø¥ÙŠØµØ§Ù„ Ø§Ù„ØªØ­ÙˆÙŠÙ„.'}
+                                    'يرجى التواصل مع خدمة عميلات PIOVERA لمراجعة إيصال التحويل.'}
                                 </p>
                               </div>
                             </div>
@@ -419,7 +419,7 @@ export default function TrackOrderPage() {
                                           </p>
                                           {isCurrent && (
                                             <p className="text-[10px] font-bold text-[#008BB8] mt-0.5">
-                                              Ø§Ù„Ù…Ø±Ø­Ù„Ø© Ø§Ù„Ø­Ø§Ù„ÙŠØ©
+                                              المرحلة الحالية
                                             </p>
                                           )}
                                         </div>
@@ -441,10 +441,10 @@ export default function TrackOrderPage() {
                                   </span>
                                   <div>
                                     <p className="text-sm font-extrabold text-white">
-                                      Ù‡Ù„ ÙˆØµÙ„ÙƒÙ Ø§Ù„Ø·Ù„Ø¨ ÙˆØ§Ø³ØªÙ„Ù…ØªÙŠÙ‡ Ø¨Ø§Ù„ÙØ¹Ù„ØŸ
+                                      هل وصلكِ الطلب واستلمتيه بالفعل؟
                                     </p>
                                     <p className="text-xs text-[#C4BCB0] mt-0.5">
-                                      Ø£ÙƒÙ‘Ø¯ÙŠ Ø§Ù„Ø§Ø³ØªÙ„Ø§Ù… Ø¨Ø¶ØºØ·Ø© ÙˆØ§Ø­Ø¯Ø© ÙˆØ´Ø§Ø±ÙƒÙŠÙ†Ø§ ØªÙ‚ÙŠÙŠÙ…ÙƒÙ Ù„ØªØ¬Ø±Ø¨Ø© Ø§Ù„ØªÙˆØµÙŠÙ„.
+                                      أكّدي الاستلام بضغطة واحدة وشاركينا تقييمكِ لتجربة التوصيل.
                                     </p>
                                   </div>
                                 </div>
@@ -461,7 +461,7 @@ export default function TrackOrderPage() {
                                     className="w-full sm:w-auto min-h-[42px] shrink-0"
                                   >
                                     <PackageCheck className="w-4 h-4" />
-                                    <span>ØªØ£ÙƒÙŠØ¯ Ø§Ø³ØªÙ„Ø§Ù… Ø§Ù„Ø·Ù„Ø¨ âœ“</span>
+                                    <span>تأكيد استلام الطلب ✓</span>
                                   </Button>
                                 )}
                               </div>
@@ -476,7 +476,7 @@ export default function TrackOrderPage() {
                                   >
                                     <div className="flex items-center justify-between flex-wrap gap-2">
                                       <span className="text-xs font-bold text-[#38C6F0]">
-                                        ØªÙ‚ÙŠÙŠÙ…ÙƒÙ Ù„Ù„ØªÙˆØµÙŠÙ„ ÙˆØ§Ù„ØªØºÙ„ÙŠÙ:
+                                        تقييمكِ للتوصيل والتغليف:
                                       </span>
                                       <div className="flex items-center gap-1">
                                         {[1, 2, 3, 4, 5].map((star) => (
@@ -484,7 +484,7 @@ export default function TrackOrderPage() {
                                             key={star}
                                             type="button"
                                             onClick={() => setDeliveryRating(star)}
-                                            aria-label={`${star} Ù†Ø¬ÙˆÙ…`}
+                                            aria-label={`${star} نجوم`}
                                             className="p-1"
                                           >
                                             <Star
@@ -503,7 +503,7 @@ export default function TrackOrderPage() {
                                       type="text"
                                       value={deliveryNote}
                                       onChange={(e) => setDeliveryNote(e.target.value)}
-                                      placeholder="Ù…Ù„Ø§Ø­Ø¸Ø© Ø§Ø®ØªÙŠØ§Ø±ÙŠØ© Ø¹Ù† Ø§Ù„Ø·Ù„Ø¨ Ø£Ùˆ Ø§Ù„ØªØºÙ„ÙŠÙ..."
+                                      placeholder="ملاحظة اختيارية عن الطلب أو التغليف..."
                                       className="w-full rounded-xl border border-white/15 bg-white/8 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#38C6F0]"
                                     />
 
@@ -515,14 +515,14 @@ export default function TrackOrderPage() {
                                         className="min-h-[42px]"
                                       >
                                         <CheckCircle2 className="w-4 h-4" />
-                                        <span>ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø§Ø³ØªÙ„Ø§Ù… Ø§Ù„Ø¢Ù†</span>
+                                        <span>تأكيد الاستلام الآن</span>
                                       </Button>
                                       <button
                                         type="button"
                                         onClick={() => setConfirmingOrderId(null)}
                                         className="px-4 py-2 text-xs font-bold text-[#C4BCB0] hover:text-white"
                                       >
-                                        Ø¥Ù„ØºØ§Ø¡
+                                        إلغاء
                                       </button>
                                     </div>
                                   </motion.div>
@@ -538,11 +538,11 @@ export default function TrackOrderPage() {
                                 <CheckCircle2 className="w-5 h-5 text-[#166534] shrink-0 mt-0.5" />
                                 <div>
                                   <p className="text-sm font-extrabold text-[#14532D]">
-                                    ØªÙ… Ø§Ø³ØªÙ„Ø§Ù… Ø§Ù„Ø·Ù„Ø¨ Ø¨Ù†Ø¬Ø§Ø­
+                                    تم استلام الطلب بنجاح
                                   </p>
                                   {order.deliveredAt && (
                                     <p className="text-xs text-[#166534]">
-                                      Ø¨ØªØ§Ø±ÙŠØ® {formatDateTime(order.deliveredAt)}
+                                      بتاريخ {formatDateTime(order.deliveredAt)}
                                     </p>
                                   )}
                                   {order.deliveryNote && (
@@ -566,7 +566,7 @@ export default function TrackOrderPage() {
                           <div className="grid md:grid-cols-12 gap-4">
                             <div className="md:col-span-7 rounded-2xl bg-white border border-[#E8E1D5] p-4 sm:p-5 space-y-3">
                               <h3 className="text-xs font-extrabold text-[#008BB8]">
-                                Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª Ø§Ù„Ù…Ø·Ù„ÙˆØ¨Ø©
+                                المنتجات المطلوبة
                               </h3>
                               <div className="space-y-3">
                                 {order.items.map((item) => (
@@ -585,7 +585,7 @@ export default function TrackOrderPage() {
                                           {item.name}
                                         </p>
                                         <p className="text-[11px] text-[#64748B]">
-                                          Ø§Ù„ÙƒÙ…ÙŠØ©: {item.quantity}
+                                          الكمية: {item.quantity}
                                         </p>
                                       </div>
                                     </div>
@@ -599,20 +599,20 @@ export default function TrackOrderPage() {
                               <div className="pt-3 border-t border-[#E8F3F8] space-y-1 text-xs">
                                 {order.discount > 0 && (
                                   <div className="flex justify-between text-[#166534] font-bold">
-                                    <span>Ø®ØµÙ… ({order.couponCode || 'ÙƒÙˆØ¨ÙˆÙ†'})</span>
+                                    <span>خصم ({order.couponCode || 'كوبون'})</span>
                                     <span>- {formatCurrency(order.discount)}</span>
                                   </div>
                                 )}
                                 <div className="flex justify-between text-[#64748B]">
-                                  <span>Ø§Ù„Ø´Ø­Ù†</span>
+                                  <span>الشحن</span>
                                   <span>
                                     {order.shippingFee === 0
-                                      ? 'Ù…Ø¬Ø§Ù†ÙŠ'
+                                      ? 'مجاني'
                                       : formatCurrency(order.shippingFee)}
                                   </span>
                                 </div>
                                 <div className="flex justify-between text-sm font-extrabold text-[#121212] pt-1">
-                                  <span>Ø§Ù„Ø¥Ø¬Ù…Ø§Ù„ÙŠ</span>
+                                  <span>الإجمالي</span>
                                   <span className="text-[#008BB8]">
                                     {formatCurrency(order.total)}
                                   </span>
@@ -622,13 +622,13 @@ export default function TrackOrderPage() {
 
                             <div className="md:col-span-5 rounded-2xl bg-white border border-[#E8E1D5] p-4 sm:p-5 space-y-3 text-xs sm:text-sm">
                               <h3 className="text-xs font-extrabold text-[#008BB8]">
-                                Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„ØªÙˆØµÙŠÙ„ ÙˆØ§Ù„Ø¯ÙØ¹
+                                بيانات التوصيل والدفع
                               </h3>
                               <div className="flex items-start gap-2.5">
                                 <MapPin className="w-4 h-4 text-[#00B2E3] shrink-0 mt-0.5" />
                                 <div>
                                   <p className="font-bold text-[#121212]">
-                                    {order.customer.governorate} â€” {order.customer.city}
+                                    {order.customer.governorate} — {order.customer.city}
                                   </p>
                                   <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">
                                     {order.customer.address}
@@ -639,7 +639,7 @@ export default function TrackOrderPage() {
                               <div className="flex items-center gap-2.5 pt-1">
                                 <CreditCard className="w-4 h-4 text-[#00B2E3] shrink-0" />
                                 <span className="text-xs text-[#475569]">
-                                  Ø§Ù„Ø¯ÙØ¹:{' '}
+                                  الدفع:{' '}
                                   <strong className="text-[#121212]">
                                     {order.payment.method === 'instapay'
                                       ? 'InstaPay'
@@ -649,7 +649,7 @@ export default function TrackOrderPage() {
                               </div>
 
                               <div className="pt-2 border-t border-[#E8F3F8] text-[11px] text-[#64748B]">
-                                ØªØ§Ø±ÙŠØ® Ø§Ù„Ø·Ù„Ø¨: {formatDateTime(order.createdAt)}
+                                تاريخ الطلب: {formatDateTime(order.createdAt)}
                               </div>
                             </div>
                           </div>

@@ -1,4 +1,4 @@
-﻿import { useEffect } from 'react';
+import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { LUXURY_EASE } from '../../utils/formatters';
@@ -62,7 +62,7 @@ export default function Modal({
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Ø¥ØºÙ„Ø§Ù‚"
+                  aria-label="إغلاق"
                   className="rounded-full p-2 text-[#64748B] hover:bg-[#D8EAF3] hover:text-[#111111] transition-colors"
                 >
                   <X className="w-5 h-5" />

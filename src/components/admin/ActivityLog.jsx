@@ -1,17 +1,17 @@
-﻿import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { History, ArrowLeft } from 'lucide-react';
 import Badge from '../common/Badge';
 import { useStore } from '../../context/StoreContext';
 import { formatDateTime } from '../../utils/formatters';
 
 const ENTITY_META = {
-  order: { label: 'Ø·Ù„Ø¨Ø§Øª', tone: 'gold' },
-  product: { label: 'Ù…Ù†ØªØ¬Ø§Øª', tone: 'info' },
-  payment: { label: 'Ø¯ÙØ¹', tone: 'warning' },
-  shipping: { label: 'Ø´Ø­Ù†', tone: 'gold' },
-  coupon: { label: 'ÙƒÙˆØ¨ÙˆÙ†Ø§Øª', tone: 'success' },
-  category: { label: 'ØªØµÙ†ÙŠÙØ§Øª', tone: 'neutral' },
-  auth: { label: 'Ø£Ù…Ø§Ù†', tone: 'espresso' },
+  order: { label: 'طلبات', tone: 'gold' },
+  product: { label: 'منتجات', tone: 'info' },
+  payment: { label: 'دفع', tone: 'warning' },
+  shipping: { label: 'شحن', tone: 'gold' },
+  coupon: { label: 'كوبونات', tone: 'success' },
+  category: { label: 'تصنيفات', tone: 'neutral' },
+  auth: { label: 'أمان', tone: 'espresso' },
 };
 
 export default function ActivityLog() {
@@ -30,10 +30,10 @@ export default function ActivityLog() {
           <History className="w-5 h-5 text-[#00B2E3] shrink-0 mt-0.5" />
           <div>
             <h2 className="text-sm sm:text-base font-extrabold text-[#121212]">
-              Ø³Ø¬Ù„ Ø§Ù„Ù†Ø´Ø§Ø· ÙˆØ§Ù„Ø¹Ù…Ù„ÙŠØ§Øª ({filtered.length})
+              سجل النشاط والعمليات ({filtered.length})
             </h2>
             <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">
-              ÙŠØªØ§Ø¨Ø¹ ØªÙ„Ù‚Ø§Ø¦ÙŠØ§Ù‹ ØªØºÙŠÙŠØ±Ø§Øª Ø§Ù„Ø£Ø³Ø¹Ø§Ø±ØŒ Ø§Ø¹ØªÙ…Ø§Ø¯ Ø§Ù„Ù…Ù†ØªØ¬Ø§ØªØŒ ØªØ£ÙƒÙŠØ¯/Ø±ÙØ¶/Ø§Ø³ØªÙ„Ø§Ù… Ø§Ù„Ø·Ù„Ø¨Ø§ØªØŒ ÙˆØªØ¹Ø¯ÙŠÙ„Ø§Øª Ø£Ø±Ù‚Ø§Ù… Ø§Ù„Ø¯ÙØ¹.
+              يتابع تلقائياً تغييرات الأسعار، اعتماد المنتجات، تأكيد/رفض/استلام الطلبات، وتعديلات أرقام الدفع.
             </p>
           </div>
         </div>
@@ -43,20 +43,20 @@ export default function ActivityLog() {
           onChange={(e) => setFilter(e.target.value)}
           className="w-full sm:w-auto rounded-xl border border-[#D8CEC0] bg-[#F6FAFD] px-3.5 py-2.5 text-xs font-bold text-[#121212]"
         >
-          <option value="all">Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø¹Ù…Ù„ÙŠØ§Øª</option>
-          <option value="order">Ø§Ù„Ø·Ù„Ø¨Ø§Øª</option>
-          <option value="product">Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª ÙˆØ§Ù„Ø£Ø³Ø¹Ø§Ø±</option>
-          <option value="payment">Ø£Ø±Ù‚Ø§Ù… Ø§Ù„Ø¯ÙØ¹</option>
-          <option value="shipping">Ø§Ù„Ø´Ø­Ù†</option>
-          <option value="coupon">Ø£ÙƒÙˆØ§Ø¯ Ø§Ù„Ø®ØµÙ…</option>
-          <option value="category">Ø§Ù„ØªØµÙ†ÙŠÙØ§Øª</option>
+          <option value="all">جميع العمليات</option>
+          <option value="order">الطلبات</option>
+          <option value="product">المنتجات والأسعار</option>
+          <option value="payment">أرقام الدفع</option>
+          <option value="shipping">الشحن</option>
+          <option value="coupon">أكواد الخصم</option>
+          <option value="category">التصنيفات</option>
         </select>
       </div>
 
       <div className="rounded-3xl bg-white border border-[#E8E1D5] shadow-xs divide-y divide-[#EFE8DE] overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-10 text-center text-sm font-semibold text-[#64748B]">
-            Ù„Ø§ ØªÙˆØ¬Ø¯ Ø³Ø¬Ù„Ø§Øª Ù…Ø·Ø§Ø¨Ù‚Ø© Ù„Ù‡Ø°Ø§ Ø§Ù„ØªØµÙ†ÙŠÙ.
+            لا توجد سجلات مطابقة لهذا التصنيف.
           </div>
         ) : (
           filtered.map((entry) => {
@@ -71,7 +71,7 @@ export default function ActivityLog() {
                     <Badge tone={meta.tone}>{meta.label}</Badge>
                     <span className="text-sm font-extrabold text-[#121212]">{entry.action}</span>
                     <span className="text-[11px] font-semibold text-[#64748B]">
-                      â€¢ {entry.actor}
+                      • {entry.actor}
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-[#334155] leading-relaxed break-words">

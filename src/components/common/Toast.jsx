@@ -1,4 +1,4 @@
-﻿import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { LUXURY_EASE } from '../../utils/formatters';
@@ -41,7 +41,7 @@ export default function ToastContainer() {
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 className="opacity-70 hover:opacity-100 transition-opacity p-0.5"
-                aria-label="Ø¥ØºÙ„Ø§Ù‚ Ø§Ù„Ø¥Ø´Ø¹Ø§Ø±"
+                aria-label="إغلاق الإشعار"
               >
                 <X className="w-4 h-4" />
               </button>

@@ -1,4 +1,4 @@
-﻿import { Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import ScrollReveal from '../common/ScrollReveal';
 import { SEED_REVIEWS } from '../../data/seedData';
 
@@ -8,7 +8,7 @@ export default function ReviewsSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
-            Ø¢Ø±Ø§Ø¡ Ø§Ù„Ø¹Ù…ÙŠÙ„Ø§Øª
+            آراء العميلات
           </h2>
         </ScrollReveal>
 

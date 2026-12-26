@@ -1,4 +1,4 @@
-﻿import { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Copy,
@@ -45,7 +45,7 @@ export default function PaymentMethodBox({
       document.body.removeChild(ta);
     }
     setCopiedField(label);
-    addToast(`ØªÙ… Ù†Ø³Ø® ${label} Ø¨Ù†Ø¬Ø§Ø­`);
+    addToast(`تم نسخ ${label} بنجاح`);
     setTimeout(() => setCopiedField(null), 2000);
   };
 
@@ -55,12 +55,12 @@ export default function PaymentMethodBox({
     setUploadError('');
 
     if (!file.type.startsWith('image/')) {
-      setUploadError('ÙŠØ±Ø¬Ù‰ Ø±ÙØ¹ ØµÙˆØ±Ø© ØµØ§Ù„Ø­Ø© Ù„Ø¥ÙŠØµØ§Ù„ Ø§Ù„ØªØ­ÙˆÙŠÙ„ (PNG / JPG / WebP)');
+      setUploadError('يرجى رفع صورة صالحة لإيصال التحويل (PNG / JPG / WebP)');
       return;
     }
 
     if (file.size > MAX_RECEIPT_SIZE_MB * 1024 * 1024) {
-      setUploadError(`Ø­Ø¬Ù… Ø§Ù„ØµÙˆØ±Ø© ÙŠØ¬Ø¨ Ø£Ù„Ø§ ÙŠØªØ¬Ø§ÙˆØ² ${MAX_RECEIPT_SIZE_MB} Ù…ÙŠØ¬Ø§Ø¨Ø§ÙŠØª`);
+      setUploadError(`حجم الصورة يجب ألا يتجاوز ${MAX_RECEIPT_SIZE_MB} ميجابايت`);
       return;
     }
 
@@ -74,8 +74,8 @@ export default function PaymentMethodBox({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h4 className="text-sm font-extrabold text-[#111111]">Ø·Ø±ÙŠÙ‚Ø© Ø§Ù„Ø¯ÙØ¹ ÙˆØªØ£ÙƒÙŠØ¯ Ø§Ù„ØªØ­ÙˆÙŠÙ„</h4>
-        <span className="text-[11px] font-semibold text-[#008BB8]">ØªØ£ÙƒÙŠØ¯ ÙŠØ¯ÙˆÙŠ Ø³Ø±ÙŠØ¹</span>
+        <h4 className="text-sm font-extrabold text-[#111111]">طريقة الدفع وتأكيد التحويل</h4>
+        <span className="text-[11px] font-semibold text-[#008BB8]">تأكيد يدوي سريع</span>
       </div>
 
       {/* Method Selector Cards */}
@@ -84,14 +84,14 @@ export default function PaymentMethodBox({
           {
             id: 'instapay',
             title: 'InstaPay',
-            subtitle: 'ØªØ­ÙˆÙŠÙ„ Ù„Ø­Ø¸ÙŠ Ø¥Ù†Ø³ØªØ§Ø¨Ø§ÙŠ',
+            subtitle: 'تحويل لحظي إنستاباي',
             icon: Landmark,
             accent: 'text-[#5E3B8C]',
           },
           {
             id: 'vodafone_cash',
             title: 'Vodafone Cash',
-            subtitle: 'Ù…Ø­ÙØ¸Ø© ÙÙˆØ¯Ø§ÙÙˆÙ† ÙƒØ§Ø´',
+            subtitle: 'محفظة فودافون كاش',
             icon: Smartphone,
             accent: 'text-[#C81E1E]',
           },
@@ -144,7 +144,7 @@ export default function PaymentMethodBox({
             {method === 'vodafone_cash' ? (
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-[#B8D4E6]">Ø±Ù‚Ù… Ù…Ø­ÙØ¸Ø© Vodafone Cash</span>
+                  <span className="text-xs text-[#B8D4E6]">رقم محفظة Vodafone Cash</span>
                   <span className="text-[11px] font-semibold text-[#7CD8F5]">
                     {payment.vodafoneCashName}
                   </span>
@@ -159,11 +159,11 @@ export default function PaymentMethodBox({
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.94 }}
-                    onClick={() => handleCopy(payment.vodafoneCashNumber, 'Ø±Ù‚Ù… ÙÙˆØ¯Ø§ÙÙˆÙ† ÙƒØ§Ø´')}
+                    onClick={() => handleCopy(payment.vodafoneCashNumber, 'رقم فودافون كاش')}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#00B2E3] hover:bg-[#0094BF] px-3 py-1.5 text-xs font-bold text-white transition-colors shrink-0"
                   >
                     <AnimatePresence mode="wait" initial={false}>
-                      {copiedField === 'Ø±Ù‚Ù… ÙÙˆØ¯Ø§ÙÙˆÙ† ÙƒØ§Ø´' ? (
+                      {copiedField === 'رقم فودافون كاش' ? (
                         <motion.span
                           key="copied"
                           initial={{ scale: 0.5, opacity: 0 }}
@@ -173,7 +173,7 @@ export default function PaymentMethodBox({
                           className="inline-flex items-center gap-1"
                         >
                           <Check className="w-3.5 h-3.5" />
-                          <span>ØªÙ… Ø§Ù„Ù†Ø³Ø®</span>
+                          <span>تم النسخ</span>
                         </motion.span>
                       ) : (
                         <motion.span
@@ -184,7 +184,7 @@ export default function PaymentMethodBox({
                           className="inline-flex items-center gap-1"
                         >
                           <Copy className="w-3.5 h-3.5" />
-                          <span>Ù†Ø³Ø® Ø§Ù„Ø±Ù‚Ù…</span>
+                          <span>نسخ الرقم</span>
                         </motion.span>
                       )}
                     </AnimatePresence>
@@ -194,7 +194,7 @@ export default function PaymentMethodBox({
             ) : (
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-[#B8D4E6]">Ø­Ø³Ø§Ø¨ InstaPay Ø§Ù„Ø±Ø³Ù…ÙŠ</span>
+                  <span className="text-xs text-[#B8D4E6]">حساب InstaPay الرسمي</span>
                   <span className="text-[11px] font-semibold text-[#7CD8F5]">
                     {payment.instaPayName}
                   </span>
@@ -218,11 +218,11 @@ export default function PaymentMethodBox({
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.94 }}
-                    onClick={() => handleCopy(payment.instaPayHandle, 'Ø­Ø³Ø§Ø¨ Ø¥Ù†Ø³ØªØ§Ø¨Ø§ÙŠ')}
+                    onClick={() => handleCopy(payment.instaPayHandle, 'حساب إنستاباي')}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#00B2E3] hover:bg-[#0094BF] px-3 py-1.5 text-xs font-bold text-white transition-colors shrink-0"
                   >
                     <AnimatePresence mode="wait" initial={false}>
-                      {copiedField === 'Ø­Ø³Ø§Ø¨ Ø¥Ù†Ø³ØªØ§Ø¨Ø§ÙŠ' ? (
+                      {copiedField === 'حساب إنستاباي' ? (
                         <motion.span
                           key="copied"
                           initial={{ scale: 0.5, opacity: 0 }}
@@ -232,7 +232,7 @@ export default function PaymentMethodBox({
                           className="inline-flex items-center gap-1"
                         >
                           <Check className="w-3.5 h-3.5" />
-                          <span>ØªÙ… Ø§Ù„Ù†Ø³Ø®</span>
+                          <span>تم النسخ</span>
                         </motion.span>
                       ) : (
                         <motion.span
@@ -243,7 +243,7 @@ export default function PaymentMethodBox({
                           className="inline-flex items-center gap-1"
                         >
                           <Copy className="w-3.5 h-3.5" />
-                          <span>Ù†Ø³Ø® Ø§Ù„Ø±Ù‚Ù…</span>
+                          <span>نسخ الرقم</span>
                         </motion.span>
                       )}
                     </AnimatePresence>
@@ -258,7 +258,7 @@ export default function PaymentMethodBox({
                     className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#7CD8F5] hover:underline"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
-                    <span>ÙØªØ­ Ø±Ø§Ø¨Ø· Ø§Ù„ØªØ­ÙˆÙŠÙ„ Ø§Ù„Ù…Ø¨Ø§Ø´Ø± Ø¹Ù„Ù‰ InstaPay</span>
+                    <span>فتح رابط التحويل المباشر على InstaPay</span>
                   </a>
                 )}
               </div>
@@ -271,8 +271,8 @@ export default function PaymentMethodBox({
       <div>
         <label className="block text-xs font-bold text-[#111111] mb-1.5">
           {method === 'instapay'
-            ? 'Ø­Ø³Ø§Ø¨ InstaPay Ø£Ùˆ Ø§Ù„Ø±Ù‚Ù… Ø§Ù„Ù…Ø­ÙˆÙ‘Ù„ Ù…Ù†Ù‡ *'
-            : 'Ø±Ù‚Ù… Ø§Ù„Ù…Ø­ÙØ¸Ø© Ø§Ù„Ù…Ø­ÙˆÙ‘Ù„ Ù…Ù†Ù‡Ø§ (Vodafone Cash) *'}
+            ? 'حساب InstaPay أو الرقم المحوّل منه *'
+            : 'رقم المحفظة المحوّل منها (Vodafone Cash) *'}
         </label>
         <input
           type="text"
@@ -280,7 +280,7 @@ export default function PaymentMethodBox({
           value={senderIdentifier}
           onChange={(e) => onSenderChange(e.target.value)}
           placeholder={
-            method === 'instapay' ? 'name@instapay Ø£Ùˆ 010xxxxxxxx' : '010xxxxxxxx'
+            method === 'instapay' ? 'name@instapay أو 010xxxxxxxx' : '010xxxxxxxx'
           }
           className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 ${
             errors.senderIdentifier ? 'border-[#C24141]' : 'border-[#C6DFEC]'
@@ -297,7 +297,7 @@ export default function PaymentMethodBox({
       {/* Payment Receipt Upload + Instant Preview */}
       <div>
         <label className="block text-xs font-bold text-[#111111] mb-1.5">
-          ØµÙˆØ±Ø© Ø¥ÙŠØµØ§Ù„ Ø§Ù„ØªØ­ÙˆÙŠÙ„ (Screenshot) *
+          صورة إيصال التحويل (Screenshot) *
         </label>
 
         <input
@@ -322,10 +322,10 @@ export default function PaymentMethodBox({
               <Upload className="w-5 h-5" />
             </div>
             <p className="mt-2.5 text-sm font-bold text-[#111111]">
-              Ø§Ø¶ØºØ·ÙŠ Ù„Ø±ÙØ¹ ØµÙˆØ±Ø© Ø¥ÙŠØµØ§Ù„ Ø§Ù„ØªØ­ÙˆÙŠÙ„
+              اضغطي لرفع صورة إيصال التحويل
             </p>
             <p className="mt-1 text-xs text-[#64748B]">
-              PNG, JPG Ø£Ùˆ WebP â€” Ø¨Ø­Ø¯ Ø£Ù‚ØµÙ‰ {MAX_RECEIPT_SIZE_MB} Ù…ÙŠØ¬Ø§Ø¨Ø§ÙŠØª
+              PNG, JPG أو WebP — بحد أقصى {MAX_RECEIPT_SIZE_MB} ميجابايت
             </p>
           </button>
         ) : (
@@ -333,14 +333,14 @@ export default function PaymentMethodBox({
             <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#EEF7FB] border border-[#D8EAF3] shrink-0">
               <img
                 src={receiptImage}
-                alt="Ù…Ø¹Ø§ÙŠÙ†Ø© Ø¥ÙŠØµØ§Ù„ Ø§Ù„ØªØ­ÙˆÙŠÙ„"
+                alt="معاينة إيصال التحويل"
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#3B593B]">
                 <ImageIcon className="w-4 h-4 shrink-0" />
-                <span>ØªÙ… Ø¥Ø±ÙØ§Ù‚ Ø§Ù„Ø¥ÙŠØµØ§Ù„ Ø¨Ù†Ø¬Ø§Ø­</span>
+                <span>تم إرفاق الإيصال بنجاح</span>
               </div>
               <p className="mt-0.5 text-xs text-[#64748B] truncate">{receiptName || 'receipt.png'}</p>
               <button
@@ -349,7 +349,7 @@ export default function PaymentMethodBox({
                 className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#008BB8] hover:text-[#111111]"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span>Ø§Ø³ØªØ¨Ø¯Ø§Ù„ Ø§Ù„ØµÙˆØ±Ø©</span>
+                <span>استبدال الصورة</span>
               </button>
             </div>
           </div>

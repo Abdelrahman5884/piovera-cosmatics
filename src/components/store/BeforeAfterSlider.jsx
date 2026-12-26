@@ -1,12 +1,12 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'framer-motion';
 import { MoveHorizontal } from 'lucide-react';
 import ScrollReveal from '../common/ScrollReveal';
 
 const METRICS = [
-  { value: '94%', label: 'Ù†Ø¹ÙˆÙ…Ø© ÙˆÙ„Ù…Ø¹Ø§Ù† Ù…Ù† Ø§Ù„Ø£Ø³Ø¨ÙˆØ¹ Ø§Ù„Ø£ÙˆÙ„' },
-  { value: '89%', label: 'Ø§Ù†Ø®ÙØ§Ø¶ Ø§Ù„ØªØ³Ø§Ù‚Ø· Ø®Ù„Ø§Ù„ 4 Ø£Ø³Ø§Ø¨ÙŠØ¹' },
-  { value: '96%', label: 'ØªÙ‚Ù„ÙŠÙ„ Ø§Ù„Ù‡ÙŠØ´Ø§Ù† ÙˆØ³Ù‡ÙˆÙ„Ø© Ø§Ù„ØªØµÙÙŠÙ' },
+  { value: '94%', label: 'نعومة ولمعان من الأسبوع الأول' },
+  { value: '89%', label: 'انخفاض التساقط خلال 4 أسابيع' },
+  { value: '96%', label: 'تقليل الهيشان وسهولة التصفيف' },
 ];
 
 export default function BeforeAfterSlider() {
@@ -69,7 +69,7 @@ export default function BeforeAfterSlider() {
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <ScrollReveal className="lg:col-span-5 text-right">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
-              Ø§Ù„Ù†ØªØ§Ø¦Ø¬ Ù‚Ø¨Ù„ ÙˆØ¨Ø¹Ø¯
+              النتائج قبل وبعد
             </h2>
 
             <div className="mt-6 space-y-3">
@@ -99,7 +99,7 @@ export default function BeforeAfterSlider() {
             >
               <img
                 src="/images/hair-after.jpg"
-                alt="Ø¨Ø¹Ø¯ Ø§Ù„Ø§Ø³ØªØ®Ø¯Ø§Ù…"
+                alt="بعد الاستخدام"
                 draggable={false}
                 className="absolute inset-0 w-full h-full object-cover"
               />
@@ -110,7 +110,7 @@ export default function BeforeAfterSlider() {
               >
                 <img
                   src="/images/hair-before.jpg"
-                  alt="Ù‚Ø¨Ù„ Ø§Ù„Ø§Ø³ØªØ®Ø¯Ø§Ù…"
+                  alt="قبل الاستخدام"
                   draggable={false}
                   className="absolute inset-0 w-full h-full object-cover"
                 />
@@ -120,13 +120,13 @@ export default function BeforeAfterSlider() {
                 dir="rtl"
                 className="pointer-events-none absolute top-3.5 left-3.5 rounded-full bg-[#121212]/80 text-white px-3 py-1 text-xs font-bold"
               >
-                Ù‚Ø¨Ù„
+                قبل
               </div>
               <div
                 dir="rtl"
                 className="pointer-events-none absolute top-3.5 right-3.5 rounded-full bg-[#00B2E3] text-white px-3 py-1 text-xs font-bold"
               >
-                Ø¨Ø¹Ø¯ 6 Ø£Ø³Ø§Ø¨ÙŠØ¹
+                بعد 6 أسابيع
               </div>
 
               <div
@@ -147,7 +147,7 @@ export default function BeforeAfterSlider() {
                   userInteractedRef.current = true;
                   setPosition(Number(e.target.value));
                 }}
-                aria-label="Ù…Ù‚Ø§Ø±Ù†Ø© Ù‚Ø¨Ù„ ÙˆØ¨Ø¹Ø¯"
+                aria-label="مقارنة قبل وبعد"
                 className="sr-only"
               />
             </div>

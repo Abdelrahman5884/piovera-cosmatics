@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Tag, CheckCircle2, AlertCircle, Truck, ShieldCheck, ArrowRight } from 'lucide-react';
 import Button from '../common/Button';
 import PaymentMethodBox from './PaymentMethodBox';
@@ -14,7 +14,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
     fullName: '',
     phone: '',
     backupPhone: '',
-    governorate: settings.shippingZones[0]?.name || 'Ø§Ù„Ù‚Ø§Ù‡Ø±Ø©',
+    governorate: settings.shippingZones[0]?.name || 'القاهرة',
     city: '',
     address: '',
     notes: '',
@@ -68,31 +68,31 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
   const validate = () => {
     const nextErrors = {};
     if (form.fullName.trim().length < 3) {
-      nextErrors.fullName = 'ÙŠØ±Ø¬Ù‰ ÙƒØªØ§Ø¨Ø© Ø§Ù„Ø§Ø³Ù… Ø§Ù„Ø«Ù„Ø§Ø«ÙŠ Ø¨Ø´ÙƒÙ„ ØµØ­ÙŠØ­';
+      nextErrors.fullName = 'يرجى كتابة الاسم الثلاثي بشكل صحيح';
     }
     if (!isValidEgyptianPhone(form.phone)) {
-      nextErrors.phone = 'Ø£Ø¯Ø®Ù„ÙŠ Ø±Ù‚Ù… Ù…ÙˆØ¨Ø§ÙŠÙ„ Ù…ØµØ±ÙŠ ØµØ­ÙŠØ­ (11 Ø±Ù‚Ù… ÙŠØ¨Ø¯Ø£ Ø¨Ù€ 01)';
+      nextErrors.phone = 'أدخلي رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)';
     }
     if (form.backupPhone.trim() && !isValidEgyptianPhone(form.backupPhone)) {
-      nextErrors.backupPhone = 'Ø±Ù‚Ù… Ø§Ù„Ù‡Ø§ØªÙ Ø§Ù„Ø§Ø­ØªÙŠØ§Ø·ÙŠ ÙŠØ¬Ø¨ Ø£Ù† ÙŠÙƒÙˆÙ† 11 Ø±Ù‚Ù… ÙŠØ¨Ø¯Ø£ Ø¨Ù€ 01';
+      nextErrors.backupPhone = 'رقم الهاتف الاحتياطي يجب أن يكون 11 رقم يبدأ بـ 01';
     }
     if (!form.governorate) {
-      nextErrors.governorate = 'ÙŠØ±Ø¬Ù‰ Ø§Ø®ØªÙŠØ§Ø± Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø©';
+      nextErrors.governorate = 'يرجى اختيار المحافظة';
     }
     if (form.city.trim().length < 2) {
-      nextErrors.city = 'ÙŠØ±Ø¬Ù‰ ÙƒØªØ§Ø¨Ø© Ø§Ù„Ù…Ø¯ÙŠÙ†Ø© Ø£Ùˆ Ø§Ù„Ù…Ù†Ø·Ù‚Ø©';
+      nextErrors.city = 'يرجى كتابة المدينة أو المنطقة';
     }
     if (form.address.trim().length < 8) {
-      nextErrors.address = 'ÙŠØ±Ø¬Ù‰ ÙƒØªØ§Ø¨Ø© Ø§Ù„Ø¹Ù†ÙˆØ§Ù† Ø§Ù„ØªÙØµÙŠÙ„ÙŠ Ù„ØªØ³Ù‡ÙŠÙ„ Ø§Ù„ØªÙˆØµÙŠÙ„';
+      nextErrors.address = 'يرجى كتابة العنوان التفصيلي لتسهيل التوصيل';
     }
     if (senderIdentifier.trim().length < 4) {
       nextErrors.senderIdentifier =
         paymentMethod === 'instapay'
-          ? 'ÙŠØ±Ø¬Ù‰ ÙƒØªØ§Ø¨Ø© Ø­Ø³Ø§Ø¨ InstaPay Ø£Ùˆ Ø§Ù„Ø±Ù‚Ù… Ø§Ù„Ù…Ø­ÙˆÙ‘Ù„ Ù…Ù†Ù‡'
-          : 'ÙŠØ±Ø¬Ù‰ ÙƒØªØ§Ø¨Ø© Ø±Ù‚Ù… Ù…Ø­ÙØ¸Ø© ÙÙˆØ¯Ø§ÙÙˆÙ† ÙƒØ§Ø´ Ø§Ù„Ù…Ø­ÙˆÙ‘Ù„ Ù…Ù†Ù‡Ø§';
+          ? 'يرجى كتابة حساب InstaPay أو الرقم المحوّل منه'
+          : 'يرجى كتابة رقم محفظة فودافون كاش المحوّل منها';
     }
     if (!receiptImage) {
-      nextErrors.receiptImage = 'Ø¥Ø±ÙØ§Ù‚ ØµÙˆØ±Ø© Ø¥ÙŠØµØ§Ù„ Ø§Ù„ØªØ­ÙˆÙŠÙ„ Ù…Ø·Ù„ÙˆØ¨ Ù„ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø·Ù„Ø¨';
+      nextErrors.receiptImage = 'إرفاق صورة إيصال التحويل مطلوب لتأكيد الطلب';
     }
 
     setErrors(nextErrors);
@@ -103,7 +103,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
     e.preventDefault();
     if (!items.length) return;
     if (!validate()) {
-      addToast('ÙŠØ±Ø¬Ù‰ Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„Ø­Ù‚ÙˆÙ„ Ø§Ù„Ù…Ø·Ù„ÙˆØ¨Ø© Ù‚Ø¨Ù„ Ø¥Ø±Ø³Ø§Ù„ Ø§Ù„Ø·Ù„Ø¨', 'error');
+      addToast('يرجى مراجعة الحقول المطلوبة قبل إرسال الطلب', 'error');
       return;
     }
 
@@ -141,7 +141,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
         },
       });
       clearCart();
-      addToast(`ØªÙ… Ø§Ø³ØªÙ„Ø§Ù… Ø·Ù„Ø¨Ùƒ Ø¨Ù†Ø¬Ø§Ø­! ÙƒÙˆØ¯ Ø§Ù„Ø·Ù„Ø¨: ${created.orderCode}`);
+      addToast(`تم استلام طلبك بنجاح! كود الطلب: ${created.orderCode}`);
       onOrderSuccess(created);
     } finally {
       setSubmitting(false);
@@ -156,23 +156,23 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
         className="inline-flex items-center gap-1.5 text-xs font-bold text-[#64748B] hover:text-[#111111]"
       >
         <ArrowRight className="w-4 h-4" />
-        <span>Ø§Ù„Ø¹ÙˆØ¯Ø© Ù„Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„Ø³Ù„Ø©</span>
+        <span>العودة لمراجعة السلة</span>
       </button>
 
       {/* Shipping Information */}
       <div className="space-y-3.5">
         <h4 className="text-sm font-extrabold text-[#111111] flex items-center gap-2">
           <Truck className="w-4 h-4 text-[#008BB8]" />
-          <span>Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„ØªÙˆØµÙŠÙ„ ÙˆØ§Ù„Ø´Ø­Ù†</span>
+          <span>بيانات التوصيل والشحن</span>
         </h4>
 
         <div>
-          <label className="block text-xs font-bold text-[#111111] mb-1">Ø§Ù„Ø§Ø³Ù… Ø§Ù„ÙƒØ§Ù…Ù„ *</label>
+          <label className="block text-xs font-bold text-[#111111] mb-1">الاسم الكامل *</label>
           <input
             type="text"
             value={form.fullName}
             onChange={(e) => handleField('fullName', e.target.value)}
-            placeholder="Ù…Ø«Ø§Ù„: Ù†ÙˆØ±Ù‡Ø§Ù† Ø£Ø­Ù…Ø¯ Ù…Ø­Ù…Ø¯"
+            placeholder="مثال: نورهان أحمد محمد"
             className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 ${
               errors.fullName ? 'border-[#C24141]' : 'border-[#C6DFEC]'
             }`}
@@ -185,7 +185,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-bold text-[#111111] mb-1">
-              Ø±Ù‚Ù… Ø§Ù„Ù…ÙˆØ¨Ø§ÙŠÙ„ Ø§Ù„Ø£Ø³Ø§Ø³ÙŠ *
+              رقم الموبايل الأساسي *
             </label>
             <input
               type="tel"
@@ -203,7 +203,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
 
           <div>
             <label className="block text-xs font-bold text-[#111111] mb-1">
-              Ø±Ù‚Ù… Ø§Ø­ØªÙŠØ§Ø·ÙŠ (Ø§Ø®ØªÙŠØ§Ø±ÙŠ)
+              رقم احتياطي (اختياري)
             </label>
             <input
               type="tel"
@@ -224,7 +224,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-[#111111] mb-1">Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø© *</label>
+            <label className="block text-xs font-bold text-[#111111] mb-1">المحافظة *</label>
             <select
               value={form.governorate}
               onChange={(e) => handleField('governorate', e.target.value)}
@@ -232,7 +232,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
             >
               {settings.shippingZones.map((zone) => (
                 <option key={zone.id} value={zone.name}>
-                  {zone.name} ({qualifiesFreeShipping ? 'Ø´Ø­Ù† Ù…Ø¬Ø§Ù†ÙŠ' : `${zone.fee} Ø¬.Ù…`})
+                  {zone.name} ({qualifiesFreeShipping ? 'شحن مجاني' : `${zone.fee} ج.م`})
                 </option>
               ))}
             </select>
@@ -240,13 +240,13 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
 
           <div>
             <label className="block text-xs font-bold text-[#111111] mb-1">
-              Ø§Ù„Ù…Ø¯ÙŠÙ†Ø© / Ø§Ù„Ù…Ù†Ø·Ù‚Ø© *
+              المدينة / المنطقة *
             </label>
             <input
               type="text"
               value={form.city}
               onChange={(e) => handleField('city', e.target.value)}
-              placeholder="Ù…Ø«Ø§Ù„: Ø§Ù„ØªØ¬Ù…Ø¹ Ø§Ù„Ø®Ø§Ù…Ø³ / Ø³Ù…ÙˆØ­Ø©"
+              placeholder="مثال: التجمع الخامس / سموحة"
               className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 ${
                 errors.city ? 'border-[#C24141]' : 'border-[#C6DFEC]'
               }`}
@@ -256,12 +256,12 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#111111] mb-1">Ø§Ù„Ø¹Ù†ÙˆØ§Ù† Ø§Ù„ØªÙØµÙŠÙ„ÙŠ *</label>
+          <label className="block text-xs font-bold text-[#111111] mb-1">العنوان التفصيلي *</label>
           <textarea
             rows={2}
             value={form.address}
             onChange={(e) => handleField('address', e.target.value)}
-            placeholder="Ø§Ø³Ù… Ø§Ù„Ø´Ø§Ø±Ø¹ØŒ Ø±Ù‚Ù… Ø§Ù„Ø¹Ù…Ø§Ø±Ø©ØŒ Ø§Ù„Ø¯ÙˆØ±ØŒ Ø§Ù„Ø´Ù‚Ø© Ø£Ùˆ Ø£Ù‚Ø±Ø¨ Ø¹Ù„Ø§Ù…Ø© Ù…Ù…ÙŠØ²Ø©"
+            placeholder="اسم الشارع، رقم العمارة، الدور، الشقة أو أقرب علامة مميزة"
             className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 ${
               errors.address ? 'border-[#C24141]' : 'border-[#C6DFEC]'
             }`}
@@ -271,13 +271,13 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
 
         <div>
           <label className="block text-xs font-bold text-[#111111] mb-1">
-            Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ù„Ù„ØªÙˆØµÙŠÙ„ (Ø§Ø®ØªÙŠØ§Ø±ÙŠ)
+            ملاحظات للتوصيل (اختياري)
           </label>
           <input
             type="text"
             value={form.notes}
             onChange={(e) => handleField('notes', e.target.value)}
-            placeholder="Ù…Ø«Ø§Ù„: Ø§Ù„ØªÙˆØµÙŠÙ„ Ø¨Ø¹Ø¯ Ø§Ù„Ø³Ø§Ø¹Ø© 4 Ø¹ØµØ±Ø§Ù‹ Ø£Ùˆ ØªØºÙ„ÙŠÙ Ù‡Ø¯ÙŠØ©"
+            placeholder="مثال: التوصيل بعد الساعة 4 عصراً أو تغليف هدية"
             className="w-full rounded-xl border border-[#C6DFEC] bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40"
           />
         </div>
@@ -287,7 +287,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
       <div className="rounded-2xl bg-[#EEF7FB] border border-[#D4E6F0] p-4">
         <label className="text-xs font-bold text-[#111111] flex items-center gap-1.5 mb-2">
           <Tag className="w-3.5 h-3.5 text-[#008BB8]" />
-          <span>Ù‡Ù„ Ù„Ø¯ÙŠÙƒÙ ÙƒÙˆØ¯ Ø®ØµÙ…ØŸ (Ø¬Ø±Ù‘Ø¨ÙŠ PIOVERA10)</span>
+          <span>هل لديكِ كود خصم؟ (جرّبي PIOVERA10)</span>
         </label>
         <div className="flex gap-2">
           <input
@@ -299,7 +299,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
             className="flex-1 rounded-xl border border-[#C6DFEC] bg-white px-3.5 py-2 text-sm uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40"
           />
           <Button type="button" variant="secondary" size="sm" onClick={handleApplyPromo}>
-            ØªØ·Ø¨ÙŠÙ‚
+            تطبيق
           </Button>
         </div>
         {promoMessage.text && (
@@ -342,30 +342,30 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
       {/* Order Summary Breakdown */}
       <div className="rounded-2xl bg-white border border-[#D4E6F0] p-4 space-y-2 text-sm">
         <div className="flex justify-between text-[#475569]">
-          <span>Ø§Ù„Ù…Ø¬Ù…ÙˆØ¹ Ø§Ù„ÙØ±Ø¹ÙŠ</span>
+          <span>المجموع الفرعي</span>
           <span className="font-semibold">{formatCurrency(subtotal)}</span>
         </div>
         {discount > 0 && (
           <div className="flex justify-between text-[#3B593B]">
-            <span>Ø®ØµÙ… Ø§Ù„ÙƒÙˆØ¨ÙˆÙ† ({appliedPromo?.code})</span>
+            <span>خصم الكوبون ({appliedPromo?.code})</span>
             <span className="font-bold">- {formatCurrency(discount)}</span>
           </div>
         )}
         <div className="flex justify-between text-[#475569]">
-          <span>Ù…ØµØ§Ø±ÙŠÙ Ø§Ù„Ø´Ø­Ù† ({form.governorate})</span>
+          <span>مصاريف الشحن ({form.governorate})</span>
           <span className={qualifiesFreeShipping ? 'font-bold text-[#3B593B]' : 'font-semibold'}>
-            {qualifiesFreeShipping ? 'Ù…Ø¬Ø§Ù†ÙŠ ðŸŽ‰' : formatCurrency(shippingFee)}
+            {qualifiesFreeShipping ? 'مجاني 🎉' : formatCurrency(shippingFee)}
           </span>
         </div>
         <div className="pt-2.5 mt-1 border-t border-[#E6F2F8] flex justify-between items-baseline">
-          <span className="font-extrabold text-[#111111]">Ø§Ù„Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ù…Ø·Ù„ÙˆØ¨ ØªØ­ÙˆÙŠÙ„Ù‡</span>
+          <span className="font-extrabold text-[#111111]">الإجمالي المطلوب تحويله</span>
           <span className="text-xl font-extrabold text-[#008BB8]">{formatCurrency(total)}</span>
         </div>
       </div>
 
       <Button type="submit" variant="primary" size="lg" disabled={submitting} className="w-full">
         <ShieldCheck className="w-5 h-5 text-[#38C6F0]" />
-        <span>{submitting ? 'Ø¬Ø§Ø±ÙŠ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø·Ù„Ø¨...' : `ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø·Ù„Ø¨ ÙˆØ¥Ø±Ø³Ø§Ù„ Ø§Ù„Ø¥ÙŠØµØ§Ù„ (${formatCurrency(total)})`}</span>
+        <span>{submitting ? 'جاري تسجيل الطلب...' : `تأكيد الطلب وإرسال الإيصال (${formatCurrency(total)})`}</span>
       </Button>
     </form>
   );
