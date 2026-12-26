@@ -3,10 +3,24 @@ import { storage, generateId } from './storage';
 import { activityLogService } from './activityLogService';
 
 const KEY = 'coupons';
+const GIFT_SEED_FLAG = 'gift_coupons_synced_v1';
 
 export const couponService = {
   getAll() {
-    return storage.get(KEY, SEED_COUPONS);
+    const list = storage.get(KEY, SEED_COUPONS);
+    if (!storage.get(GIFT_SEED_FLAG, false)) {
+      const existingCodes = new Set(list.map((c) => c.code.toUpperCase()));
+      const missingGifts = SEED_COUPONS.filter(
+        (c) => c.id.startsWith('cpn-gift-') && !existingCodes.has(c.code.toUpperCase())
+      );
+      storage.set(GIFT_SEED_FLAG, true);
+      if (missingGifts.length > 0) {
+        const merged = [...list, ...missingGifts];
+        storage.set(KEY, merged);
+        return merged;
+      }
+    }
+    return list;
   },
 
   validate(rawCode, subtotal) {

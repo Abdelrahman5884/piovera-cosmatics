@@ -4,10 +4,12 @@ import { useStore } from './StoreContext';
 
 const CartContext = createContext(null);
 const CART_KEY = 'cart_items';
+const COUPON_KEY = 'applied_coupon_code';
 
 export function CartProvider({ children }) {
   const { products, addToast } = useStore();
   const [items, setItems] = useState(() => storage.get(CART_KEY, []));
+  const [activeCouponCode, setActiveCouponCode] = useState(() => storage.get(COUPON_KEY, ''));
   const [isOpen, setIsOpen] = useState(false);
   const [drawerView, setDrawerView] = useState('cart'); // 'cart' | 'checkout' | 'confirmation'
   const [lastOrder, setLastOrder] = useState(null);
@@ -15,6 +17,10 @@ export function CartProvider({ children }) {
   useEffect(() => {
     storage.set(CART_KEY, items);
   }, [items]);
+
+  useEffect(() => {
+    storage.set(COUPON_KEY, activeCouponCode);
+  }, [activeCouponCode]);
 
   // Keep non-bundle cart item prices synchronized with live Admin product edits
   const syncedItems = useMemo(() => {
@@ -131,6 +137,11 @@ export function CartProvider({ children }) {
     setItems([]);
   }, []);
 
+  const applyGiftCoupon = useCallback((code) => {
+    const normalized = String(code || '').trim().toUpperCase();
+    setActiveCouponCode(normalized);
+  }, []);
+
   const itemCount = useMemo(
     () => syncedItems.reduce((sum, i) => sum + i.quantity, 0),
     [syncedItems]
@@ -144,6 +155,8 @@ export function CartProvider({ children }) {
   const value = useMemo(
     () => ({
       items: syncedItems,
+      activeCouponCode,
+      applyGiftCoupon,
       isOpen,
       drawerView,
       setDrawerView,
@@ -161,6 +174,8 @@ export function CartProvider({ children }) {
     }),
     [
       syncedItems,
+      activeCouponCode,
+      applyGiftCoupon,
       isOpen,
       drawerView,
       lastOrder,

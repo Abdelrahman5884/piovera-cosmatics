@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Tag, CheckCircle2, AlertCircle, Truck, ShieldCheck, ArrowRight } from 'lucide-react';
 import Button from '../common/Button';
 import PaymentMethodBox from './PaymentMethodBox';
@@ -8,7 +8,7 @@ import { formatCurrency, isValidEgyptianPhone } from '../../utils/formatters';
 
 export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
   const { settings, validateCoupon, createOrder, addToast } = useStore();
-  const { items, subtotal, clearCart } = useCart();
+  const { items, subtotal, clearCart, activeCouponCode, applyGiftCoupon } = useCart();
 
   const [form, setForm] = useState({
     fullName: '',
@@ -20,9 +20,19 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
     notes: '',
   });
 
-  const [promoInput, setPromoInput] = useState('');
+  const [promoInput, setPromoInput] = useState(() => activeCouponCode || '');
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoMessage, setPromoMessage] = useState({ text: '', isError: false });
+
+  useEffect(() => {
+    if (!activeCouponCode || subtotal <= 0) return;
+    setPromoInput(activeCouponCode);
+    const res = validateCoupon(activeCouponCode, subtotal);
+    if (res.valid) {
+      setAppliedPromo(res.coupon);
+      setPromoMessage({ text: res.message, isError: false });
+    }
+  }, [activeCouponCode, subtotal, validateCoupon]);
 
   const [paymentMethod, setPaymentMethod] = useState('instapay');
   const [senderIdentifier, setSenderIdentifier] = useState('');
@@ -61,6 +71,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
       return;
     }
     setAppliedPromo(res.coupon);
+    applyGiftCoupon(res.coupon.code);
     setPromoMessage({ text: res.message, isError: false });
     addToast(res.message);
   };

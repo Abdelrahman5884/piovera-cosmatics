@@ -9,6 +9,7 @@ import CategoryFilter from '../components/store/CategoryFilter';
 import ProductCard from '../components/store/ProductCard';
 import ProductDetailsModal from '../components/store/ProductDetailsModal';
 import BundlesSection from '../components/store/BundlesSection';
+import GiftCouponBox from '../components/store/GiftCouponBox';
 import BeforeAfterSlider from '../components/store/BeforeAfterSlider';
 import ReviewsSection from '../components/store/ReviewsSection';
 import FaqSection from '../components/store/FaqSection';
@@ -118,6 +119,7 @@ export default function HomePage() {
           )}
         </section>
 
+        <GiftCouponBox />
         <BundlesSection onAddBundle={addBundle} />
         <BeforeAfterSlider />
         <ReviewsSection />
