@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+﻿import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { LUXURY_EASE } from '../../utils/formatters';
@@ -10,7 +10,7 @@ const ICONS = {
 };
 
 const STYLES = {
-  success: 'bg-[#121212] text-white border-[#B8924A]/50',
+  success: 'bg-[#121212] text-white border-[#00B2E3]/50',
   error: 'bg-[#991B1B] text-white border-[#FECACA]/30',
   info: 'bg-white text-[#0F172A] border-[#CBD5E1]',
 };
@@ -35,13 +35,13 @@ export default function ToastContainer() {
                 STYLES[toast.type] || STYLES.success
               }`}
             >
-              <Icon className="w-5 h-5 shrink-0 text-[#DFC07A]" />
+              <Icon className="w-5 h-5 shrink-0 text-[#38C6F0]" />
               <p className="text-sm font-medium flex-1 leading-snug">{toast.message}</p>
               <button
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 className="opacity-70 hover:opacity-100 transition-opacity p-0.5"
-                aria-label="إغلاق الإشعار"
+                aria-label="Ø¥ØºÙ„Ø§Ù‚ Ø§Ù„Ø¥Ø´Ø¹Ø§Ø±"
               >
                 <X className="w-4 h-4" />
               </button>

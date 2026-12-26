@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+﻿import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { StoreProvider } from './context/StoreContext';
@@ -12,10 +12,10 @@ const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
 
 function PageLoader() {
   return (
-    <div className="min-h-screen bg-[#FAF7F2] flex items-center justify-center">
+    <div className="min-h-screen bg-[#F6FAFD] flex items-center justify-center">
       <div className="flex flex-col items-center gap-3">
-        <div className="w-10 h-10 rounded-full border-2 border-[#DDD0BC] border-t-[#B9935A] animate-spin" />
-        <span className="text-xs font-semibold text-[#7C6A5F]">جاري التحميل...</span>
+        <div className="w-10 h-10 rounded-full border-2 border-[#C6DFEC] border-t-[#00B2E3] animate-spin" />
+        <span className="text-xs font-semibold text-[#64748B]">Ø¬Ø§Ø±ÙŠ Ø§Ù„ØªØ­Ù…ÙŠÙ„...</span>
       </div>
     </div>
   );

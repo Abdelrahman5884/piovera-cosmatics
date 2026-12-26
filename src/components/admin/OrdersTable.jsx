@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import {
   Search,
   Download,
@@ -19,12 +19,12 @@ import {
 } from '../../utils/formatters';
 
 const STATUS_PILLS = [
-  { id: 'all', label: 'الكل' },
-  { id: 'pending', label: 'قيد المراجعة' },
-  { id: 'approved', label: 'مؤكد' },
-  { id: 'shipped', label: 'مشحون' },
-  { id: 'delivered', label: 'مستلم' },
-  { id: 'rejected', label: 'مرفوض' },
+  { id: 'all', label: 'Ø§Ù„ÙƒÙ„' },
+  { id: 'pending', label: 'Ù‚ÙŠØ¯ Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©' },
+  { id: 'approved', label: 'Ù…Ø¤ÙƒØ¯' },
+  { id: 'shipped', label: 'Ù…Ø´Ø­ÙˆÙ†' },
+  { id: 'delivered', label: 'Ù…Ø³ØªÙ„Ù…' },
+  { id: 'rejected', label: 'Ù…Ø±ÙÙˆØ¶' },
 ];
 
 export default function OrdersTable({ onReviewOrder }) {
@@ -58,9 +58,9 @@ export default function OrdersTable({ onReviewOrder }) {
   const handleExportCSV = () => {
     const count = orderService.exportApprovedCSV(orders);
     if (count === 0) {
-      addToast('لا توجد طلبات مؤكدة أو مشحونة للتصدير حالياً', 'info');
+      addToast('Ù„Ø§ ØªÙˆØ¬Ø¯ Ø·Ù„Ø¨Ø§Øª Ù…Ø¤ÙƒØ¯Ø© Ø£Ùˆ Ù…Ø´Ø­ÙˆÙ†Ø© Ù„Ù„ØªØµØ¯ÙŠØ± Ø­Ø§Ù„ÙŠØ§Ù‹', 'info');
     } else {
-      addToast(`تم تصدير ${count} طلب بصيغة CSV متوافقة مع Excel`);
+      addToast(`ØªÙ… ØªØµØ¯ÙŠØ± ${count} Ø·Ù„Ø¨ Ø¨ØµÙŠØºØ© CSV Ù…ØªÙˆØ§ÙÙ‚Ø© Ù…Ø¹ Excel`);
     }
   };
 
@@ -72,13 +72,13 @@ export default function OrdersTable({ onReviewOrder }) {
       <div className="rounded-3xl bg-white border border-[#E8E1D5] p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#8C8479] absolute right-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#64748B] absolute right-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="بحث بالكود أو الاسم أو الموبايل..."
-              className="w-full rounded-xl border border-[#DDD4C6] bg-[#FAF8F5] pr-10 pl-3.5 py-2.5 text-sm text-[#121212] focus:outline-none focus:ring-2 focus:ring-[#B8924A]/40 focus:bg-white"
+              placeholder="Ø¨Ø­Ø« Ø¨Ø§Ù„ÙƒÙˆØ¯ Ø£Ùˆ Ø§Ù„Ø§Ø³Ù… Ø£Ùˆ Ø§Ù„Ù…ÙˆØ¨Ø§ÙŠÙ„..."
+              className="w-full rounded-xl border border-[#CEE3EE] bg-[#F6FAFD] pr-10 pl-3.5 py-2.5 text-sm text-[#121212] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 focus:bg-white"
             />
           </div>
 
@@ -90,7 +90,7 @@ export default function OrdersTable({ onReviewOrder }) {
               className="min-h-[42px] flex-1 sm:flex-initial"
             >
               <SlidersHorizontal className="w-4 h-4" />
-              <span>فلاتر</span>
+              <span>ÙÙ„Ø§ØªØ±</span>
             </Button>
 
             <Button
@@ -99,8 +99,8 @@ export default function OrdersTable({ onReviewOrder }) {
               onClick={handleExportCSV}
               className="min-h-[42px] flex-1 sm:flex-initial"
             >
-              <Download className="w-4 h-4 text-[#DFC07A]" />
-              <span>تصدير Excel</span>
+              <Download className="w-4 h-4 text-[#38C6F0]" />
+              <span>ØªØµØ¯ÙŠØ± Excel</span>
             </Button>
           </div>
         </div>
@@ -121,13 +121,13 @@ export default function OrdersTable({ onReviewOrder }) {
                 className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
                   active
                     ? 'bg-[#121212] text-white'
-                    : 'bg-[#F5F1EA] text-[#4A4640] hover:bg-[#EAE3D8]'
+                    : 'bg-[#EEF7FB] text-[#475569] hover:bg-[#EAE3D8]'
                 }`}
               >
                 <span>{pill.label}</span>
                 <span
                   className={`text-[10px] px-1.5 rounded-full ${
-                    active ? 'bg-[#B8924A] text-white' : 'bg-white text-[#6E675E]'
+                    active ? 'bg-[#00B2E3] text-white' : 'bg-white text-[#64748B]'
                   }`}
                 >
                   {count}
@@ -139,28 +139,28 @@ export default function OrdersTable({ onReviewOrder }) {
 
         {/* Advanced Filters (Collapsible on Mobile & Desktop) */}
         {showAdvanced && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#F1ECE4]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#E8F3F8]">
             <div>
-              <label className="block text-[11px] font-bold text-[#6E675E] mb-1">طريقة الدفع</label>
+              <label className="block text-[11px] font-bold text-[#64748B] mb-1">Ø·Ø±ÙŠÙ‚Ø© Ø§Ù„Ø¯ÙØ¹</label>
               <select
                 value={paymentFilter}
                 onChange={(e) => setPaymentFilter(e.target.value)}
-                className="w-full rounded-xl border border-[#DDD4C6] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#121212]"
+                className="w-full rounded-xl border border-[#CEE3EE] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#121212]"
               >
-                <option value="all">الكل</option>
+                <option value="all">Ø§Ù„ÙƒÙ„</option>
                 <option value="instapay">InstaPay</option>
                 <option value="vodafone_cash">Vodafone Cash</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#6E675E] mb-1">المحافظة</label>
+              <label className="block text-[11px] font-bold text-[#64748B] mb-1">Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø©</label>
               <select
                 value={govFilter}
                 onChange={(e) => setGovFilter(e.target.value)}
-                className="w-full rounded-xl border border-[#DDD4C6] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#121212]"
+                className="w-full rounded-xl border border-[#CEE3EE] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#121212]"
               >
-                <option value="all">جميع المحافظات</option>
+                <option value="all">Ø¬Ù…ÙŠØ¹ Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø§Øª</option>
                 {settings.shippingZones.map((z) => (
                   <option key={z.id} value={z.name}>
                     {z.name}
@@ -170,12 +170,12 @@ export default function OrdersTable({ onReviewOrder }) {
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#6E675E] mb-1">التاريخ</label>
+              <label className="block text-[11px] font-bold text-[#64748B] mb-1">Ø§Ù„ØªØ§Ø±ÙŠØ®</label>
               <input
                 type="date"
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
-                className="w-full rounded-xl border border-[#DDD4C6] bg-white px-3 py-2 text-xs sm:text-sm text-[#121212]"
+                className="w-full rounded-xl border border-[#CEE3EE] bg-white px-3 py-2 text-xs sm:text-sm text-[#121212]"
               />
             </div>
           </div>
@@ -185,8 +185,8 @@ export default function OrdersTable({ onReviewOrder }) {
       {/* MOBILE VIEW: Luxury Order Cards */}
       <div className="md:hidden space-y-3">
         {filteredOrders.length === 0 ? (
-          <div className="rounded-3xl bg-white border border-[#E8E1D5] p-8 text-center text-sm font-semibold text-[#6E675E]">
-            لا توجد طلبات مطابقة
+          <div className="rounded-3xl bg-white border border-[#E8E1D5] p-8 text-center text-sm font-semibold text-[#64748B]">
+            Ù„Ø§ ØªÙˆØ¬Ø¯ Ø·Ù„Ø¨Ø§Øª Ù…Ø·Ø§Ø¨Ù‚Ø©
           </div>
         ) : (
           filteredOrders.map((order) => {
@@ -203,30 +203,30 @@ export default function OrdersTable({ onReviewOrder }) {
                     </span>
                     <Badge tone={meta.tone}>{meta.shortLabel}</Badge>
                   </div>
-                  <span className="text-base font-extrabold text-[#9A7432]">
+                  <span className="text-base font-extrabold text-[#008BB8]">
                     {formatCurrency(order.total)}
                   </span>
                 </div>
 
-                <div className="space-y-1.5 text-xs text-[#4A4640]">
+                <div className="space-y-1.5 text-xs text-[#475569]">
                   <p className="text-sm font-extrabold text-[#121212]">{order.customer.fullName}</p>
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="inline-flex items-center gap-1 font-semibold" dir="ltr">
-                      <Phone className="w-3.5 h-3.5 text-[#B8924A]" />
+                      <Phone className="w-3.5 h-3.5 text-[#00B2E3]" />
                       {order.customer.phone}
                     </span>
                     <span className="inline-flex items-center gap-1 font-semibold">
-                      <MapPin className="w-3.5 h-3.5 text-[#B8924A]" />
+                      <MapPin className="w-3.5 h-3.5 text-[#00B2E3]" />
                       {order.customer.governorate}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F1ECE4] text-xs">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E8F3F8] text-xs">
                   <Badge tone="gold">
                     {order.payment.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash'}
                   </Badge>
-                  <span className="inline-flex items-center gap-1 text-[#6E675E] font-semibold">
+                  <span className="inline-flex items-center gap-1 text-[#64748B] font-semibold">
                     <Calendar className="w-3.5 h-3.5" />
                     {formatShortDate(order.createdAt)}
                   </span>
@@ -239,7 +239,7 @@ export default function OrdersTable({ onReviewOrder }) {
                   className="w-full min-h-[44px]"
                 >
                   <Eye className="w-4 h-4" />
-                  <span>{order.status === 'pending' ? 'مراجعة الإيصال والقرار' : 'التفاصيل'}</span>
+                  <span>{order.status === 'pending' ? 'Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„Ø¥ÙŠØµØ§Ù„ ÙˆØ§Ù„Ù‚Ø±Ø§Ø±' : 'Ø§Ù„ØªÙØ§ØµÙŠÙ„'}</span>
                 </Button>
               </article>
             );
@@ -252,39 +252,39 @@ export default function OrdersTable({ onReviewOrder }) {
         <div className="overflow-x-auto">
           <table className="w-full text-right border-collapse">
             <thead>
-              <tr className="bg-[#FAF8F5] text-xs font-extrabold text-[#6E675E] border-b border-[#E8E1D5]">
-                <th className="py-3.5 px-4">كود الطلب</th>
-                <th className="py-3.5 px-4">العميلة</th>
-                <th className="py-3.5 px-4">المحافظة</th>
-                <th className="py-3.5 px-4">الدفع</th>
-                <th className="py-3.5 px-4">الإجمالي</th>
-                <th className="py-3.5 px-4">الحالة</th>
-                <th className="py-3.5 px-4">التاريخ</th>
-                <th className="py-3.5 px-4 text-center">الإجراء</th>
+              <tr className="bg-[#F6FAFD] text-xs font-extrabold text-[#64748B] border-b border-[#E8E1D5]">
+                <th className="py-3.5 px-4">ÙƒÙˆØ¯ Ø§Ù„Ø·Ù„Ø¨</th>
+                <th className="py-3.5 px-4">Ø§Ù„Ø¹Ù…ÙŠÙ„Ø©</th>
+                <th className="py-3.5 px-4">Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø©</th>
+                <th className="py-3.5 px-4">Ø§Ù„Ø¯ÙØ¹</th>
+                <th className="py-3.5 px-4">Ø§Ù„Ø¥Ø¬Ù…Ø§Ù„ÙŠ</th>
+                <th className="py-3.5 px-4">Ø§Ù„Ø­Ø§Ù„Ø©</th>
+                <th className="py-3.5 px-4">Ø§Ù„ØªØ§Ø±ÙŠØ®</th>
+                <th className="py-3.5 px-4 text-center">Ø§Ù„Ø¥Ø¬Ø±Ø§Ø¡</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1ECE4] text-sm">
+            <tbody className="divide-y divide-[#E8F3F8] text-sm">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-[#6E675E]">
-                    لا توجد طلبات مطابقة
+                  <td colSpan={8} className="py-12 text-center text-[#64748B]">
+                    Ù„Ø§ ØªÙˆØ¬Ø¯ Ø·Ù„Ø¨Ø§Øª Ù…Ø·Ø§Ø¨Ù‚Ø©
                   </td>
                 </tr>
               ) : (
                 filteredOrders.map((order) => {
                   const meta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.pending;
                   return (
-                    <tr key={order.id} className="hover:bg-[#FAF8F5] transition-colors">
+                    <tr key={order.id} className="hover:bg-[#F6FAFD] transition-colors">
                       <td className="py-3.5 px-4 font-extrabold text-[#121212]" dir="ltr">
                         {order.orderCode}
                       </td>
                       <td className="py-3.5 px-4">
                         <p className="font-bold text-[#121212]">{order.customer.fullName}</p>
-                        <p className="text-xs text-[#6E675E]" dir="ltr" style={{ textAlign: 'right' }}>
+                        <p className="text-xs text-[#64748B]" dir="ltr" style={{ textAlign: 'right' }}>
                           {order.customer.phone}
                         </p>
                       </td>
-                      <td className="py-3.5 px-4 text-[#4A4640] font-semibold">
+                      <td className="py-3.5 px-4 text-[#475569] font-semibold">
                         {order.customer.governorate}
                       </td>
                       <td className="py-3.5 px-4">
@@ -292,13 +292,13 @@ export default function OrdersTable({ onReviewOrder }) {
                           {order.payment.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash'}
                         </Badge>
                       </td>
-                      <td className="py-3.5 px-4 font-extrabold text-[#9A7432]">
+                      <td className="py-3.5 px-4 font-extrabold text-[#008BB8]">
                         {formatCurrency(order.total)}
                       </td>
                       <td className="py-3.5 px-4">
                         <Badge tone={meta.tone}>{meta.shortLabel}</Badge>
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-[#6E675E]">
+                      <td className="py-3.5 px-4 text-xs text-[#64748B]">
                         {formatShortDate(order.createdAt)}
                       </td>
                       <td className="py-3.5 px-4 text-center">
@@ -308,7 +308,7 @@ export default function OrdersTable({ onReviewOrder }) {
                           onClick={() => onReviewOrder(order)}
                         >
                           <Eye className="w-3.5 h-3.5" />
-                          <span>{order.status === 'pending' ? 'مراجعة' : 'التفاصيل'}</span>
+                          <span>{order.status === 'pending' ? 'Ù…Ø±Ø§Ø¬Ø¹Ø©' : 'Ø§Ù„ØªÙØ§ØµÙŠÙ„'}</span>
                         </Button>
                       </td>
                     </tr>

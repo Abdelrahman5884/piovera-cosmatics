@@ -1,13 +1,13 @@
 const TONES = {
-  gold: 'bg-[#FBF6EC] text-[#9A7432] border-[#E7D5AE]',
-  espresso: 'bg-[#121212] text-white border-[#121212]',
-  sapphire: 'bg-[#FBF6EC] text-[#9A7432] border-[#E7D5AE]',
-  sand: 'bg-[#F8F5F0] text-[#121212] border-[#E6DFD3]',
+  gold: 'bg-[#E6F7FC] text-[#007CA3] border-[#B6E6F6]',
+  espresso: 'bg-[#111111] text-white border-[#111111]',
+  sapphire: 'bg-[#E6F7FC] text-[#007CA3] border-[#B6E6F6]',
+  sand: 'bg-[#F0F8FC] text-[#111111] border-[#D5E9F3]',
   success: 'bg-[#ECFDF5] text-[#166534] border-[#BBF7D0]',
   warning: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
   danger: 'bg-[#FEE2E2] text-[#991B1B] border-[#FECACA]',
-  info: 'bg-[#FBF6EC] text-[#9A7432] border-[#E7D5AE]',
-  neutral: 'bg-[#F3F1ED] text-[#4A4640] border-[#DFD8CE]',
+  info: 'bg-[#E6F7FC] text-[#007CA3] border-[#B6E6F6]',
+  neutral: 'bg-[#F1F5F9] text-[#475569] border-[#DCE6EE]',
 };
 
 export default function Badge({ children, tone = 'sand', className = '' }) {

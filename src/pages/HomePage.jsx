@@ -48,7 +48,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5] pb-20 sm:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#F6FAFD] pb-20 sm:pb-0">
       <BrandIntroOverlay />
       <ScrollProgressBar />
       <StoreNavbar />
@@ -100,7 +100,7 @@ export default function HomePage() {
           ) : (
             <motion.div
               layout
-              className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+              className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6"
             >
               <AnimatePresence mode="popLayout">
                 {filteredProducts.map((product, idx) => (

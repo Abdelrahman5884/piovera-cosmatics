@@ -2,17 +2,17 @@ import { motion } from 'framer-motion';
 
 const VARIANTS = {
   primary:
-    'bg-[#121212] text-white hover:bg-[#262626] border border-[#121212] shadow-xs',
+    'bg-[#111111] text-white hover:bg-[#1E293B] border border-[#111111] shadow-xs',
   gold:
-    'bg-[#B8924A] text-white hover:bg-[#9F7B38] border border-[#B8924A] shadow-xs',
+    'bg-[#00B2E3] text-white hover:bg-[#0094BF] border border-[#00B2E3] shadow-[0_10px_24px_-10px_rgba(0,178,227,0.65)]',
   sapphire:
-    'bg-[#B8924A] text-white hover:bg-[#9F7B38] border border-[#B8924A] shadow-xs',
+    'bg-[#00B2E3] text-white hover:bg-[#0094BF] border border-[#00B2E3] shadow-xs',
   secondary:
-    'bg-white text-[#121212] hover:bg-[#F5F1EA] border border-[#DDD4C6]',
+    'bg-white text-[#111111] hover:bg-[#EEF7FB] border border-[#D4E6F0]',
   outline:
-    'bg-transparent text-[#121212] hover:bg-[#F5F1EA] border border-[#D4C9B8]',
+    'bg-transparent text-[#111111] hover:bg-[#EEF7FB] border border-[#C6DFEC]',
   ghost:
-    'bg-transparent text-[#4A4640] hover:bg-[#F5F1EA] border border-transparent',
+    'bg-transparent text-[#475569] hover:bg-[#EEF7FB] border border-transparent',
   danger:
     'bg-[#B91C1C] text-white hover:bg-[#991B1B] border border-[#B91C1C]',
   sage:
@@ -41,7 +41,7 @@ export default function Button({
       whileTap={disabled ? undefined : { scale: 0.98 }}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center font-bold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B8924A]/50 disabled:opacity-50 disabled:cursor-not-allowed ${
+      className={`inline-flex items-center justify-center font-bold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00B2E3]/50 disabled:opacity-50 disabled:cursor-not-allowed ${
         VARIANTS[variant] || VARIANTS.primary
       } ${SIZES[size] || SIZES.md} ${className}`}
       {...props}

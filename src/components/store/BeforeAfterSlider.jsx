@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'framer-motion';
 import { MoveHorizontal } from 'lucide-react';
 import ScrollReveal from '../common/ScrollReveal';
 
 const METRICS = [
-  { value: '94%', label: 'نعومة ولمعان من الأسبوع الأول' },
-  { value: '89%', label: 'انخفاض التساقط خلال 4 أسابيع' },
-  { value: '96%', label: 'تقليل الهيشان وسهولة التصفيف' },
+  { value: '94%', label: 'Ù†Ø¹ÙˆÙ…Ø© ÙˆÙ„Ù…Ø¹Ø§Ù† Ù…Ù† Ø§Ù„Ø£Ø³Ø¨ÙˆØ¹ Ø§Ù„Ø£ÙˆÙ„' },
+  { value: '89%', label: 'Ø§Ù†Ø®ÙØ§Ø¶ Ø§Ù„ØªØ³Ø§Ù‚Ø· Ø®Ù„Ø§Ù„ 4 Ø£Ø³Ø§Ø¨ÙŠØ¹' },
+  { value: '96%', label: 'ØªÙ‚Ù„ÙŠÙ„ Ø§Ù„Ù‡ÙŠØ´Ø§Ù† ÙˆØ³Ù‡ÙˆÙ„Ø© Ø§Ù„ØªØµÙÙŠÙ' },
 ];
 
 export default function BeforeAfterSlider() {
@@ -64,21 +64,21 @@ export default function BeforeAfterSlider() {
   };
 
   return (
-    <section id="results" className="py-12 sm:py-20 bg-[#FAF8F5]">
+    <section id="results" className="py-12 sm:py-20 bg-[#F6FAFD]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <ScrollReveal className="lg:col-span-5 text-right">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
-              النتائج قبل وبعد
+              Ø§Ù„Ù†ØªØ§Ø¦Ø¬ Ù‚Ø¨Ù„ ÙˆØ¨Ø¹Ø¯
             </h2>
 
             <div className="mt-6 space-y-3">
               {METRICS.map((m) => (
                 <div
                   key={m.label}
-                  className="flex items-center gap-4 rounded-2xl bg-white border border-[#E6E2DC] p-4"
+                  className="flex items-center gap-4 rounded-2xl bg-white border border-[#DCEBF2] p-4"
                 >
-                  <span className="text-2xl font-extrabold text-[#9A7432] min-w-[60px]">
+                  <span className="text-2xl font-extrabold text-[#008BB8] min-w-[60px]">
                     {m.value}
                   </span>
                   <p className="text-xs sm:text-sm font-bold text-[#121212]">{m.label}</p>
@@ -99,7 +99,7 @@ export default function BeforeAfterSlider() {
             >
               <img
                 src="/images/hair-after.jpg"
-                alt="بعد الاستخدام"
+                alt="Ø¨Ø¹Ø¯ Ø§Ù„Ø§Ø³ØªØ®Ø¯Ø§Ù…"
                 draggable={false}
                 className="absolute inset-0 w-full h-full object-cover"
               />
@@ -110,7 +110,7 @@ export default function BeforeAfterSlider() {
               >
                 <img
                   src="/images/hair-before.jpg"
-                  alt="قبل الاستخدام"
+                  alt="Ù‚Ø¨Ù„ Ø§Ù„Ø§Ø³ØªØ®Ø¯Ø§Ù…"
                   draggable={false}
                   className="absolute inset-0 w-full h-full object-cover"
                 />
@@ -120,20 +120,20 @@ export default function BeforeAfterSlider() {
                 dir="rtl"
                 className="pointer-events-none absolute top-3.5 left-3.5 rounded-full bg-[#121212]/80 text-white px-3 py-1 text-xs font-bold"
               >
-                قبل
+                Ù‚Ø¨Ù„
               </div>
               <div
                 dir="rtl"
-                className="pointer-events-none absolute top-3.5 right-3.5 rounded-full bg-[#B8924A] text-white px-3 py-1 text-xs font-bold"
+                className="pointer-events-none absolute top-3.5 right-3.5 rounded-full bg-[#00B2E3] text-white px-3 py-1 text-xs font-bold"
               >
-                بعد 6 أسابيع
+                Ø¨Ø¹Ø¯ 6 Ø£Ø³Ø§Ø¨ÙŠØ¹
               </div>
 
               <div
                 className="pointer-events-none absolute top-0 bottom-0 w-0.5 bg-white shadow-md"
                 style={{ left: `${position}%` }}
               >
-                <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white border-2 border-[#B8924A] text-[#9A7432] shadow-lg flex items-center justify-center">
+                <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white border-2 border-[#00B2E3] text-[#008BB8] shadow-lg flex items-center justify-center">
                   <MoveHorizontal className="w-4 h-4" />
                 </div>
               </div>
@@ -147,7 +147,7 @@ export default function BeforeAfterSlider() {
                   userInteractedRef.current = true;
                   setPosition(Number(e.target.value));
                 }}
-                aria-label="مقارنة قبل وبعد"
+                aria-label="Ù…Ù‚Ø§Ø±Ù†Ø© Ù‚Ø¨Ù„ ÙˆØ¨Ø¹Ø¯"
                 className="sr-only"
               />
             </div>

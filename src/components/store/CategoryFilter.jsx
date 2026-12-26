@@ -22,14 +22,14 @@ export default function CategoryFilter({ categories, activeCategory, onSelect })
             className={`relative shrink-0 rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold transition-colors ${
               isActive
                 ? 'text-white'
-                : 'text-[#121212] hover:text-[#9A7432] bg-white border border-[#E4DCD0]'
+                : 'text-[#111111] hover:text-[#008BB8] bg-white border border-[#D4E6F0]'
             }`}
           >
             {isActive && (
               <motion.span
                 layoutId="activeCategoryPill"
                 transition={{ duration: 0.35, ease: LUXURY_EASE }}
-                className="absolute inset-0 rounded-full bg-[#121212] shadow-sm"
+                className="absolute inset-0 rounded-full bg-[#00B2E3] shadow-sm"
               />
             )}
             <span className="relative z-10">{cat.name}</span>

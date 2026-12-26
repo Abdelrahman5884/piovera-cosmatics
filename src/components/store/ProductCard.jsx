@@ -38,7 +38,7 @@ export default function ProductCard({
     damping: 22,
   });
 
-  const spotlightBg = useMotionTemplate`radial-gradient(320px circle at ${spotX}% ${spotY}%, rgba(184, 146, 74, 0.16), transparent 72%)`;
+  const spotlightBg = useMotionTemplate`radial-gradient(320px circle at ${spotX}% ${spotY}%, rgba(0, 178, 227, 0.14), transparent 72%)`;
 
   const handlePointerMove = (e) => {
     if (e.pointerType === 'touch') return;
@@ -82,9 +82,9 @@ export default function ProductCard({
         whileHover={{ y: -8 }}
         whileTap={{ scale: 0.985 }}
         transition={{ duration: 0.35, ease: LUXURY_EASE }}
-        className="group relative h-full flex flex-col overflow-hidden rounded-2xl sm:rounded-3xl bg-white border border-[#E8E2D8] hover:border-[#B8924A]/65 luxury-shadow hover:luxury-shadow-hover transition-colors duration-300"
+        className="group relative h-full flex flex-col overflow-hidden rounded-2xl sm:rounded-3xl bg-white border border-[#DCEBF2] hover:border-[#00B2E3]/65 luxury-shadow hover:luxury-shadow-hover transition-colors duration-300"
       >
-        {/* Interactive Gold Spotlight Following Cursor */}
+        {/* Interactive Piovera Cyan Spotlight Following Cursor */}
         <motion.div
           aria-hidden="true"
           style={{ background: spotlightBg }}
@@ -99,16 +99,16 @@ export default function ProductCard({
           <div className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/35 to-transparent animate-shimmer-sweep" />
         </div>
 
-        {/* Photo Frame with Cinematic Lens Zoom-Settle Entrance */}
-        <div className="relative aspect-[4/4] sm:aspect-[4/5] overflow-hidden bg-[#F5F1EA]">
+        {/* Clean Studio Bottle Frame */}
+        <div className="relative aspect-[4/4] sm:aspect-[4/5] overflow-hidden bg-[#F2F8FB]">
           <motion.img
             src={product.image}
             alt={product.name}
             loading="lazy"
-            initial={{ scale: 1.16 }}
+            initial={{ scale: 1.12 }}
             whileInView={{ scale: 1 }}
             viewport={{ once: true, amount: 0.2 }}
-            whileHover={{ scale: 1.08, y: -4 }}
+            whileHover={{ scale: 1.07, y: -4 }}
             transition={{ duration: 0.85, ease: LUXURY_EASE }}
             className={`w-full h-full object-cover ${
               isOutOfStock ? 'opacity-60 grayscale-[35%]' : ''
@@ -117,7 +117,7 @@ export default function ProductCard({
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/28 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1622]/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
           />
 
           <div className="absolute top-3 left-3 z-10 pointer-events-none">
@@ -141,9 +141,9 @@ export default function ProductCard({
             <button
               type="button"
               onClick={() => onOpenDetails(product)}
-              className="bg-white/95 backdrop-blur-md w-full py-2.5 px-4 rounded-xl border border-[#E8E2D8] text-xs font-extrabold text-[#121212] flex items-center justify-center gap-2 hover:bg-white shadow-lg"
+              className="bg-white/95 backdrop-blur-md w-full py-2.5 px-4 rounded-xl border border-[#DCEBF2] text-xs font-extrabold text-[#111111] flex items-center justify-center gap-2 hover:bg-white shadow-lg"
             >
-              <Eye className="w-4 h-4 text-[#B8924A]" />
+              <Eye className="w-4 h-4 text-[#00B2E3]" />
               <span>معاينة سريعة</span>
             </button>
           </div>
@@ -151,25 +151,25 @@ export default function ProductCard({
 
         {/* Clean Card Body */}
         <div className="relative z-10 flex flex-col flex-1 p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2 text-xs text-[#6E675E]">
-            <span className="font-bold text-[#9A7432]">{categoryName || product.size}</span>
+          <div className="flex items-center justify-between gap-2 text-xs text-[#64748B]">
+            <span className="font-bold text-[#008BB8]">{categoryName || product.size}</span>
             <span className="font-semibold">{product.size}</span>
           </div>
 
-          <h3 className="mt-2 text-base sm:text-lg font-extrabold text-[#121212] leading-snug line-clamp-2 group-hover:text-[#9A7432] transition-colors">
+          <h3 className="mt-2 text-base sm:text-lg font-extrabold text-[#111111] leading-snug line-clamp-2 group-hover:text-[#008BB8] transition-colors">
             {product.name}
           </h3>
 
-          <p className="mt-1.5 text-xs sm:text-sm text-[#4A4640] leading-relaxed line-clamp-2 flex-1">
+          <p className="mt-1.5 text-xs sm:text-sm text-[#475569] leading-relaxed line-clamp-2 flex-1">
             {product.shortDescription}
           </p>
 
-          <div className="mt-4 pt-3.5 border-t border-[#F1ECE4] flex items-baseline gap-2.5">
-            <span className="text-lg sm:text-xl font-extrabold text-[#121212]">
+          <div className="mt-4 pt-3.5 border-t border-[#EBF4F8] flex items-baseline gap-2.5">
+            <span className="text-lg sm:text-xl font-extrabold text-[#111111]">
               {formatCurrency(product.price)}
             </span>
             {product.oldPrice && product.oldPrice > product.price && (
-              <span className="text-xs sm:text-sm text-[#9E9589] line-through">
+              <span className="text-xs sm:text-sm text-[#94A3B8] line-through">
                 {formatCurrency(product.oldPrice)}
               </span>
             )}
@@ -184,7 +184,7 @@ export default function ProductCard({
                     animate={{ scale: 1.18, opacity: 0 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.55, ease: 'easeOut' }}
-                    className="pointer-events-none absolute inset-0 rounded-xl border-2 border-[#B8924A]"
+                    className="pointer-events-none absolute inset-0 rounded-xl border-2 border-[#00B2E3]"
                   />
                 )}
               </AnimatePresence>
@@ -218,7 +218,7 @@ export default function ProductCard({
                       transition={{ duration: 0.22 }}
                       className="inline-flex items-center gap-1.5"
                     >
-                      <ShoppingBag className="w-4 h-4 text-[#DFC07A]" />
+                      <ShoppingBag className="w-4 h-4 text-[#38C6F0]" />
                       <span>{isOutOfStock ? 'نفدت الكمية' : 'أضيفي للطلب'}</span>
                     </motion.span>
                   )}

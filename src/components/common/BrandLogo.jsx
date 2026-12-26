@@ -1,62 +1,40 @@
 import { motion } from 'framer-motion';
-import pioveraGoldEmblem from '../../assets/piovera-gold-emblem.jpg';
+import pioveraLogoLight from '../../assets/piovera-logo-light.png';
+import pioveraLogoDark from '../../assets/piovera-logo-dark.png';
 
 /**
- * PIOVERA — MAISON DE SOIN — OFFICIAL GOLDEN BRAND LOGO
- * Uses the golden liquid droplet-P emblem (`src/assets/piovera-gold-emblem.jpg`)
- * paired with the luxury serif PIOVERA / MAISON DE SOIN wordmark.
+ * PIOVERA OFFICIAL BRAND LOGO
+ * Displays the complete new ornate logo with the cyan droplet-P emblem + calligraphic "Piovera" wordmark & swash.
+ * Sized prominently so the full logo and brand name remain large, crisp, and unmistakable everywhere.
  */
 export default function BrandLogo({
   variant = 'dark',
   size = 'md',
-  showSubtitle = true,
   animated = true,
   className = '',
 }) {
   const isLight = variant === 'light';
-  const sizeClasses = {
-    sm: { wrap: 'w-9 h-9', title: 'text-lg', sub: 'text-[8.5px]' },
-    md: { wrap: 'w-11 h-11 sm:w-12 sm:h-12', title: 'text-xl sm:text-2xl', sub: 'text-[9.5px]' },
-    lg: { wrap: 'w-16 h-16 sm:w-20 sm:h-20', title: 'text-3xl sm:text-4xl', sub: 'text-[11px]' },
-  }[size] || { wrap: 'w-11 h-11', title: 'text-xl', sub: 'text-[9.5px]' };
+  const heightClass =
+    {
+      sm: 'h-12 sm:h-14',
+      md: 'h-16 sm:h-[72px]',
+      lg: 'h-24 sm:h-28',
+      xl: 'h-32 sm:h-40',
+    }[size] || 'h-16 sm:h-[72px]';
 
   return (
-    <div className={`inline-flex items-center gap-2.5 sm:gap-3 select-none ${className}`} dir="ltr">
-      <motion.div
-        whileHover={animated ? { scale: 1.06 } : undefined}
-        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-        className={`${sizeClasses.wrap} relative overflow-hidden rounded-xl shrink-0 bg-[#0B0B0B] ring-1 ${
-          isLight
-            ? 'ring-[#DFC07A]/50 shadow-[0_0_20px_rgba(223,192,122,0.22)]'
-            : 'ring-[#B8924A]/45 shadow-sm'
-        }`}
-      >
-        <img
-          src={pioveraGoldEmblem}
-          alt="PIOVERA Logo"
-          className="w-full h-full object-cover scale-110"
-        />
-      </motion.div>
-
-      <div className="flex flex-col leading-none text-left">
-        <span
-          className={`${sizeClasses.title} font-semibold tracking-[0.2em] uppercase ${
-            isLight ? 'text-[#FAF8F5]' : 'text-[#121212]'
-          }`}
-          style={{ fontFamily: 'var(--font-serif-en)' }}
-        >
-          PIOVERA
-        </span>
-        {showSubtitle && (
-          <span
-            className={`${sizeClasses.sub} mt-1 tracking-[0.28em] uppercase font-semibold ${
-              isLight ? 'text-[#DFC07A]' : 'text-[#9A7432]'
-            }`}
-          >
-            MAISON DE SOIN
-          </span>
-        )}
-      </div>
-    </div>
+    <motion.div
+      whileHover={animated ? { scale: 1.04 } : undefined}
+      transition={{ type: 'spring', stiffness: 320, damping: 22 }}
+      className={`inline-flex items-center justify-center select-none shrink-0 ${className}`}
+      dir="ltr"
+    >
+      <img
+        src={isLight ? pioveraLogoDark : pioveraLogoLight}
+        alt="Piovera"
+        draggable={false}
+        className={`${heightClass} w-auto max-w-none object-contain drop-shadow-[0_2px_10px_rgba(0,178,227,0.14)]`}
+      />
+    </motion.div>
   );
 }

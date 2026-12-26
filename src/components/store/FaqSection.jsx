@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import ScrollReveal from '../common/ScrollReveal';
@@ -9,11 +9,11 @@ export default function FaqSection() {
   const [openId, setOpenId] = useState(SEED_FAQS[0]?.id || null);
 
   return (
-    <section id="faq" className="py-12 sm:py-20 bg-[#FAF8F5]">
+    <section id="faq" className="py-12 sm:py-20 bg-[#F6FAFD]">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
-            الأسئلة الشائعة
+            Ø§Ù„Ø£Ø³Ø¦Ù„Ø© Ø§Ù„Ø´Ø§Ø¦Ø¹Ø©
           </h2>
         </ScrollReveal>
 
@@ -24,7 +24,7 @@ export default function FaqSection() {
               <ScrollReveal key={faq.id} delay={idx * 0.04}>
                 <div
                   className={`rounded-2xl border transition-colors bg-white ${
-                    isOpen ? 'border-[#B8924A]/60 shadow-xs' : 'border-[#E8E2D8]'
+                    isOpen ? 'border-[#00B2E3]/60 shadow-xs' : 'border-[#DCEBF2]'
                   }`}
                 >
                   <button
@@ -39,7 +39,7 @@ export default function FaqSection() {
                     <motion.span
                       animate={{ rotate: isOpen ? 180 : 0 }}
                       transition={{ duration: 0.28, ease: LUXURY_EASE }}
-                      className="w-8 h-8 rounded-full bg-[#FBF6EC] flex items-center justify-center shrink-0 text-[#9A7432]"
+                      className="w-8 h-8 rounded-full bg-[#E6F7FC] flex items-center justify-center shrink-0 text-[#008BB8]"
                     >
                       <ChevronDown className="w-4 h-4" />
                     </motion.span>

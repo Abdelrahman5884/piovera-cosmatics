@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { ShoppingBag, CheckCircle2, Sparkles, Droplets, Plus, Minus, Star } from 'lucide-react';
 import Modal from '../common/Modal';
 import Badge from '../common/Badge';
@@ -26,8 +26,8 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
     <Modal isOpen={Boolean(product)} onClose={onClose} maxWidth="max-w-4xl" showHeader={false}>
       <div className="grid md:grid-cols-12">
         {/* Gallery Side */}
-        <div className="md:col-span-5 bg-[#F4EFE6] p-5 sm:p-6 flex flex-col justify-between">
-          <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-white border border-[#E5DACB]">
+        <div className="md:col-span-5 bg-[#EEF7FB] p-5 sm:p-6 flex flex-col justify-between">
+          <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-white border border-[#D4E6F0]">
             <img
               src={selectedImage || product.image}
               alt={product.name}
@@ -35,7 +35,7 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
             />
             {discount > 0 && !isOutOfStock && (
               <div className="absolute top-3 right-3">
-                <Badge tone="espresso">خصم {discount}%</Badge>
+                <Badge tone="espresso">Ø®ØµÙ… {discount}%</Badge>
               </div>
             )}
           </div>
@@ -49,7 +49,7 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
                   onClick={() => setSelectedImage(img)}
                   className={`w-16 h-16 rounded-xl overflow-hidden border-2 transition-all ${
                     selectedImage === img
-                      ? 'border-[#B9935A] ring-2 ring-[#B9935A]/25'
+                      ? 'border-[#00B2E3] ring-2 ring-[#00B2E3]/25'
                       : 'border-transparent opacity-70 hover:opacity-100'
                   }`}
                 >
@@ -66,75 +66,75 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
             <div className="flex flex-wrap items-center gap-2">
               {categoryName && <Badge tone="sand">{categoryName}</Badge>}
               {product.badge && <Badge tone="gold">{product.badge}</Badge>}
-              {isOutOfStock && <Badge tone="danger">نفدت الكمية</Badge>}
+              {isOutOfStock && <Badge tone="danger">Ù†ÙØ¯Øª Ø§Ù„ÙƒÙ…ÙŠØ©</Badge>}
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="text-xs font-semibold text-[#7C6A5F] hover:text-[#2A1F1A] px-2.5 py-1 rounded-lg hover:bg-[#F4EFE6]"
+              className="text-xs font-semibold text-[#64748B] hover:text-[#111111] px-2.5 py-1 rounded-lg hover:bg-[#EEF7FB]"
             >
-              إغلاق ✕
+              Ø¥ØºÙ„Ø§Ù‚ âœ•
             </button>
           </div>
 
-          <h2 className="mt-3 text-xl sm:text-2xl font-extrabold text-[#2A1F1A] leading-snug">
+          <h2 className="mt-3 text-xl sm:text-2xl font-extrabold text-[#111111] leading-snug">
             {product.name}
           </h2>
           {product.englishName && (
             <p
-              className="text-xs tracking-[0.14em] uppercase text-[#93703D] mt-1 font-medium"
+              className="text-xs tracking-[0.14em] uppercase text-[#008BB8] mt-1 font-medium"
               dir="ltr"
               style={{ textAlign: 'right' }}
             >
-              {product.englishName} • {product.size}
+              {product.englishName} â€¢ {product.size}
             </p>
           )}
 
-          <div className="mt-3 flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-[#EAE0D2]">
+          <div className="mt-3 flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-[#D8EAF3]">
             <div className="flex items-baseline gap-2.5">
-              <span className="text-2xl font-extrabold text-[#2A1F1A]">
+              <span className="text-2xl font-extrabold text-[#111111]">
                 {formatCurrency(product.price)}
               </span>
               {product.oldPrice && product.oldPrice > product.price && (
-                <span className="text-sm text-[#9E8D7F] line-through">
+                <span className="text-sm text-[#94A3B8] line-through">
                   {formatCurrency(product.oldPrice)}
                 </span>
               )}
             </div>
             {product.rating > 0 && (
-              <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#8A6633] bg-[#FAF4E8] px-3 py-1 rounded-full border border-[#EADBC1]">
-                <Star className="w-3.5 h-3.5 fill-[#C6A267] text-[#C6A267]" />
+              <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#007CA3] bg-[#E6F7FC] px-3 py-1 rounded-full border border-[#B6E6F6]">
+                <Star className="w-3.5 h-3.5 fill-[#00B2E3] text-[#00B2E3]" />
                 <span>{product.rating}</span>
-                <span className="text-[#7C6A5F]">({product.reviewsCount} تقييم)</span>
+                <span className="text-[#64748B]">({product.reviewsCount} ØªÙ‚ÙŠÙŠÙ…)</span>
               </div>
             )}
           </div>
 
-          <p className="mt-4 text-sm text-[#5A483E] leading-relaxed">
+          <p className="mt-4 text-sm text-[#475569] leading-relaxed">
             {product.fullDescription || product.shortDescription}
           </p>
 
           {/* Hair Type */}
-          <div className="mt-4 rounded-2xl bg-[#F4EFE6]/80 border border-[#E6DACB] p-3.5 flex items-start gap-2.5">
-            <Sparkles className="w-4 h-4 text-[#93703D] mt-0.5 shrink-0" />
+          <div className="mt-4 rounded-2xl bg-[#EEF7FB]/80 border border-[#D4E6F0] p-3.5 flex items-start gap-2.5">
+            <Sparkles className="w-4 h-4 text-[#008BB8] mt-0.5 shrink-0" />
             <div className="text-xs sm:text-sm">
-              <span className="font-bold text-[#2A1F1A]">مناسب لـ: </span>
-              <span className="text-[#5A483E]">{product.hairType}</span>
+              <span className="font-bold text-[#111111]">Ù…Ù†Ø§Ø³Ø¨ Ù„Ù€: </span>
+              <span className="text-[#475569]">{product.hairType}</span>
             </div>
           </div>
 
           {/* Ingredients */}
           {product.ingredients?.length > 0 && (
             <div className="mt-4">
-              <h4 className="text-sm font-bold text-[#2A1F1A] flex items-center gap-1.5">
-                <Droplets className="w-4 h-4 text-[#93703D]" />
-                <span>أبرز المكونات الفعّالة</span>
+              <h4 className="text-sm font-bold text-[#111111] flex items-center gap-1.5">
+                <Droplets className="w-4 h-4 text-[#008BB8]" />
+                <span>Ø£Ø¨Ø±Ø² Ø§Ù„Ù…ÙƒÙˆÙ†Ø§Øª Ø§Ù„ÙØ¹Ù‘Ø§Ù„Ø©</span>
               </h4>
               <ul className="mt-2 grid sm:grid-cols-2 gap-1.5">
                 {product.ingredients.map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2 text-xs sm:text-sm text-[#5A483E]"
+                    className="flex items-start gap-2 text-xs sm:text-sm text-[#475569]"
                   >
                     <CheckCircle2 className="w-4 h-4 text-[#5E6F5E] shrink-0 mt-0.5" />
                     <span>{item}</span>
@@ -147,14 +147,14 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
           {/* Usage */}
           {product.usage?.length > 0 && (
             <div className="mt-4">
-              <h4 className="text-sm font-bold text-[#2A1F1A]">طريقة الاستخدام</h4>
+              <h4 className="text-sm font-bold text-[#111111]">Ø·Ø±ÙŠÙ‚Ø© Ø§Ù„Ø§Ø³ØªØ®Ø¯Ø§Ù…</h4>
               <ol className="mt-2 space-y-1.5">
                 {product.usage.map((step, idx) => (
                   <li
                     key={step}
-                    className="flex items-start gap-2.5 text-xs sm:text-sm text-[#5A483E]"
+                    className="flex items-start gap-2.5 text-xs sm:text-sm text-[#475569]"
                   >
-                    <span className="w-5 h-5 rounded-full bg-[#2A1F1A] text-[#FAF7F2] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-5 h-5 rounded-full bg-[#111111] text-[#F6FAFD] text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                       {idx + 1}
                     </span>
                     <span>{step}</span>
@@ -165,14 +165,14 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
           )}
 
           {/* Quantity + Add to cart */}
-          <div className="mt-6 pt-4 border-t border-[#EAE0D2] flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="mt-6 pt-4 border-t border-[#D8EAF3] flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             {!isOutOfStock && (
-              <div className="inline-flex items-center justify-between sm:justify-center rounded-xl border border-[#DDD0BC] bg-[#FAF7F2] px-2 py-1.5 gap-3">
+              <div className="inline-flex items-center justify-between sm:justify-center rounded-xl border border-[#C6DFEC] bg-[#F6FAFD] px-2 py-1.5 gap-3">
                 <button
                   type="button"
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  className="p-1.5 rounded-lg hover:bg-[#EAE0D2] text-[#2A1F1A]"
-                  aria-label="تقليل الكمية"
+                  className="p-1.5 rounded-lg hover:bg-[#D8EAF3] text-[#111111]"
+                  aria-label="ØªÙ‚Ù„ÙŠÙ„ Ø§Ù„ÙƒÙ…ÙŠØ©"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -180,8 +180,8 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
                 <button
                   type="button"
                   onClick={() => setQty((q) => Math.min(product.stock || 10, q + 1))}
-                  className="p-1.5 rounded-lg hover:bg-[#EAE0D2] text-[#2A1F1A]"
-                  aria-label="زيادة الكمية"
+                  className="p-1.5 rounded-lg hover:bg-[#D8EAF3] text-[#111111]"
+                  aria-label="Ø²ÙŠØ§Ø¯Ø© Ø§Ù„ÙƒÙ…ÙŠØ©"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -198,11 +198,11 @@ export default function ProductDetailsModal({ product, categoryName, onClose, on
               }}
               className="flex-1"
             >
-              <ShoppingBag className="w-4 h-4 text-[#D4B483]" />
+              <ShoppingBag className="w-4 h-4 text-[#38C6F0]" />
               <span>
                 {isOutOfStock
-                  ? 'نفدت الكمية حالياً'
-                  : `أضيفي إلى الطلب • ${formatCurrency(product.price * qty)}`}
+                  ? 'Ù†ÙØ¯Øª Ø§Ù„ÙƒÙ…ÙŠØ© Ø­Ø§Ù„ÙŠØ§Ù‹'
+                  : `Ø£Ø¶ÙŠÙÙŠ Ø¥Ù„Ù‰ Ø§Ù„Ø·Ù„Ø¨ â€¢ ${formatCurrency(product.price * qty)}`}
               </span>
             </Button>
           </div>

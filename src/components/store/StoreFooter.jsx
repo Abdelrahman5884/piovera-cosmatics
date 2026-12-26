@@ -17,16 +17,15 @@ export default function StoreFooter() {
   const supportPhone = settings?.payment?.vodafoneCashNumber || '01028491560';
 
   return (
-    <footer className="bg-[#0B0B0B] text-[#E6DFD3] border-t border-[#B8924A]/35">
+    <footer className="bg-[#0B1622] text-[#DCEAF2] border-t-2 border-[#00B2E3]/45">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10 sm:pt-16 sm:pb-12">
-        {/* Clean Symmetrical 3-Column Architectural Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
-          {/* Column 1: Maison Identity & Socials */}
+          {/* Column 1: Prominent Brand Logo & Socials */}
           <div className="md:col-span-5 space-y-5">
-            <BrandLogo variant="light" size="md" animated={false} />
-            <p className="text-sm text-[#AFA79B] leading-relaxed max-w-sm">
+            <BrandLogo variant="light" size="lg" animated={false} />
+            <p className="text-sm text-[#9FB4C7] leading-relaxed max-w-sm">
               دار العناية الفاخرة بالشعر. مجموعة{' '}
-              <span className="text-[#DFC07A] font-semibold">GO SMOOTH</span> بعطر المسك الأبيض
+              <span className="text-[#38C6F0] font-semibold">GO SMOOTH</span> بعطر المسك الأبيض
               للترطيب العميق والإصلاح واللمعان الطبيعي.
             </p>
 
@@ -36,7 +35,7 @@ export default function StoreFooter() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="واتساب"
-                className="w-10 h-10 rounded-full border border-white/15 hover:border-[#DFC07A] text-[#E6DFD3] hover:text-[#DFC07A] flex items-center justify-center transition-colors"
+                className="w-10 h-10 rounded-full border border-white/15 hover:border-[#38C6F0] text-[#DCEAF2] hover:text-[#38C6F0] flex items-center justify-center transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
               </a>
@@ -45,7 +44,7 @@ export default function StoreFooter() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="إنستجرام"
-                className="w-10 h-10 rounded-full border border-white/15 hover:border-[#DFC07A] text-[#E6DFD3] hover:text-[#DFC07A] flex items-center justify-center transition-colors"
+                className="w-10 h-10 rounded-full border border-white/15 hover:border-[#38C6F0] text-[#DCEAF2] hover:text-[#38C6F0] flex items-center justify-center transition-colors"
               >
                 <Instagram className="w-4 h-4" />
               </a>
@@ -54,7 +53,7 @@ export default function StoreFooter() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="فيسبوك"
-                className="w-10 h-10 rounded-full border border-white/15 hover:border-[#DFC07A] text-[#E6DFD3] hover:text-[#DFC07A] flex items-center justify-center transition-colors"
+                className="w-10 h-10 rounded-full border border-white/15 hover:border-[#38C6F0] text-[#DCEAF2] hover:text-[#38C6F0] flex items-center justify-center transition-colors"
               >
                 <Facebook className="w-4 h-4" />
               </a>
@@ -63,10 +62,10 @@ export default function StoreFooter() {
 
           {/* Column 2: Clean Store Navigation */}
           <div className="md:col-span-3">
-            <h4 className="text-xs font-extrabold tracking-wider text-[#DFC07A] mb-4">
+            <h4 className="text-xs font-extrabold tracking-wider text-[#38C6F0] mb-4">
               المتجر
             </h4>
-            <ul className="space-y-3 text-sm text-[#CFC8BD]">
+            <ul className="space-y-3 text-sm text-[#C4D6E5]">
               <li>
                 <a href="/#products" className="hover:text-white transition-colors">
                   منتجات GO SMOOTH
@@ -97,31 +96,31 @@ export default function StoreFooter() {
 
           {/* Column 3: Customer Service & Contact */}
           <div className="md:col-span-4">
-            <h4 className="text-xs font-extrabold tracking-wider text-[#DFC07A] mb-4">
+            <h4 className="text-xs font-extrabold tracking-wider text-[#38C6F0] mb-4">
               خدمة العميلات والتواصل
             </h4>
-            <ul className="space-y-3.5 text-sm text-[#CFC8BD]">
+            <ul className="space-y-3.5 text-sm text-[#C4D6E5]">
               <li>
                 <Link
                   to="/track"
-                  className="inline-flex items-center gap-2.5 text-white hover:text-[#DFC07A] transition-colors font-bold"
+                  className="inline-flex items-center gap-2.5 text-white hover:text-[#38C6F0] transition-colors font-bold"
                 >
-                  <PackageSearch className="w-4 h-4 text-[#DFC07A] shrink-0" />
+                  <PackageSearch className="w-4 h-4 text-[#38C6F0] shrink-0" />
                   <span>تتبع الطلبات وتأكيد الاستلام</span>
                 </Link>
               </li>
-              <li className="flex items-center gap-2.5 text-[#AFA79B]">
-                <Truck className="w-4 h-4 text-[#DFC07A] shrink-0" />
+              <li className="flex items-center gap-2.5 text-[#9FB4C7]">
+                <Truck className="w-4 h-4 text-[#38C6F0] shrink-0" />
                 <span>توصيل لجميع محافظات مصر (1 – 4 أيام)</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#DFC07A] shrink-0" />
+                <Phone className="w-4 h-4 text-[#38C6F0] shrink-0" />
                 <a href={`tel:${supportPhone}`} dir="ltr" className="hover:text-white font-semibold">
                   {supportPhone}
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#DFC07A] shrink-0" />
+                <Mail className="w-4 h-4 text-[#38C6F0] shrink-0" />
                 <a href="mailto:care@piovera.eg" dir="ltr" className="hover:text-white">
                   care@piovera.eg
                 </a>
@@ -130,14 +129,14 @@ export default function StoreFooter() {
           </div>
         </div>
 
-        {/* Minimalist Bottom Legal & Payment Strip */}
-        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8E867B]">
+        {/* Bottom Legal & Payment Strip */}
+        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8097AD]">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-2">
-            <span>© {new Date().getFullYear()} PIOVERA — Maison de Soin</span>
+            <span>© {new Date().getFullYear()} Piovera — GO SMOOTH Hair Care</span>
             <span className="hidden sm:inline text-white/20">|</span>
             <Link
               to="/admin"
-              className="inline-flex items-center gap-1.5 text-[#AFA79B] hover:text-[#DFC07A] transition-colors"
+              className="inline-flex items-center gap-1.5 text-[#9FB4C7] hover:text-[#38C6F0] transition-colors"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>لوحة الإدارة</span>
@@ -145,10 +144,10 @@ export default function StoreFooter() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="rounded-full border border-[#B8924A]/35 px-3 py-1 text-[11px] font-bold text-[#DFC07A]">
+            <span className="rounded-full border border-[#00B2E3]/40 px-3 py-1 text-[11px] font-bold text-[#38C6F0]">
               InstaPay
             </span>
-            <span className="rounded-full border border-[#B8924A]/35 px-3 py-1 text-[11px] font-bold text-[#DFC07A]">
+            <span className="rounded-full border border-[#00B2E3]/40 px-3 py-1 text-[11px] font-bold text-[#38C6F0]">
               Vodafone Cash
             </span>
           </div>

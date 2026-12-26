@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+﻿import { useRef, useState } from 'react';
 import {
   Plus,
   Edit3,
@@ -22,8 +22,8 @@ const EMPTY_FORM = {
   fullDescription: '',
   ingredients: '',
   usage: '',
-  hairType: 'جميع أنواع الشعر',
-  size: '200 مل',
+  hairType: 'Ø¬Ù…ÙŠØ¹ Ø£Ù†ÙˆØ§Ø¹ Ø§Ù„Ø´Ø¹Ø±',
+  size: '200 Ù…Ù„',
   price: '',
   oldPrice: '',
   stock: 15,
@@ -91,7 +91,7 @@ export default function ProductsManager() {
   const handleSaveProduct = (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.price) {
-      addToast('يرجى إدخال اسم المنتج والسعر', 'error');
+      addToast('ÙŠØ±Ø¬Ù‰ Ø¥Ø¯Ø®Ø§Ù„ Ø§Ø³Ù… Ø§Ù„Ù…Ù†ØªØ¬ ÙˆØ§Ù„Ø³Ø¹Ø±', 'error');
       return;
     }
 
@@ -113,10 +113,10 @@ export default function ProductsManager() {
 
     if (editingId) {
       updateProduct(editingId, payload);
-      addToast('تم تحديث المنتج بنجاح');
+      addToast('ØªÙ… ØªØ­Ø¯ÙŠØ« Ø§Ù„Ù…Ù†ØªØ¬ Ø¨Ù†Ø¬Ø§Ø­');
     } else {
       createProduct(payload);
-      addToast('تمت إضافة المنتج بنجاح');
+      addToast('ØªÙ…Øª Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ù…Ù†ØªØ¬ Ø¨Ù†Ø¬Ø§Ø­');
     }
     setModalOpen(false);
   };
@@ -130,13 +130,13 @@ export default function ProductsManager() {
   const saveInlinePrice = (id) => {
     const priceNum = Number(inlinePrice);
     if (!priceNum || priceNum <= 0) {
-      addToast('أدخلي سعراً صالحاً أكبر من صفر', 'error');
+      addToast('Ø£Ø¯Ø®Ù„ÙŠ Ø³Ø¹Ø±Ø§Ù‹ ØµØ§Ù„Ø­Ø§Ù‹ Ø£ÙƒØ¨Ø± Ù…Ù† ØµÙØ±', 'error');
       return;
     }
     const oldNum = inlineOldPrice ? Number(inlineOldPrice) : null;
     updateProduct(id, { price: priceNum, oldPrice: oldNum });
     setInlinePriceId(null);
-    addToast('تم تحديث السعر وانعكس فوراً في المتجر');
+    addToast('ØªÙ… ØªØ­Ø¯ÙŠØ« Ø§Ù„Ø³Ø¹Ø± ÙˆØ§Ù†Ø¹ÙƒØ³ ÙÙˆØ±Ø§Ù‹ ÙÙŠ Ø§Ù„Ù…ØªØ¬Ø±');
   };
 
   return (
@@ -145,15 +145,15 @@ export default function ProductsManager() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-3xl bg-white border border-[#E8E1D5] p-4 sm:p-5 shadow-xs">
         <div>
           <h2 className="text-sm sm:text-base font-extrabold text-[#121212]">
-            إدارة المنتجات والاعتماد ({products.length})
+            Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª ÙˆØ§Ù„Ø§Ø¹ØªÙ…Ø§Ø¯ ({products.length})
           </h2>
-          <p className="text-xs text-[#6E675E] mt-0.5 leading-relaxed">
-            المنتجات بحالة «معروض للعملاء» فقط تظهر في المتجر العام. يمكنك تعديل السعر لحظياً.
+          <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">
+            Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª Ø¨Ø­Ø§Ù„Ø© Â«Ù…Ø¹Ø±ÙˆØ¶ Ù„Ù„Ø¹Ù…Ù„Ø§Ø¡Â» ÙÙ‚Ø· ØªØ¸Ù‡Ø± ÙÙŠ Ø§Ù„Ù…ØªØ¬Ø± Ø§Ù„Ø¹Ø§Ù…. ÙŠÙ…ÙƒÙ†Ùƒ ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ø³Ø¹Ø± Ù„Ø­Ø¸ÙŠØ§Ù‹.
           </p>
         </div>
         <Button variant="primary" onClick={openCreate} className="w-full sm:w-auto min-h-[44px]">
-          <Plus className="w-4 h-4 text-[#DFC07A]" />
-          <span>إضافة منتج جديد</span>
+          <Plus className="w-4 h-4 text-[#38C6F0]" />
+          <span>Ø¥Ø¶Ø§ÙØ© Ù…Ù†ØªØ¬ Ø¬Ø¯ÙŠØ¯</span>
         </Button>
       </div>
 
@@ -172,43 +172,43 @@ export default function ProductsManager() {
                 <img
                   src={product.image}
                   alt={product.name}
-                  className="w-16 h-20 rounded-xl object-cover bg-[#F4EFE6] border border-[#E8E1D5] shrink-0"
+                  className="w-16 h-20 rounded-xl object-cover bg-[#EEF7FB] border border-[#E8E1D5] shrink-0"
                 />
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
                     <Badge tone={product.stock === 0 ? 'danger' : product.stock <= 5 ? 'warning' : 'success'}>
-                      {product.stock === 0 ? 'نفد' : `${product.stock} قطعة`}
+                      {product.stock === 0 ? 'Ù†ÙØ¯' : `${product.stock} Ù‚Ø·Ø¹Ø©`}
                     </Badge>
                   </div>
                   <h3 className="text-sm font-extrabold text-[#121212] leading-snug">
                     {product.name}
                   </h3>
                   <p className="text-xs font-semibold text-[#64748B]">
-                    {catMap.get(product.categoryId) || 'غير مصنف'} • {product.size}
+                    {catMap.get(product.categoryId) || 'ØºÙŠØ± Ù…ØµÙ†Ù'} â€¢ {product.size}
                   </p>
                 </div>
               </div>
 
               {/* Inline Price Editor on Mobile */}
-              <div className="rounded-xl bg-[#FAF8F5] border border-[#EAE2D6] p-3">
+              <div className="rounded-xl bg-[#F6FAFD] border border-[#EAE2D6] p-3">
                 {isEditingPrice ? (
                   <div className="space-y-2.5">
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="block text-[10px] font-bold text-[#6E675E] mb-1">
-                          السعر الحالي
+                        <label className="block text-[10px] font-bold text-[#64748B] mb-1">
+                          Ø§Ù„Ø³Ø¹Ø± Ø§Ù„Ø­Ø§Ù„ÙŠ
                         </label>
                         <input
                           type="number"
                           value={inlinePrice}
                           onChange={(e) => setInlinePrice(e.target.value)}
-                          className="w-full rounded-lg border border-[#B8924A] bg-white px-2.5 py-2 text-sm font-extrabold text-[#121212]"
+                          className="w-full rounded-lg border border-[#00B2E3] bg-white px-2.5 py-2 text-sm font-extrabold text-[#121212]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-bold text-[#6E675E] mb-1">
-                          قبل الخصم
+                        <label className="block text-[10px] font-bold text-[#64748B] mb-1">
+                          Ù‚Ø¨Ù„ Ø§Ù„Ø®ØµÙ…
                         </label>
                         <input
                           type="number"
@@ -226,7 +226,7 @@ export default function ProductsManager() {
                         className="flex-1 min-h-[38px]"
                       >
                         <Check className="w-4 h-4" />
-                        <span>حفظ السعر</span>
+                        <span>Ø­ÙØ¸ Ø§Ù„Ø³Ø¹Ø±</span>
                       </Button>
                       <Button
                         variant="secondary"
@@ -234,7 +234,7 @@ export default function ProductsManager() {
                         onClick={() => setInlinePriceId(null)}
                         className="min-h-[38px]"
                       >
-                        إلغاء
+                        Ø¥Ù„ØºØ§Ø¡
                       </Button>
                     </div>
                   </div>
@@ -253,10 +253,10 @@ export default function ProductsManager() {
                     <button
                       type="button"
                       onClick={() => startInlinePrice(product)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-white border border-[#D8CEC0] px-2.5 py-1.5 text-xs font-bold text-[#9A7432]"
+                      className="inline-flex items-center gap-1 rounded-lg bg-white border border-[#D8CEC0] px-2.5 py-1.5 text-xs font-bold text-[#008BB8]"
                     >
                       <DollarSign className="w-3.5 h-3.5" />
-                      <span>تعديل السعر</span>
+                      <span>ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ø³Ø¹Ø±</span>
                     </button>
                   </div>
                 )}
@@ -268,33 +268,33 @@ export default function ProductsManager() {
                   value={product.status}
                   onChange={(e) => {
                     updateProduct(product.id, { status: e.target.value });
-                    addToast('تم تحديث حالة عرض المنتج');
+                    addToast('ØªÙ… ØªØ­Ø¯ÙŠØ« Ø­Ø§Ù„Ø© Ø¹Ø±Ø¶ Ø§Ù„Ù…Ù†ØªØ¬');
                   }}
                   className="flex-1 min-h-[42px] rounded-xl border border-[#D8CEC0] bg-white px-3 py-2 text-xs font-bold text-[#121212]"
                 >
-                  <option value="approved">معروض للعملاء</option>
-                  <option value="pending">قيد المراجعة</option>
-                  <option value="hidden">مخفي</option>
+                  <option value="approved">Ù…Ø¹Ø±ÙˆØ¶ Ù„Ù„Ø¹Ù…Ù„Ø§Ø¡</option>
+                  <option value="pending">Ù‚ÙŠØ¯ Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©</option>
+                  <option value="hidden">Ù…Ø®ÙÙŠ</option>
                 </select>
 
                 <button
                   type="button"
                   onClick={() => openEdit(product)}
                   className="min-h-[42px] px-3 rounded-xl bg-[#F3EFE8] text-[#121212] hover:bg-[#E6DDD0] border border-[#E8E1D5]"
-                  title="تعديل المنتج"
+                  title="ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ù…Ù†ØªØ¬"
                 >
                   <Edit3 className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    if (window.confirm(`هل أنتِ متأكدة من حذف "${product.name}"؟`)) {
+                    if (window.confirm(`Ù‡Ù„ Ø£Ù†ØªÙ Ù…ØªØ£ÙƒØ¯Ø© Ù…Ù† Ø­Ø°Ù "${product.name}"ØŸ`)) {
                       deleteProduct(product.id);
-                      addToast('تم حذف المنتج');
+                      addToast('ØªÙ… Ø­Ø°Ù Ø§Ù„Ù…Ù†ØªØ¬');
                     }
                   }}
                   className="min-h-[42px] px-3 rounded-xl bg-[#FEE2E2] text-[#991B1B] hover:bg-[#FECACA]"
-                  title="حذف المنتج"
+                  title="Ø­Ø°Ù Ø§Ù„Ù…Ù†ØªØ¬"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -309,13 +309,13 @@ export default function ProductsManager() {
         <div className="overflow-x-auto">
           <table className="w-full text-right border-collapse">
             <thead>
-              <tr className="bg-[#FAF8F5] text-xs font-extrabold text-[#6E675E] border-b border-[#E8E1D5]">
-                <th className="py-3.5 px-4">المنتج</th>
-                <th className="py-3.5 px-4">التصنيف</th>
-                <th className="py-3.5 px-4">السعر (تعديل سريع)</th>
-                <th className="py-3.5 px-4">المخزون</th>
-                <th className="py-3.5 px-4">حالة العرض والاعتماد</th>
-                <th className="py-3.5 px-4 text-center">إجراءات</th>
+              <tr className="bg-[#F6FAFD] text-xs font-extrabold text-[#64748B] border-b border-[#E8E1D5]">
+                <th className="py-3.5 px-4">Ø§Ù„Ù…Ù†ØªØ¬</th>
+                <th className="py-3.5 px-4">Ø§Ù„ØªØµÙ†ÙŠÙ</th>
+                <th className="py-3.5 px-4">Ø§Ù„Ø³Ø¹Ø± (ØªØ¹Ø¯ÙŠÙ„ Ø³Ø±ÙŠØ¹)</th>
+                <th className="py-3.5 px-4">Ø§Ù„Ù…Ø®Ø²ÙˆÙ†</th>
+                <th className="py-3.5 px-4">Ø­Ø§Ù„Ø© Ø§Ù„Ø¹Ø±Ø¶ ÙˆØ§Ù„Ø§Ø¹ØªÙ…Ø§Ø¯</th>
+                <th className="py-3.5 px-4 text-center">Ø¥Ø¬Ø±Ø§Ø¡Ø§Øª</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EFE8DE] text-sm">
@@ -325,13 +325,13 @@ export default function ProductsManager() {
                   PRODUCT_STATUS_META[product.status] || PRODUCT_STATUS_META.pending;
 
                 return (
-                  <tr key={product.id} className="hover:bg-[#FAF8F5] transition-colors">
+                  <tr key={product.id} className="hover:bg-[#F6FAFD] transition-colors">
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
                         <img
                           src={product.image}
                           alt={product.name}
-                          className="w-12 h-14 rounded-xl object-cover bg-[#F4EFE6] border border-[#E8E1D5] shrink-0"
+                          className="w-12 h-14 rounded-xl object-cover bg-[#EEF7FB] border border-[#E8E1D5] shrink-0"
                         />
                         <div>
                           <p className="font-bold text-[#121212]">{product.name}</p>
@@ -341,7 +341,7 @@ export default function ProductsManager() {
                     </td>
 
                     <td className="py-3.5 px-4 text-xs font-bold text-[#334155]">
-                      {catMap.get(product.categoryId) || 'غير مصنف'}
+                      {catMap.get(product.categoryId) || 'ØºÙŠØ± Ù…ØµÙ†Ù'}
                     </td>
 
                     <td className="py-3.5 px-4">
@@ -351,21 +351,21 @@ export default function ProductsManager() {
                             type="number"
                             value={inlinePrice}
                             onChange={(e) => setInlinePrice(e.target.value)}
-                            placeholder="السعر"
-                            className="w-20 rounded-lg border border-[#B8924A] px-2 py-1 text-xs font-bold bg-white"
+                            placeholder="Ø§Ù„Ø³Ø¹Ø±"
+                            className="w-20 rounded-lg border border-[#00B2E3] px-2 py-1 text-xs font-bold bg-white"
                           />
                           <input
                             type="number"
                             value={inlineOldPrice}
                             onChange={(e) => setInlineOldPrice(e.target.value)}
-                            placeholder="قبل الخصم"
+                            placeholder="Ù‚Ø¨Ù„ Ø§Ù„Ø®ØµÙ…"
                             className="w-20 rounded-lg border border-[#D8CEC0] px-2 py-1 text-xs bg-white"
                           />
                           <button
                             type="button"
                             onClick={() => saveInlinePrice(product.id)}
                             className="p-1.5 rounded-lg bg-[#166534] text-white"
-                            title="حفظ السعر"
+                            title="Ø­ÙØ¸ Ø§Ù„Ø³Ø¹Ø±"
                           >
                             <Check className="w-3.5 h-3.5" />
                           </button>
@@ -373,7 +373,7 @@ export default function ProductsManager() {
                             type="button"
                             onClick={() => setInlinePriceId(null)}
                             className="p-1.5 rounded-lg bg-[#E6DDD0] text-[#121212]"
-                            title="إلغاء"
+                            title="Ø¥Ù„ØºØ§Ø¡"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
@@ -382,8 +382,8 @@ export default function ProductsManager() {
                         <button
                           type="button"
                           onClick={() => startInlinePrice(product)}
-                          className="group inline-flex items-center gap-2 rounded-xl px-2.5 py-1.5 hover:bg-[#FBF6EC] border border-transparent hover:border-[#E7D5AE] transition-all text-right"
-                          title="اضغطي للتعديل السريع للسعر"
+                          className="group inline-flex items-center gap-2 rounded-xl px-2.5 py-1.5 hover:bg-[#E6F7FC] border border-transparent hover:border-[#B6E6F6] transition-all text-right"
+                          title="Ø§Ø¶ØºØ·ÙŠ Ù„Ù„ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ø³Ø±ÙŠØ¹ Ù„Ù„Ø³Ø¹Ø±"
                         >
                           <div>
                             <p className="font-extrabold text-[#121212]">
@@ -395,14 +395,14 @@ export default function ProductsManager() {
                               </p>
                             )}
                           </div>
-                          <DollarSign className="w-3.5 h-3.5 text-[#9A7432] opacity-60 group-hover:opacity-100" />
+                          <DollarSign className="w-3.5 h-3.5 text-[#008BB8] opacity-60 group-hover:opacity-100" />
                         </button>
                       )}
                     </td>
 
                     <td className="py-3.5 px-4">
                       <Badge tone={product.stock === 0 ? 'danger' : product.stock <= 5 ? 'warning' : 'success'}>
-                        {product.stock === 0 ? 'نفدت الكمية' : `${product.stock} قطعة`}
+                        {product.stock === 0 ? 'Ù†ÙØ¯Øª Ø§Ù„ÙƒÙ…ÙŠØ©' : `${product.stock} Ù‚Ø·Ø¹Ø©`}
                       </Badge>
                     </td>
 
@@ -412,13 +412,13 @@ export default function ProductsManager() {
                           value={product.status}
                           onChange={(e) => {
                             updateProduct(product.id, { status: e.target.value });
-                            addToast('تم تحديث حالة عرض المنتج');
+                            addToast('ØªÙ… ØªØ­Ø¯ÙŠØ« Ø­Ø§Ù„Ø© Ø¹Ø±Ø¶ Ø§Ù„Ù…Ù†ØªØ¬');
                           }}
                           className="rounded-xl border border-[#D8CEC0] bg-white px-2.5 py-1.5 text-xs font-bold text-[#121212]"
                         >
-                          <option value="approved">معروض للعملاء (Approved)</option>
-                          <option value="pending">قيد المراجعة (Pending)</option>
-                          <option value="hidden">مخفي (Hidden)</option>
+                          <option value="approved">Ù…Ø¹Ø±ÙˆØ¶ Ù„Ù„Ø¹Ù…Ù„Ø§Ø¡ (Approved)</option>
+                          <option value="pending">Ù‚ÙŠØ¯ Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø© (Pending)</option>
+                          <option value="hidden">Ù…Ø®ÙÙŠ (Hidden)</option>
                         </select>
                         <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
                       </div>
@@ -430,20 +430,20 @@ export default function ProductsManager() {
                           type="button"
                           onClick={() => openEdit(product)}
                           className="p-2 rounded-xl text-[#121212] hover:bg-[#E6DDD0] transition-colors"
-                          title="تعديل المنتج"
+                          title="ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ù…Ù†ØªØ¬"
                         >
                           <Edit3 className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => {
-                            if (window.confirm(`هل أنتِ متأكدة من حذف "${product.name}"؟`)) {
+                            if (window.confirm(`Ù‡Ù„ Ø£Ù†ØªÙ Ù…ØªØ£ÙƒØ¯Ø© Ù…Ù† Ø­Ø°Ù "${product.name}"ØŸ`)) {
                               deleteProduct(product.id);
-                              addToast('تم حذف المنتج');
+                              addToast('ØªÙ… Ø­Ø°Ù Ø§Ù„Ù…Ù†ØªØ¬');
                             }
                           }}
                           className="p-2 rounded-xl text-[#991B1B] hover:bg-[#FEE2E2] transition-colors"
-                          title="حذف المنتج"
+                          title="Ø­Ø°Ù Ø§Ù„Ù…Ù†ØªØ¬"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -461,13 +461,13 @@ export default function ProductsManager() {
       <Modal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editingId ? 'تعديل بيانات المنتج' : 'إضافة منتج جديد'}
+        title={editingId ? 'ØªØ¹Ø¯ÙŠÙ„ Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ù…Ù†ØªØ¬' : 'Ø¥Ø¶Ø§ÙØ© Ù…Ù†ØªØ¬ Ø¬Ø¯ÙŠØ¯'}
         maxWidth="max-w-3xl"
       >
         <form onSubmit={handleSaveProduct} className="p-4 sm:p-7 space-y-4">
           <div className="grid sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-bold text-[#121212] mb-1">اسم المنتج (بالعربية) *</label>
+              <label className="block text-xs font-bold text-[#121212] mb-1">Ø§Ø³Ù… Ø§Ù„Ù…Ù†ØªØ¬ (Ø¨Ø§Ù„Ø¹Ø±Ø¨ÙŠØ©) *</label>
               <input
                 type="text"
                 required
@@ -477,7 +477,7 @@ export default function ProductsManager() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#121212] mb-1">الاسم بالإنجليزية</label>
+              <label className="block text-xs font-bold text-[#121212] mb-1">Ø§Ù„Ø§Ø³Ù… Ø¨Ø§Ù„Ø¥Ù†Ø¬Ù„ÙŠØ²ÙŠØ©</label>
               <input
                 type="text"
                 dir="ltr"
@@ -490,7 +490,7 @@ export default function ProductsManager() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#121212] mb-1">التصنيف *</label>
+              <label className="block text-xs font-bold text-[#121212] mb-1">Ø§Ù„ØªØµÙ†ÙŠÙ *</label>
               <select
                 value={form.categoryId}
                 onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
@@ -504,7 +504,7 @@ export default function ProductsManager() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#121212] mb-1">السعر (ج.م) *</label>
+              <label className="block text-xs font-bold text-[#121212] mb-1">Ø§Ù„Ø³Ø¹Ø± (Ø¬.Ù…) *</label>
               <input
                 type="number"
                 required
@@ -515,7 +515,7 @@ export default function ProductsManager() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#121212] mb-1">قبل الخصم</label>
+              <label className="block text-xs font-bold text-[#121212] mb-1">Ù‚Ø¨Ù„ Ø§Ù„Ø®ØµÙ…</label>
               <input
                 type="number"
                 min="0"
@@ -525,7 +525,7 @@ export default function ProductsManager() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#121212] mb-1">المخزون *</label>
+              <label className="block text-xs font-bold text-[#121212] mb-1">Ø§Ù„Ù…Ø®Ø²ÙˆÙ† *</label>
               <input
                 type="number"
                 min="0"
@@ -538,7 +538,7 @@ export default function ProductsManager() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#121212] mb-1">الحجم</label>
+              <label className="block text-xs font-bold text-[#121212] mb-1">Ø§Ù„Ø­Ø¬Ù…</label>
               <input
                 type="text"
                 value={form.size}
@@ -547,7 +547,7 @@ export default function ProductsManager() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#121212] mb-1">شارة مميزة</label>
+              <label className="block text-xs font-bold text-[#121212] mb-1">Ø´Ø§Ø±Ø© Ù…Ù…ÙŠØ²Ø©</label>
               <input
                 type="text"
                 value={form.badge}
@@ -556,28 +556,28 @@ export default function ProductsManager() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#121212] mb-1">حالة الاعتماد</label>
+              <label className="block text-xs font-bold text-[#121212] mb-1">Ø­Ø§Ù„Ø© Ø§Ù„Ø§Ø¹ØªÙ…Ø§Ø¯</label>
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
                 className="w-full rounded-xl border border-[#D8CEC0] bg-white px-3 py-2.5 text-sm text-[#121212]"
               >
-                <option value="approved">معروض للعملاء</option>
-                <option value="pending">قيد المراجعة</option>
-                <option value="hidden">مخفي</option>
+                <option value="approved">Ù…Ø¹Ø±ÙˆØ¶ Ù„Ù„Ø¹Ù…Ù„Ø§Ø¡</option>
+                <option value="pending">Ù‚ÙŠØ¯ Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©</option>
+                <option value="hidden">Ù…Ø®ÙÙŠ</option>
               </select>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#FAF8F5] border border-[#E8E1D5] p-4 flex flex-col sm:flex-row items-center gap-4">
+          <div className="rounded-2xl bg-[#F6FAFD] border border-[#E8E1D5] p-4 flex flex-col sm:flex-row items-center gap-4">
             <img
               src={form.image}
-              alt="معاينة المنتج"
+              alt="Ù…Ø¹Ø§ÙŠÙ†Ø© Ø§Ù„Ù…Ù†ØªØ¬"
               className="w-20 h-24 rounded-xl object-cover bg-white border border-[#D8CEC0] shrink-0"
             />
             <div className="flex-1 w-full space-y-2">
               <label className="block text-xs font-bold text-[#121212]">
-                رابط صورة المنتج أو رفع صورة
+                Ø±Ø§Ø¨Ø· ØµÙˆØ±Ø© Ø§Ù„Ù…Ù†ØªØ¬ Ø£Ùˆ Ø±ÙØ¹ ØµÙˆØ±Ø©
               </label>
               <div className="flex gap-2">
                 <input
@@ -602,14 +602,14 @@ export default function ProductsManager() {
                   className="shrink-0"
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  <span>رفع</span>
+                  <span>Ø±ÙØ¹</span>
                 </Button>
               </div>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#121212] mb-1">وصف مختصر</label>
+            <label className="block text-xs font-bold text-[#121212] mb-1">ÙˆØµÙ Ù…Ø®ØªØµØ±</label>
             <input
               type="text"
               value={form.shortDescription}
@@ -619,7 +619,7 @@ export default function ProductsManager() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#121212] mb-1">الوصف الكامل</label>
+            <label className="block text-xs font-bold text-[#121212] mb-1">Ø§Ù„ÙˆØµÙ Ø§Ù„ÙƒØ§Ù…Ù„</label>
             <textarea
               rows={2}
               value={form.fullDescription}
@@ -629,7 +629,7 @@ export default function ProductsManager() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#121212] mb-1">نوع الشعر المناسب</label>
+            <label className="block text-xs font-bold text-[#121212] mb-1">Ù†ÙˆØ¹ Ø§Ù„Ø´Ø¹Ø± Ø§Ù„Ù…Ù†Ø§Ø³Ø¨</label>
             <input
               type="text"
               value={form.hairType}
@@ -641,7 +641,7 @@ export default function ProductsManager() {
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-[#121212] mb-1">
-                المكونات الفعّالة (سطر لكل مكوّن)
+                Ø§Ù„Ù…ÙƒÙˆÙ†Ø§Øª Ø§Ù„ÙØ¹Ù‘Ø§Ù„Ø© (Ø³Ø·Ø± Ù„ÙƒÙ„ Ù…ÙƒÙˆÙ‘Ù†)
               </label>
               <textarea
                 rows={3}
@@ -652,7 +652,7 @@ export default function ProductsManager() {
             </div>
             <div>
               <label className="block text-xs font-bold text-[#121212] mb-1">
-                طريقة الاستخدام (سطر لكل خطوة)
+                Ø·Ø±ÙŠÙ‚Ø© Ø§Ù„Ø§Ø³ØªØ®Ø¯Ø§Ù… (Ø³Ø·Ø± Ù„ÙƒÙ„ Ø®Ø·ÙˆØ©)
               </label>
               <textarea
                 rows={3}
@@ -665,10 +665,10 @@ export default function ProductsManager() {
 
           <div className="pt-3 border-t border-[#E8E1D5] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setModalOpen(false)} className="min-h-[44px]">
-              إلغاء
+              Ø¥Ù„ØºØ§Ø¡
             </Button>
             <Button type="submit" variant="primary" className="min-h-[44px]">
-              {editingId ? 'حفظ التعديلات' : 'إضافة المنتج'}
+              {editingId ? 'Ø­ÙØ¸ Ø§Ù„ØªØ¹Ø¯ÙŠÙ„Ø§Øª' : 'Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ù…Ù†ØªØ¬'}
             </Button>
           </div>
         </form>

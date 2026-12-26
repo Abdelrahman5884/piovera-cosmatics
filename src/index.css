@@ -5,15 +5,19 @@
   --font-display: "Cairo", "Tajawal", sans-serif;
   --font-serif-en: "Cormorant Garamond", Georgia, serif;
 
-  /* Strict 3-Color PIOVERA Maison de Soin System */
-  --color-ivory: #FAF8F5;
+  /* PIOVERA GO SMOOTH — Pure White, Signature Cyan & Crisp Obsidian Palette */
+  --color-ivory: #F6FAFD;
   --color-surface: #FFFFFF;
-  --color-border: #E8E2D8;
-  --color-obsidian: #121212;
-  --color-charcoal: #4A4640;
-  --color-gold: #B8924A;
-  --color-gold-light: #DFC07A;
-  --color-gold-soft: #FBF6EC;
+  --color-border: #DCEBF2;
+  --color-obsidian: #111111;
+  --color-charcoal: #475569;
+  --color-gold: #00B2E3;
+  --color-gold-light: #38C6F0;
+  --color-gold-soft: #E6F7FC;
+  --color-cyan-brand: #00B2E3;
+  --color-cyan-deep: #008BB8;
+  --color-cyan-light: #38C6F0;
+  --color-cyan-soft: #E6F7FC;
 }
 
 @layer base {
@@ -37,7 +41,7 @@
   }
 
   section[id] {
-    scroll-margin-top: 6.5rem;
+    scroll-margin-top: 7.5rem;
   }
 }
 
@@ -55,30 +59,30 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #F4EFE7;
+  background: #EEF7FB;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D6CBB9;
+  background: #B9DFEE;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #B8924A;
+  background: #00B2E3;
 }
 
 .glass-ivory {
-  background: rgba(250, 248, 245, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .luxury-shadow {
-  box-shadow: 0 14px 38px -20px rgba(18, 18, 18, 0.14), 0 4px 12px -6px rgba(18, 18, 18, 0.06);
+  box-shadow: 0 14px 38px -20px rgba(11, 22, 34, 0.12), 0 4px 14px -6px rgba(0, 178, 227, 0.08);
 }
 
 .luxury-shadow-hover {
-  box-shadow: 0 26px 56px -18px rgba(184, 146, 74, 0.24), 0 10px 24px -10px rgba(18, 18, 18, 0.14);
+  box-shadow: 0 26px 56px -18px rgba(0, 178, 227, 0.24), 0 10px 24px -10px rgba(11, 22, 34, 0.12);
 }
 
 @keyframes marqueeRTL {

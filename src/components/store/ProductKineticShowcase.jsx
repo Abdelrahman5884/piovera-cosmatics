@@ -3,8 +3,8 @@ import { Eye } from 'lucide-react';
 import { calcDiscountPercent, formatCurrency } from '../../utils/formatters';
 
 /**
- * Continuous silk-smooth kinetic product showcase ribbon in strict 3-color PIOVERA palette
- * (Obsidian #0D0D0D + Pure White + Piovera Brushed Gold #B8924A).
+ * Continuous silk-smooth kinetic product showcase ribbon in the PIOVERA GO SMOOTH palette
+ * (Deep Ocean-Obsidian #0B1622 + Pure White + Signature Piovera Cyan #00B2E3).
  */
 export default function ProductKineticShowcase({ products = [], onSelectProduct }) {
   if (!products.length) return null;
@@ -14,15 +14,15 @@ export default function ProductKineticShowcase({ products = [], onSelectProduct 
   return (
     <section
       aria-label="استعراض متحرك للمنتجات"
-      className="relative py-7 sm:py-9 bg-[#0D0D0D] border-y border-[#B8924A]/30 overflow-hidden"
+      className="relative py-7 sm:py-9 bg-[#0B1622] border-b border-[#00B2E3]/30 overflow-hidden"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-8 sm:w-24 z-10 bg-gradient-to-l from-[#0D0D0D] to-transparent"
+        className="pointer-events-none absolute inset-y-0 right-0 w-8 sm:w-24 z-10 bg-gradient-to-l from-[#0B1622] to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-24 z-10 bg-gradient-to-r from-[#0D0D0D] to-transparent"
+        className="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-24 z-10 bg-gradient-to-r from-[#0B1622] to-transparent"
       />
 
       <div dir="ltr" className="overflow-hidden py-2">
@@ -45,23 +45,23 @@ export default function ProductKineticShowcase({ products = [], onSelectProduct 
                 }}
                 whileHover={{ scale: 1.05, y: -6 }}
                 whileTap={{ scale: 0.97 }}
-                className="group relative shrink-0 w-[245px] sm:w-[275px] rounded-2xl bg-[#181818] hover:bg-[#22201C] border border-white/12 hover:border-[#DFC07A]/70 p-3 text-right transition-all flex items-center gap-3.5 shadow-lg"
+                className="group relative shrink-0 w-[245px] sm:w-[275px] rounded-2xl bg-[#132234] hover:bg-[#192C42] border border-white/12 hover:border-[#38C6F0]/70 p-3 text-right transition-all flex items-center gap-3.5 shadow-lg"
               >
-                <div className="relative w-18 h-20 sm:w-20 sm:h-22 rounded-xl overflow-hidden bg-[#FAF8F5] shrink-0 border border-white/15">
+                <div className="relative w-18 h-20 sm:w-20 sm:h-22 rounded-xl overflow-hidden bg-white shrink-0 border border-white/15">
                   <img
                     src={product.image}
                     alt={product.name}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                   {discount > 0 && (
-                    <span className="absolute top-1 right-1 rounded-md bg-[#B8924A] text-white px-1.5 py-0.5 text-[10px] font-extrabold">
+                    <span className="absolute top-1 right-1 rounded-md bg-[#00B2E3] text-white px-1.5 py-0.5 text-[10px] font-extrabold">
                       -{discount}%
                     </span>
                   )}
                 </div>
 
                 <div className="min-w-0 flex-1 space-y-1">
-                  <p className="text-[11px] font-bold text-[#DFC07A] truncate">
+                  <p className="text-[11px] font-bold text-[#38C6F0] truncate">
                     {product.size}
                   </p>
                   <h3 className="text-xs sm:text-sm font-extrabold text-white line-clamp-2 leading-snug">
@@ -71,7 +71,7 @@ export default function ProductKineticShowcase({ products = [], onSelectProduct 
                     <span className="text-sm font-extrabold text-white">
                       {formatCurrency(product.price)}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#DFC07A] group-hover:text-white transition-colors">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#38C6F0] group-hover:text-white transition-colors">
                       <Eye className="w-3.5 h-3.5" />
                       معاينة
                     </span>

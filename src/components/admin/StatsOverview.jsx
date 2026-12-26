@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+﻿import { useMemo } from 'react';
 import {
   TrendingUp,
   Clock,
@@ -74,29 +74,29 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
       {/* Executive Obsidian Revenue Hero + 4 Clean Metric Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Highlighted Revenue Card */}
-        <div className="lg:col-span-5 rounded-3xl bg-[#111111] text-white border border-[#B8924A]/35 p-5 sm:p-6 luxury-shadow flex flex-col justify-between gap-4">
+        <div className="lg:col-span-5 rounded-3xl bg-[#111111] text-white border border-[#00B2E3]/35 p-5 sm:p-6 luxury-shadow flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-bold text-[#DFC07A]">إجمالي الإيرادات المؤكدة</p>
+              <p className="text-xs font-bold text-[#38C6F0]">Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ø¥ÙŠØ±Ø§Ø¯Ø§Øª Ø§Ù„Ù…Ø¤ÙƒØ¯Ø©</p>
               <p className="mt-2 text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
                 {formatCurrency(stats.totalRevenue)}
               </p>
             </div>
-            <div className="w-11 h-11 rounded-2xl bg-[#B8924A]/18 border border-[#B8924A]/35 text-[#DFC07A] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-[#00B2E3]/18 border border-[#00B2E3]/35 text-[#38C6F0] flex items-center justify-center shrink-0">
               <TrendingUp className="w-5 h-5" />
             </div>
           </div>
 
           <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
             <span className="text-[#C4BCB0]">
-              إجمالي الطلبات المؤكدة: <strong className="text-white">{stats.confirmedCount}</strong>
+              Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ø·Ù„Ø¨Ø§Øª Ø§Ù„Ù…Ø¤ÙƒØ¯Ø©: <strong className="text-white">{stats.confirmedCount}</strong>
             </span>
             <button
               type="button"
               onClick={onGoToOrders}
-              className="inline-flex items-center gap-1 font-bold text-[#DFC07A] hover:underline"
+              className="inline-flex items-center gap-1 font-bold text-[#38C6F0] hover:underline"
             >
-              <span>إدارة الطلبات</span>
+              <span>Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ø·Ù„Ø¨Ø§Øª</span>
               <ArrowLeft className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -106,7 +106,7 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
         <div className="lg:col-span-7 grid grid-cols-2 gap-3 sm:gap-4">
           <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#E8E1D5] p-4 sm:p-5 flex flex-col justify-between gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#6E675E]">بانتظار المراجعة</span>
+              <span className="text-xs font-bold text-[#64748B]">Ø¨Ø§Ù†ØªØ¸Ø§Ø± Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©</span>
               <span className="w-8 h-8 rounded-xl bg-[#FEF3C7] text-[#92400E] flex items-center justify-center shrink-0">
                 <Clock className="w-4 h-4" />
               </span>
@@ -118,8 +118,8 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
 
           <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#E8E1D5] p-4 sm:p-5 flex flex-col justify-between gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#6E675E]">مؤكد / مشحون</span>
-              <span className="w-8 h-8 rounded-xl bg-[#FBF6EC] text-[#9A7432] flex items-center justify-center shrink-0">
+              <span className="text-xs font-bold text-[#64748B]">Ù…Ø¤ÙƒØ¯ / Ù…Ø´Ø­ÙˆÙ†</span>
+              <span className="w-8 h-8 rounded-xl bg-[#E6F7FC] text-[#008BB8] flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-4 h-4" />
               </span>
             </div>
@@ -130,7 +130,7 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
 
           <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#E8E1D5] p-4 sm:p-5 flex flex-col justify-between gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#6E675E]">تم الاستلام</span>
+              <span className="text-xs font-bold text-[#64748B]">ØªÙ… Ø§Ù„Ø§Ø³ØªÙ„Ø§Ù…</span>
               <span className="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#166534] flex items-center justify-center shrink-0">
                 <Package className="w-4 h-4" />
               </span>
@@ -142,7 +142,7 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
 
           <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#E8E1D5] p-4 sm:p-5 flex flex-col justify-between gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-bold text-[#6E675E]">طلبات مرفوضة</span>
+              <span className="text-xs font-bold text-[#64748B]">Ø·Ù„Ø¨Ø§Øª Ù…Ø±ÙÙˆØ¶Ø©</span>
               <span className="w-8 h-8 rounded-xl bg-[#FEE2E2] text-[#991B1B] flex items-center justify-center shrink-0">
                 <XCircle className="w-4 h-4" />
               </span>
@@ -157,26 +157,26 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
       {/* Pending Queue + Best Sellers */}
       <div className="grid lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 rounded-3xl bg-white border border-[#E8E1D5] p-4 sm:p-6">
-          <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#F1ECE4]">
+          <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E8F3F8]">
             <h2 className="text-sm sm:text-base font-extrabold text-[#121212]">
-              طلبات بانتظار المراجعة
+              Ø·Ù„Ø¨Ø§Øª Ø¨Ø§Ù†ØªØ¸Ø§Ø± Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©
             </h2>
             <Button variant="secondary" size="sm" onClick={onGoToOrders}>
-              <span>عرض الكل</span>
+              <span>Ø¹Ø±Ø¶ Ø§Ù„ÙƒÙ„</span>
               <ArrowLeft className="w-3.5 h-3.5" />
             </Button>
           </div>
 
           {recentPending.length === 0 ? (
-            <div className="py-10 text-center text-sm font-semibold text-[#6E675E]">
-              لا توجد طلبات معلّقة حالياً.
+            <div className="py-10 text-center text-sm font-semibold text-[#64748B]">
+              Ù„Ø§ ØªÙˆØ¬Ø¯ Ø·Ù„Ø¨Ø§Øª Ù…Ø¹Ù„Ù‘Ù‚Ø© Ø­Ø§Ù„ÙŠØ§Ù‹.
             </div>
           ) : (
             <div className="mt-4 space-y-3">
               {recentPending.map((order) => (
                 <div
                   key={order.id}
-                  className="rounded-2xl border border-[#EAE3D8] bg-[#FAF8F5] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="rounded-2xl border border-[#EAE3D8] bg-[#F6FAFD] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -192,9 +192,9 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
                     </div>
                     <p className="text-sm font-bold text-[#121212]">
                       {order.customer.fullName}{' '}
-                      <span className="text-[#6E675E] font-semibold">• {order.customer.governorate}</span>
+                      <span className="text-[#64748B] font-semibold">â€¢ {order.customer.governorate}</span>
                     </p>
-                    <p className="text-xs font-extrabold text-[#9A7432]">
+                    <p className="text-xs font-extrabold text-[#008BB8]">
                       {formatCurrency(order.total)}
                     </p>
                   </div>
@@ -205,7 +205,7 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
                     onClick={() => onReviewOrder(order)}
                     className="w-full sm:w-auto min-h-[42px]"
                   >
-                    مراجعة الإيصال
+                    Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„Ø¥ÙŠØµØ§Ù„
                   </Button>
                 </div>
               ))}
@@ -215,23 +215,23 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
 
         <div className="lg:col-span-5 rounded-3xl bg-white border border-[#E8E1D5] p-4 sm:p-6 flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2 pb-4 border-b border-[#F1ECE4]">
-              <Award className="w-5 h-5 text-[#B8924A]" />
-              <h2 className="text-sm sm:text-base font-extrabold text-[#121212]">الأكثر مبيعاً</h2>
+            <div className="flex items-center gap-2 pb-4 border-b border-[#E8F3F8]">
+              <Award className="w-5 h-5 text-[#00B2E3]" />
+              <h2 className="text-sm sm:text-base font-extrabold text-[#121212]">Ø§Ù„Ø£ÙƒØ«Ø± Ù…Ø¨ÙŠØ¹Ø§Ù‹</h2>
             </div>
 
             {stats.topProducts.length === 0 ? (
-              <p className="py-8 text-center text-sm text-[#6E675E]">
-                ستظهر الإحصائيات فور تأكيد الطلبات.
+              <p className="py-8 text-center text-sm text-[#64748B]">
+                Ø³ØªØ¸Ù‡Ø± Ø§Ù„Ø¥Ø­ØµØ§Ø¦ÙŠØ§Øª ÙÙˆØ± ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø·Ù„Ø¨Ø§Øª.
               </p>
             ) : (
               <div className="mt-4 space-y-2.5">
                 {stats.topProducts.map((item, idx) => (
                   <div
                     key={item.id}
-                    className="flex items-center gap-3 rounded-2xl bg-[#FAF8F5] border border-[#EAE3D8] p-3"
+                    className="flex items-center gap-3 rounded-2xl bg-[#F6FAFD] border border-[#EAE3D8] p-3"
                   >
-                    <span className="w-6 h-6 rounded-full bg-[#121212] text-[#DFC07A] text-xs font-bold flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded-full bg-[#121212] text-[#38C6F0] text-xs font-bold flex items-center justify-center shrink-0">
                       {idx + 1}
                     </span>
                     <img
@@ -243,11 +243,11 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
                       <p className="text-xs sm:text-sm font-extrabold text-[#121212] truncate">
                         {item.name}
                       </p>
-                      <p className="text-[11px] font-semibold text-[#6E675E]">
-                        {item.units} وحدة مباعة
+                      <p className="text-[11px] font-semibold text-[#64748B]">
+                        {item.units} ÙˆØ­Ø¯Ø© Ù…Ø¨Ø§Ø¹Ø©
                       </p>
                     </div>
-                    <span className="text-xs sm:text-sm font-extrabold text-[#9A7432] shrink-0">
+                    <span className="text-xs sm:text-sm font-extrabold text-[#008BB8] shrink-0">
                       {formatCurrency(item.revenue)}
                     </span>
                   </div>
@@ -256,12 +256,12 @@ export default function StatsOverview({ onGoToOrders, onReviewOrder }) {
             )}
           </div>
 
-          <div className="mt-5 pt-4 border-t border-[#F1ECE4] flex items-center justify-between text-xs">
-            <span className="font-bold text-[#121212]">حالة المخزون</span>
-            <span className="font-semibold text-[#6E675E]">
+          <div className="mt-5 pt-4 border-t border-[#E8F3F8] flex items-center justify-between text-xs">
+            <span className="font-bold text-[#121212]">Ø­Ø§Ù„Ø© Ø§Ù„Ù…Ø®Ø²ÙˆÙ†</span>
+            <span className="font-semibold text-[#64748B]">
               {lowStockProducts.length === 0
-                ? 'المخزون آمن بالكامل'
-                : `${lowStockProducts.length} منتج بمخزون منخفض`}
+                ? 'Ø§Ù„Ù…Ø®Ø²ÙˆÙ† Ø¢Ù…Ù† Ø¨Ø§Ù„ÙƒØ§Ù…Ù„'
+                : `${lowStockProducts.length} Ù…Ù†ØªØ¬ Ø¨Ù…Ø®Ø²ÙˆÙ† Ù…Ù†Ø®ÙØ¶`}
             </span>
           </div>
         </div>

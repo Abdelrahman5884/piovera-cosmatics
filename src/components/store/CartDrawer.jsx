@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+﻿import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -64,7 +64,7 @@ export default function CartDrawer() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={closeCart}
-            className="fixed inset-0 bg-[#2A1F1A]/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#111111]/50 backdrop-blur-xs"
           />
 
           {/* RTL Drawer Panel (slides in cleanly from left edge in RTL layout) */}
@@ -73,29 +73,29 @@ export default function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '-100%' }}
             transition={{ duration: 0.36, ease: LUXURY_EASE }}
-            className="relative z-10 w-full max-w-lg bg-[#FAF8F5] h-full shadow-2xl border-r border-[#E2E8F0] flex flex-col"
+            className="relative z-10 w-full max-w-lg bg-[#F6FAFD] h-full shadow-2xl border-r border-[#E2E8F0] flex flex-col"
           >
             {/* Header */}
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#E2E8F0] bg-white">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#121212] text-[#DFC07A] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[#121212] text-[#38C6F0] flex items-center justify-center">
                   <ShoppingBag className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-base font-extrabold text-[#0F172A]">
-                    {drawerView === 'cart' && 'سلة الطلبات'}
-                    {drawerView === 'checkout' && 'إتمام الطلب والدفع'}
-                    {drawerView === 'confirmation' && 'تم استلام طلبك بنجاح'}
+                    {drawerView === 'cart' && 'Ø³Ù„Ø© Ø§Ù„Ø·Ù„Ø¨Ø§Øª'}
+                    {drawerView === 'checkout' && 'Ø¥ØªÙ…Ø§Ù… Ø§Ù„Ø·Ù„Ø¨ ÙˆØ§Ù„Ø¯ÙØ¹'}
+                    {drawerView === 'confirmation' && 'ØªÙ… Ø§Ø³ØªÙ„Ø§Ù… Ø·Ù„Ø¨Ùƒ Ø¨Ù†Ø¬Ø§Ø­'}
                   </h3>
-                  <p className="text-[11px] text-[#7C6A5F]">Piovera Cosmatics — توصيل لجميع المحافظات</p>
+                  <p className="text-[11px] text-[#64748B]">Piovera Cosmatics â€” ØªÙˆØµÙŠÙ„ Ù„Ø¬Ù…ÙŠØ¹ Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø§Øª</p>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={closeCart}
-                aria-label="إغلاق السلة"
-                className="rounded-full p-2 text-[#6E5C52] hover:bg-[#EAE0D2] hover:text-[#2A1F1A] transition-colors"
+                aria-label="Ø¥ØºÙ„Ø§Ù‚ Ø§Ù„Ø³Ù„Ø©"
+                className="rounded-full p-2 text-[#64748B] hover:bg-[#D8EAF3] hover:text-[#111111] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -115,44 +115,44 @@ export default function CartDrawer() {
                   >
                     {items.length === 0 ? (
                       <div className="py-16 text-center">
-                        <div className="w-16 h-16 rounded-3xl bg-[#F4EFE6] border border-[#E5DACB] text-[#B9935A] mx-auto flex items-center justify-center">
+                        <div className="w-16 h-16 rounded-3xl bg-[#EEF7FB] border border-[#D4E6F0] text-[#00B2E3] mx-auto flex items-center justify-center">
                           <ShoppingBag className="w-7 h-7" />
                         </div>
-                        <h4 className="mt-4 text-lg font-bold text-[#2A1F1A]">سلة الطلب فارغة حالياً</h4>
-                        <p className="mt-1.5 text-sm text-[#7C6A5F] max-w-xs mx-auto">
-                          استكشفي مجموعة بيوفيرا المكونة من 5 مستحضرات طبيعية وابدئي روتين العناية بشعركِ.
+                        <h4 className="mt-4 text-lg font-bold text-[#111111]">Ø³Ù„Ø© Ø§Ù„Ø·Ù„Ø¨ ÙØ§Ø±ØºØ© Ø­Ø§Ù„ÙŠØ§Ù‹</h4>
+                        <p className="mt-1.5 text-sm text-[#64748B] max-w-xs mx-auto">
+                          Ø§Ø³ØªÙƒØ´ÙÙŠ Ù…Ø¬Ù…ÙˆØ¹Ø© Ø¨ÙŠÙˆÙÙŠØ±Ø§ Ø§Ù„Ù…ÙƒÙˆÙ†Ø© Ù…Ù† 5 Ù…Ø³ØªØ­Ø¶Ø±Ø§Øª Ø·Ø¨ÙŠØ¹ÙŠØ© ÙˆØ§Ø¨Ø¯Ø¦ÙŠ Ø±ÙˆØªÙŠÙ† Ø§Ù„Ø¹Ù†Ø§ÙŠØ© Ø¨Ø´Ø¹Ø±ÙƒÙ.
                         </p>
                         <Button variant="primary" className="mt-6" onClick={closeCart}>
-                          تصفّح المنتجات
+                          ØªØµÙÙ‘Ø­ Ø§Ù„Ù…Ù†ØªØ¬Ø§Øª
                         </Button>
                       </div>
                     ) : (
                       <>
                         {/* Free shipping progress */}
                         {settings.freeShippingThreshold > 0 && (
-                          <div className="rounded-2xl bg-white border border-[#EAE0D2] p-3.5">
-                            <div className="flex items-center gap-2 text-xs font-semibold text-[#4A3931]">
-                              <Truck className="w-4 h-4 text-[#93703D] shrink-0" />
+                          <div className="rounded-2xl bg-white border border-[#D8EAF3] p-3.5">
+                            <div className="flex items-center gap-2 text-xs font-semibold text-[#334155]">
+                              <Truck className="w-4 h-4 text-[#008BB8] shrink-0" />
                               {remainingForFreeShipping > 0 ? (
                                 <span>
-                                  أضيفي منتجات بقيمة{' '}
-                                  <strong className="text-[#93703D]">
+                                  Ø£Ø¶ÙŠÙÙŠ Ù…Ù†ØªØ¬Ø§Øª Ø¨Ù‚ÙŠÙ…Ø©{' '}
+                                  <strong className="text-[#008BB8]">
                                     {formatCurrency(remainingForFreeShipping)}
                                   </strong>{' '}
-                                  للحصول على <strong>شحن مجاني</strong>
+                                  Ù„Ù„Ø­ØµÙˆÙ„ Ø¹Ù„Ù‰ <strong>Ø´Ø­Ù† Ù…Ø¬Ø§Ù†ÙŠ</strong>
                                 </span>
                               ) : (
                                 <span className="text-[#3B593B]">
-                                  تهانينا! طلبكِ مؤهل للحصول على <strong>شحن مجاني</strong> لجميع المحافظات 🎉
+                                  ØªÙ‡Ø§Ù†ÙŠÙ†Ø§! Ø·Ù„Ø¨ÙƒÙ Ù…Ø¤Ù‡Ù„ Ù„Ù„Ø­ØµÙˆÙ„ Ø¹Ù„Ù‰ <strong>Ø´Ø­Ù† Ù…Ø¬Ø§Ù†ÙŠ</strong> Ù„Ø¬Ù…ÙŠØ¹ Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø§Øª ðŸŽ‰
                                 </span>
                               )}
                             </div>
-                            <div className="mt-2.5 h-2 rounded-full bg-[#EFE7DB] overflow-hidden">
+                            <div className="mt-2.5 h-2 rounded-full bg-[#E2F2F9] overflow-hidden">
                               <motion.div
                                 initial={false}
                                 animate={{ width: `${freeShippingProgress}%` }}
                                 transition={{ duration: 0.4, ease: LUXURY_EASE }}
-                                className="h-full rounded-full bg-[#B8924A]"
+                                className="h-full rounded-full bg-[#00B2E3]"
                               />
                             </div>
                           </div>
@@ -169,35 +169,35 @@ export default function CartDrawer() {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, x: -30 }}
                                 transition={{ duration: 0.24 }}
-                                className="flex gap-3.5 rounded-2xl bg-white border border-[#EAE0D2] p-3"
+                                className="flex gap-3.5 rounded-2xl bg-white border border-[#D8EAF3] p-3"
                               >
                                 <img
                                   src={item.image}
                                   alt={item.name}
-                                  className="w-20 h-22 rounded-xl object-cover bg-[#F4EFE6] shrink-0"
+                                  className="w-20 h-22 rounded-xl object-cover bg-[#EEF7FB] shrink-0"
                                 />
                                 <div className="flex-1 min-w-0 flex flex-col justify-between">
                                   <div className="flex items-start justify-between gap-2">
-                                    <h4 className="text-sm font-bold text-[#2A1F1A] leading-snug line-clamp-2">
+                                    <h4 className="text-sm font-bold text-[#111111] leading-snug line-clamp-2">
                                       {item.name}
                                     </h4>
                                     <button
                                       type="button"
                                       onClick={() => removeItem(item.id)}
-                                      className="p-1 text-[#9E8D7F] hover:text-[#A63A3A] transition-colors"
-                                      aria-label="حذف المنتج"
+                                      className="p-1 text-[#94A3B8] hover:text-[#A63A3A] transition-colors"
+                                      aria-label="Ø­Ø°Ù Ø§Ù„Ù…Ù†ØªØ¬"
                                     >
                                       <Trash2 className="w-4 h-4" />
                                     </button>
                                   </div>
 
                                   <div className="mt-2 flex items-center justify-between gap-2">
-                                    <div className="inline-flex items-center rounded-xl border border-[#E5DACB] bg-[#FAF7F2] px-1 py-0.5 gap-2">
+                                    <div className="inline-flex items-center rounded-xl border border-[#D4E6F0] bg-[#F6FAFD] px-1 py-0.5 gap-2">
                                       <button
                                         type="button"
                                         onClick={() => updateQuantity(item.id, -1)}
-                                        className="p-1 rounded-lg hover:bg-[#EAE0D2]"
-                                        aria-label="تقليل الكمية"
+                                        className="p-1 rounded-lg hover:bg-[#D8EAF3]"
+                                        aria-label="ØªÙ‚Ù„ÙŠÙ„ Ø§Ù„ÙƒÙ…ÙŠØ©"
                                       >
                                         <Minus className="w-3.5 h-3.5" />
                                       </button>
@@ -212,8 +212,8 @@ export default function CartDrawer() {
                                       <button
                                         type="button"
                                         onClick={() => updateQuantity(item.id, 1)}
-                                        className="p-1 rounded-lg hover:bg-[#EAE0D2]"
-                                        aria-label="زيادة الكمية"
+                                        className="p-1 rounded-lg hover:bg-[#D8EAF3]"
+                                        aria-label="Ø²ÙŠØ§Ø¯Ø© Ø§Ù„ÙƒÙ…ÙŠØ©"
                                       >
                                         <Plus className="w-3.5 h-3.5" />
                                       </button>
@@ -223,7 +223,7 @@ export default function CartDrawer() {
                                       key={item.price * item.quantity}
                                       initial={{ opacity: 0.6 }}
                                       animate={{ opacity: 1 }}
-                                      className="text-sm font-extrabold text-[#2A1F1A]"
+                                      className="text-sm font-extrabold text-[#111111]"
                                     >
                                       {formatCurrency(item.price * item.quantity)}
                                     </motion.span>
@@ -273,42 +273,42 @@ export default function CartDrawer() {
                     </div>
 
                     <div>
-                      <h4 className="text-xl font-extrabold text-[#2A1F1A]">
-                        شكراً لثقتكِ في Piovera Cosmatics!
+                      <h4 className="text-xl font-extrabold text-[#111111]">
+                        Ø´ÙƒØ±Ø§Ù‹ Ù„Ø«Ù‚ØªÙƒÙ ÙÙŠ Piovera Cosmatics!
                       </h4>
-                      <p className="mt-1.5 text-sm text-[#5E4D44]">
-                        تم تسجيل طلبكِ بنجاح وهو الآن{' '}
-                        <strong className="text-[#9A6816]">«قيد مراجعة الدفع»</strong> وسيتم
-                        تأكيده خلال ساعات قليلة.
+                      <p className="mt-1.5 text-sm text-[#475569]">
+                        ØªÙ… ØªØ³Ø¬ÙŠÙ„ Ø·Ù„Ø¨ÙƒÙ Ø¨Ù†Ø¬Ø§Ø­ ÙˆÙ‡Ùˆ Ø§Ù„Ø¢Ù†{' '}
+                        <strong className="text-[#9A6816]">Â«Ù‚ÙŠØ¯ Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„Ø¯ÙØ¹Â»</strong> ÙˆØ³ÙŠØªÙ…
+                        ØªØ£ÙƒÙŠØ¯Ù‡ Ø®Ù„Ø§Ù„ Ø³Ø§Ø¹Ø§Øª Ù‚Ù„ÙŠÙ„Ø©.
                       </p>
                     </div>
 
-                    <div className="rounded-3xl bg-white border border-[#E5DACB] p-5 text-right space-y-3 luxury-shadow">
-                      <div className="flex items-center justify-between border-b border-[#F0E8DC] pb-3">
-                        <span className="text-xs font-semibold text-[#7C6A5F]">كود تتبع الطلب</span>
+                    <div className="rounded-3xl bg-white border border-[#D4E6F0] p-5 text-right space-y-3 luxury-shadow">
+                      <div className="flex items-center justify-between border-b border-[#E6F2F8] pb-3">
+                        <span className="text-xs font-semibold text-[#64748B]">ÙƒÙˆØ¯ ØªØªØ¨Ø¹ Ø§Ù„Ø·Ù„Ø¨</span>
                         <span
-                          className="text-lg font-extrabold text-[#93703D] tracking-wider"
+                          className="text-lg font-extrabold text-[#008BB8] tracking-wider"
                           dir="ltr"
                         >
                           {lastOrder.orderCode}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-xs sm:text-sm">
-                        <span className="text-[#7C6A5F]">الحالة الحالية</span>
+                        <span className="text-[#64748B]">Ø§Ù„Ø­Ø§Ù„Ø© Ø§Ù„Ø­Ø§Ù„ÙŠØ©</span>
                         <span className="rounded-full bg-[#FDF3DF] text-[#9A6816] border border-[#F0D7A5] px-2.5 py-0.5 text-xs font-bold">
-                          قيد مراجعة الدفع
+                          Ù‚ÙŠØ¯ Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„Ø¯ÙØ¹
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-xs sm:text-sm">
-                        <span className="text-[#7C6A5F]">الإجمالي</span>
-                        <span className="font-extrabold text-[#2A1F1A]">
+                        <span className="text-[#64748B]">Ø§Ù„Ø¥Ø¬Ù…Ø§Ù„ÙŠ</span>
+                        <span className="font-extrabold text-[#111111]">
                           {formatCurrency(lastOrder.total)}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-xs sm:text-sm">
-                        <span className="text-[#7C6A5F]">المحافظة</span>
-                        <span className="font-semibold text-[#2A1F1A]">
-                          {lastOrder.customer.governorate} — {lastOrder.customer.city}
+                        <span className="text-[#64748B]">Ø§Ù„Ù…Ø­Ø§ÙØ¸Ø©</span>
+                        <span className="font-semibold text-[#111111]">
+                          {lastOrder.customer.governorate} â€” {lastOrder.customer.city}
                         </span>
                       </div>
                     </div>
@@ -317,13 +317,13 @@ export default function CartDrawer() {
                       <Link
                         to={`/track?code=${encodeURIComponent(lastOrder.orderCode)}`}
                         onClick={closeCart}
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#2A1F1A] text-[#FAF7F2] px-6 py-3.5 text-sm font-bold hover:bg-[#3F2F27] transition-colors"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#111111] text-[#F6FAFD] px-6 py-3.5 text-sm font-bold hover:bg-[#1E293B] transition-colors"
                       >
-                        <PackageSearch className="w-4 h-4 text-[#D4B483]" />
-                        <span>تتبع حالة الطلب الآن</span>
+                        <PackageSearch className="w-4 h-4 text-[#38C6F0]" />
+                        <span>ØªØªØ¨Ø¹ Ø­Ø§Ù„Ø© Ø§Ù„Ø·Ù„Ø¨ Ø§Ù„Ø¢Ù†</span>
                       </Link>
                       <Button variant="secondary" onClick={closeCart} className="w-full">
-                        العودة للمتجر
+                        Ø§Ù„Ø¹ÙˆØ¯Ø© Ù„Ù„Ù…ØªØ¬Ø±
                       </Button>
                     </div>
                   </motion.div>
@@ -333,20 +333,20 @@ export default function CartDrawer() {
 
             {/* Footer for Cart View */}
             {drawerView === 'cart' && items.length > 0 && (
-              <div className="border-t border-[#EAE0D2] bg-white px-5 py-4 space-y-3">
+              <div className="border-t border-[#D8EAF3] bg-white px-5 py-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#6E5C52]">المجموع الفرعي</span>
+                  <span className="text-sm font-semibold text-[#64748B]">Ø§Ù„Ù…Ø¬Ù…ÙˆØ¹ Ø§Ù„ÙØ±Ø¹ÙŠ</span>
                   <motion.span
                     key={subtotal}
                     initial={{ scale: 1.08 }}
                     animate={{ scale: 1 }}
-                    className="text-xl font-extrabold text-[#2A1F1A]"
+                    className="text-xl font-extrabold text-[#111111]"
                   >
                     {formatCurrency(subtotal)}
                   </motion.span>
                 </div>
-                <p className="text-[11px] text-[#8C7A6E]">
-                  يتم حساب مصاريف الشحن وكود الخصم في الخطوة التالية.
+                <p className="text-[11px] text-[#64748B]">
+                  ÙŠØªÙ… Ø­Ø³Ø§Ø¨ Ù…ØµØ§Ø±ÙŠÙ Ø§Ù„Ø´Ø­Ù† ÙˆÙƒÙˆØ¯ Ø§Ù„Ø®ØµÙ… ÙÙŠ Ø§Ù„Ø®Ø·ÙˆØ© Ø§Ù„ØªØ§Ù„ÙŠØ©.
                 </p>
                 <Button
                   variant="primary"
@@ -354,7 +354,7 @@ export default function CartDrawer() {
                   onClick={() => setDrawerView('checkout')}
                   className="w-full"
                 >
-                  <span>متابعة لإتمام الطلب والدفع</span>
+                  <span>Ù…ØªØ§Ø¨Ø¹Ø© Ù„Ø¥ØªÙ…Ø§Ù… Ø§Ù„Ø·Ù„Ø¨ ÙˆØ§Ù„Ø¯ÙØ¹</span>
                   <ArrowLeft className="w-4 h-4" />
                 </Button>
               </div>

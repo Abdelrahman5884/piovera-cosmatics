@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import pioveraLogoNew from '../../assets/piovera-logo-new.jpg';
+import pioveraLogoLight from '../../assets/piovera-logo-light.png';
 import { LUXURY_EASE } from '../../utils/formatters';
 
-const INTRO_KEY = 'piovera_intro_shown_v4';
+const INTRO_KEY = 'piovera_intro_shown_v5';
 
 export default function BrandIntroOverlay() {
   const [visible, setVisible] = useState(() => {
@@ -21,7 +21,7 @@ export default function BrandIntroOverlay() {
     } catch {
       // Ignore storage errors
     }
-    const timer = setTimeout(() => setVisible(false), 1200);
+    const timer = setTimeout(() => setVisible(false), 1250);
     return () => clearTimeout(timer);
   }, [visible]);
 
@@ -33,16 +33,25 @@ export default function BrandIntroOverlay() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.55, ease: LUXURY_EASE }}
           onClick={() => setVisible(false)}
-          className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-[#080808] cursor-pointer select-none p-6"
+          className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-gradient-to-b from-white via-[#F6FAFD] to-[#E6F7FC] cursor-pointer select-none p-6"
         >
           <motion.img
-            src={pioveraLogoNew}
-            alt="PIOVERA — Maison de Soin"
-            initial={{ scale: 0.88, opacity: 0 }}
+            src={pioveraLogoLight}
+            alt="Piovera — GO SMOOTH"
+            initial={{ scale: 0.86, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.7, ease: LUXURY_EASE }}
-            className="w-60 h-60 sm:w-72 sm:h-72 object-contain rounded-3xl"
+            className="w-64 sm:w-80 h-auto object-contain drop-shadow-[0_14px_34px_rgba(0,178,227,0.18)]"
           />
+          <motion.p
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.25, ease: LUXURY_EASE }}
+            dir="ltr"
+            className="mt-4 text-xs sm:text-sm font-bold tracking-[0.32em] uppercase text-[#008BB8]"
+          >
+            GO SMOOTH · WHITE MUSK
+          </motion.p>
         </motion.div>
       )}
     </AnimatePresence>
