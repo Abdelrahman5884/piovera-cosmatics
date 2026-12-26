@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ArrowDownLeft,
   Check,
-  Droplets,
 } from 'lucide-react';
 import Button from '../common/Button';
 import { calcDiscountPercent, formatCurrency, LUXURY_EASE } from '../../utils/formatters';
@@ -67,16 +66,6 @@ export default function HeroSection({
         <div className="grid lg:grid-cols-12 gap-5 lg:gap-12 items-center">
           {/* Concise Salon-Luxury Copy */}
           <div className="lg:col-span-6 text-right order-1">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: LUXURY_EASE }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#BDE7F6] px-3 py-1 text-[11px] sm:text-xs font-extrabold text-[#008BB8] shadow-2xs mb-2.5 sm:mb-4"
-            >
-              <Droplets className="w-3.5 h-3.5 text-[#00B2E3] shrink-0" />
-              <span>GO SMOOTH · عطر المسك الأبيض · خالٍ من السلفات</span>
-            </motion.div>
-
             <motion.h1
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
