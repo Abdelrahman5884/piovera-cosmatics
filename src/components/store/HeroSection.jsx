@@ -1,149 +1,84 @@
-import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ShoppingBag, Eye, Sparkles, Check, ArrowDownLeft } from 'lucide-react';
-import { formatCurrency, LUXURY_EASE } from '../../utils/formatters';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion';
+import {
+  ShoppingBag,
+  Check,
+  ArrowLeft,
+  ArrowRight,
+  ArrowDownLeft,
+  Eye,
+} from 'lucide-react';
+import { formatCurrency } from '../../utils/formatters';
 
-// Dark-luxury studio bottle configurations matched to exact generated 3:4 photography
-const HERO_BOTTLES = [
-  {
-    id: 'prod-serum',
-    step: '01',
-    shortLabel: 'السيروم',
-    enTag: 'N° 04 · HAIR SERUM',
-    tagline: 'لمعان حريري فوري وحماية للأطراف بعطر المسك الأبيض',
-    heroImage: '/images/hero-dark-serum.jpg',
-    // Exact Y% seam where clear cap meets flat white bottle shoulder
-    capCutPct: 52.0,
-    mistTopPct: 48,
-    capLiftPx: -56,
-  },
+// Architectural cinema easing curves (calm, weighted, tactile — never bouncy)
+const EDITORIAL_EASE = [0.16, 1, 0.3, 1];
+const CURTAIN_EASE = [0.76, 0, 0.24, 1];
+const AUTO_ADVANCE_MS = 6500;
+
+// Full 4-step PIOVERA GO SMOOTH sunlit editorial collection (matching bottle numbers N° 01 -> N° 04)
+const RITUAL_STEPS = [
   {
     id: 'prod-shampoo',
-    step: '02',
+    step: '01',
     shortLabel: 'الشامبو',
-    enTag: 'N° 01 · HAIR SHAMPOO',
-    tagline: 'تنظيف عميق لطيف وتغذية متكاملة خالية من السلفات',
-    heroImage: '/images/hero-dark-shampoo.jpg',
-    capCutPct: 32.2,
-    mistTopPct: 29,
-    capLiftPx: -42,
+    arabicTitle: 'شامبو الشعر GO SMOOTH',
+    enName: 'Hair Shampoo',
+    ritualRole: 'الخطوة الأولى · تنظيف لطيف',
+    tagline: 'تنظيف متوازن لفروة الرأس والشعر بتركيبة خالية من السلفات القاسية وعطر المسك الأبيض.',
+    meta: 'خالٍ من السلفات · 500 مل',
+    image: '/images/gosmooth-shampoo.jpg',
+    fallbackPrice: 360,
+    fallbackOldPrice: 440,
+    fallbackSize: '500 مل',
   },
   {
     id: 'prod-conditioner',
-    step: '03',
+    step: '02',
     shortLabel: 'البلسم',
-    enTag: 'N° 02 · HAIR CONDITIONER',
-    tagline: 'ترطيب عميق وانسيابية حريرية تفك التشابك من أول استخدام',
-    heroImage: '/images/hero-dark-conditioner.jpg',
-    capCutPct: 32.5,
-    mistTopPct: 29,
-    capLiftPx: -42,
-  },
-];
-
-// Choreographed 3D-depth botanical & serum ingredient burst framing the bottle cleanly on mobile & desktop
-// Values are offset from resting center (-50%, -50%) so Framer Motion interpolates pure % smoothly at 60fps
-const BURST_INGREDIENTS = [
-  {
-    id: 'jasmine-top-right',
-    src: '/images/hero-ing-jasmine.jpg',
-    alt: 'زهرة المسك الأبيض',
-    x: '42%',
-    y: '-108%',
-    rotateFrom: -28,
-    rotateTo: 14,
-    scale: 1.04,
-    sizeClass: 'w-28 h-28 sm:w-40 sm:h-40 lg:w-48 lg:h-48',
-    delay: 0.12,
-    floatY: [-7, 7],
-    floatDuration: 3.8,
-    layer: 'front',
+    arabicTitle: 'بلسم الشعر GO SMOOTH',
+    enName: 'Hair Conditioner',
+    ritualRole: 'الخطوة الثانية · ترطيب عميق',
+    tagline: 'يفك التشابك فوراً ويعيد النعومة والمرونة للشعر الجاف والمجهد من أول استخدام.',
+    meta: 'ترطيب وانسيابية · 500 مل',
+    image: '/images/gosmooth-conditioner.jpg',
+    fallbackPrice: 380,
+    fallbackOldPrice: 460,
+    fallbackSize: '500 مل',
   },
   {
-    id: 'aqua-top-left',
-    src: '/images/hero-ing-aqua.jpg',
-    alt: 'ترطيب عميق نقي',
-    x: '-142%',
-    y: '-102%',
-    rotateFrom: 25,
-    rotateTo: -16,
-    scale: 1.06,
-    sizeClass: 'w-28 h-28 sm:w-40 sm:h-40 lg:w-48 lg:h-48',
-    delay: 0.16,
-    floatY: [6, -8],
-    floatDuration: 4.1,
-    layer: 'back',
+    id: 'prod-mask',
+    step: '03',
+    shortLabel: 'حمام الكريم',
+    arabicTitle: 'حمام كريم وماسك الشعر GO SMOOTH',
+    enName: 'Hair Treatment Mask',
+    ritualRole: 'الخطوة الثالثة · إصلاح مكثف',
+    tagline: 'قوام كريمي غني يرمّم الألياف المتضررة ويهدّئ الهيشان ويعيد اللمعان الصحي للشعر التالف.',
+    meta: 'تغذية وإصلاح عميق · 500 مل',
+    image: '/images/gosmooth-mask.jpg',
+    fallbackPrice: 440,
+    fallbackOldPrice: 540,
+    fallbackSize: '500 مل',
   },
   {
-    id: 'amber-bottom-left',
-    src: '/images/hero-ing-amber.jpg',
-    alt: 'قطرات زيت الأرجان والسيروم الحريري',
-    x: '-146%',
-    y: '18%',
-    rotateFrom: -20,
-    rotateTo: 10,
-    scale: 0.96,
-    sizeClass: 'w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40',
-    delay: 0.22,
-    floatY: [-6, 6],
-    floatDuration: 3.4,
-    layer: 'front',
+    id: 'prod-serum',
+    step: '04',
+    shortLabel: 'السيروم',
+    arabicTitle: 'سيروم الشعر GO SMOOTH',
+    enName: 'Hair Serum',
+    ritualRole: 'الخطوة الرابعة · لمعان وحماية',
+    tagline: 'تركيبة خفيفة غير دهنية تمنح لمعاناً طبيعياً فورياً وتغلق الأطراف المتقصفة وتحميها من الحرارة.',
+    meta: 'لمعان وحماية حرارية · 100 مل',
+    image: '/images/gosmooth-serum.jpg',
+    fallbackPrice: 390,
+    fallbackOldPrice: 480,
+    fallbackSize: '100 مل',
   },
-  {
-    id: 'jasmine-bottom-right',
-    src: '/images/hero-ing-jasmine.jpg',
-    alt: 'عطر المسك الأبيض الفاخر',
-    x: '46%',
-    y: '12%',
-    rotateFrom: 42,
-    rotateTo: -22,
-    scale: 0.85,
-    sizeClass: 'w-22 h-22 sm:w-32 sm:h-32 lg:w-38 lg:h-38',
-    delay: 0.26,
-    floatY: [7, -6],
-    floatDuration: 4.3,
-    layer: 'front',
-  },
-  {
-    id: 'amber-top-right',
-    src: '/images/hero-ing-amber.jpg',
-    alt: 'قطرة لمعان ذهبية',
-    x: '-8%',
-    y: '-172%',
-    rotateFrom: -14,
-    rotateTo: 12,
-    scale: 0.78,
-    sizeClass: 'w-16 h-16 sm:w-22 sm:h-22 lg:w-26 lg:h-26',
-    delay: 0.18,
-    floatY: [-8, 5],
-    floatDuration: 3.2,
-    layer: 'back',
-  },
-  {
-    id: 'aqua-top-center',
-    src: '/images/hero-ing-aqua.jpg',
-    alt: 'انتعاش ونعومة',
-    x: '-92%',
-    y: '-166%',
-    rotateFrom: -35,
-    rotateTo: 24,
-    scale: 0.74,
-    sizeClass: 'w-18 h-18 sm:w-24 sm:h-24 lg:w-28 lg:h-28',
-    delay: 0.24,
-    floatY: [5, -7],
-    floatDuration: 3.9,
-    layer: 'back',
-  },
-];
-
-// Soft luminous micro-sparks rising from open bottle
-const AROMA_SPARKS = [
-  { id: 1, left: '46%', size: 4, delay: 0, dx: -18, dy: -120 },
-  { id: 2, left: '52%', size: 5, delay: 0.25, dx: 22, dy: -145 },
-  { id: 3, left: '49%', size: 3, delay: 0.5, dx: -8, dy: -165 },
-  { id: 4, left: '54%', size: 4, delay: 0.75, dx: 30, dy: -115 },
-  { id: 5, left: '45%', size: 3.5, delay: 1.0, dx: -28, dy: -135 },
-  { id: 6, left: '51%', size: 4.5, delay: 1.25, dx: 12, dy: -155 },
 ];
 
 export default function HeroSection({
@@ -153,583 +88,578 @@ export default function HeroSection({
   onQuickAdd,
   onQuickInspect,
 }) {
+  const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef(null);
+
   const [activeIdx, setActiveIdx] = useState(0);
-  const [isBursting, setIsBursting] = useState(false);
-  const [cycleSeed, setCycleSeed] = useState(0);
+  const [previousIdx, setPreviousIdx] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [transitionId, setTransitionId] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [justAddedId, setJustAddedId] = useState(null);
 
-  const stageItems = useMemo(() => {
-    const map = new Map(products.map((p) => [p.id, p]));
-    return HERO_BOTTLES.map((cfg, idx) => ({
-      ...cfg,
-      product: map.get(cfg.id) || products[idx] || null,
+  // Subtle physical scroll-linked parallax between main editorial frame & peeking next card
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const mainFrameParallax = useTransform(scrollYProgress, [0, 1], [0, -24]);
+  const peekCardParallax = useTransform(scrollYProgress, [0, 1], [0, 26]);
+
+  const items = useMemo(() => {
+    const byId = new Map(products.map((p) => [p.id, p]));
+    return RITUAL_STEPS.map((step, idx) => ({
+      ...step,
+      product: byId.get(step.id) || products[idx] || null,
     }));
   }, [products]);
 
-  const activeItem = stageItems[activeIdx % stageItems.length];
+  const activeItem = items[activeIdx % items.length];
+  const previousItem = items[previousIdx % items.length];
+  const nextIdx = (activeIdx + 1) % items.length;
+  const nextItem = items[nextIdx];
   const activeProduct = activeItem?.product;
 
-  // Choreographed luxury loop matching the reference commercial:
-  // Poised (1.1s) -> Cap Lifts + Ingredients Burst & Float (4.4s) -> Smoothly Returns & Closes (2.3s) -> Repeat
+  // Preload all 4 editorial photographs so curtain transitions are instantaneous
   useEffect(() => {
-    let openTimer;
-    let closeTimer;
-    let loopTimer;
+    RITUAL_STEPS.forEach((step) => {
+      const img = new Image();
+      img.src = step.image;
+    });
+  }, []);
 
-    const runSequence = () => {
-      setIsBursting(false);
-      openTimer = setTimeout(() => {
-        setIsBursting(true);
-      }, 1100);
+  const selectStep = useCallback(
+    (targetIdx, explicitDir = null) => {
+      const total = items.length;
+      const normalized = ((targetIdx % total) + total) % total;
+      if (normalized === activeIdx) return;
 
-      closeTimer = setTimeout(() => {
-        setIsBursting(false);
-      }, 5600);
+      const computedDir =
+        explicitDir !== null ? explicitDir : normalized > activeIdx ? 1 : -1;
 
-      loopTimer = setTimeout(() => {
-        runSequence();
-      }, 7900);
-    };
+      setPreviousIdx(activeIdx);
+      setDirection(computedDir);
+      setActiveIdx(normalized);
+      setTransitionId((n) => n + 1);
+    },
+    [activeIdx, items.length]
+  );
 
-    runSequence();
+  const handleStepDelta = useCallback(
+    (delta) => {
+      selectStep(activeIdx + delta, delta);
+    },
+    [activeIdx, selectStep]
+  );
 
-    return () => {
-      clearTimeout(openTimer);
-      clearTimeout(closeTimer);
-      clearTimeout(loopTimer);
-    };
-  }, [activeIdx, cycleSeed]);
+  // Calm magazine-paced auto-advance (pauses whenever user hovers or interacts)
+  useEffect(() => {
+    if (isPaused || prefersReducedMotion) return;
+    const timer = setTimeout(() => {
+      handleStepDelta(1);
+    }, AUTO_ADVANCE_MS);
+    return () => clearTimeout(timer);
+  }, [activeIdx, isPaused, prefersReducedMotion, handleStepDelta]);
 
-  const handleSelectBottle = (idx) => {
-    if (idx === activeIdx) {
-      setIsBursting((prev) => !prev);
-      return;
+  const handleDragEnd = (_, info) => {
+    if (info.offset.x < -38 || info.velocity.x < -280) {
+      handleStepDelta(1);
+    } else if (info.offset.x > 38 || info.velocity.x > 280) {
+      handleStepDelta(-1);
     }
-    setActiveIdx(idx);
-  };
-
-  const handleToggleBurst = () => {
-    if (isBursting) {
-      setIsBursting(false);
-    } else {
-      setIsBursting(true);
-    }
-  };
-
-  const handleReplayBurst = () => {
-    setCycleSeed((s) => s + 1);
   };
 
   const handleQuickAdd = (product) => {
     if (!product || product.stock <= 0) return;
     onQuickAdd?.(product);
     setJustAddedId(product.id);
-    setTimeout(() => setJustAddedId(null), 1200);
+    setTimeout(() => setJustAddedId(null), 1350);
   };
 
+  const priceValue = activeProduct?.price ?? activeItem.fallbackPrice;
+  const oldPriceValue = activeProduct?.oldPrice ?? activeItem.fallbackOldPrice;
+  const sizeValue = activeProduct?.size ?? activeItem.fallbackSize;
+
+  // Direction-aware full-frame curtain wipe (sweeps seamlessly edge-to-edge without ever splitting a bottle)
+  const curtainInitialClip =
+    direction >= 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)';
+
   return (
-    <section className="relative overflow-hidden bg-[#050C14] text-white pt-6 pb-16 sm:pt-10 sm:pb-24 lg:pt-14 lg:pb-28">
-      {/* Cinematic Dark Studio Atmospheric Backlighting & Swirling Silk Mist */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        {/* Deep Subtle Center Spotlight Behind Bottle */}
-        <motion.div
-          animate={{
-            scale: isBursting ? [1, 1.22, 1.15] : [0.95, 1.04, 0.95],
-            opacity: isBursting ? 0.45 : 0.24,
-          }}
-          transition={{ duration: 1.6, ease: LUXURY_EASE }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] h-[360px] sm:w-[620px] sm:h-[620px] rounded-full bg-radial from-[#38C6F0]/35 via-[#008BB8]/12 to-transparent blur-3xl"
-        />
-
-        {/* Warm Champagne Accent Halo Echoing Argan Silk Drops During Burst */}
-        <motion.div
-          animate={{
-            opacity: isBursting ? 0.26 : 0.06,
-            scale: isBursting ? 1.18 : 0.85,
-          }}
-          transition={{ duration: 1.4, ease: LUXURY_EASE }}
-          className="absolute top-[42%] left-[48%] -translate-x-1/2 -translate-y-1/2 w-[260px] h-[260px] sm:w-[460px] sm:h-[460px] rounded-full bg-radial from-[#F5C16C]/35 via-[#D49B42]/10 to-transparent blur-3xl"
-        />
-
-        {/* Ethereal Drifting Smoke Ribbons (Left & Right) */}
-        <motion.div
-          animate={{ x: [-24, 24, -24], opacity: [0.1, 0.22, 0.1] }}
-          transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-[22%] -left-24 w-[420px] h-[180px] rounded-full bg-gradient-to-r from-transparent via-[#9CE7FC]/14 to-transparent blur-3xl -rotate-12"
-        />
-        <motion.div
-          animate={{ x: [22, -22, 22], opacity: [0.08, 0.18, 0.08] }}
-          transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute bottom-[18%] -right-24 w-[440px] h-[190px] rounded-full bg-gradient-to-l from-transparent via-[#E6F4FA]/12 to-transparent blur-3xl rotate-12"
-        />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-4 items-center min-h-[540px] lg:min-h-[600px]">
-          {/* RIGHT ZONE (Editorial Luxury Headline & Minimalist Bordered CTAs) */}
-          <div className="lg:col-span-4 text-right order-2 lg:order-1 z-20">
-            <motion.p
-              initial={{ opacity: 0, x: 14 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, ease: LUXURY_EASE }}
-              dir="ltr"
-              className="inline-flex items-center gap-2.5 text-[10px] sm:text-xs font-bold tracking-[0.28em] uppercase text-[#7DE2FF]/90"
-            >
-              <span className="w-6 h-[1px] bg-[#38C6F0]/70" />
-              <span>{activeItem.enTag}</span>
-            </motion.p>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.08, ease: LUXURY_EASE }}
-              className="mt-3 sm:mt-4 text-[28px] sm:text-4xl lg:text-[42px] xl:text-[46px] font-black text-white leading-[1.2] tracking-tight"
-            >
-              أكثر من مجرد
-              <span className="block text-[#5CD8FA] mt-1">عناية بشعركِ</span>
-            </motion.h1>
-
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeItem.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.35, ease: LUXURY_EASE }}
-                className="mt-3 sm:mt-4 space-y-2"
-              >
-                <p className="text-xs sm:text-[15px] text-[#B8CCD9] leading-[1.85] max-w-sm">
-                  {activeItem.tagline}
-                </p>
-
-                {activeProduct && (
-                  <div className="flex items-baseline gap-2.5 pt-1">
-                    <span className="text-xl sm:text-2xl font-black text-white">
-                      {formatCurrency(activeProduct.price)}
-                    </span>
-                    {activeProduct.oldPrice && activeProduct.oldPrice > activeProduct.price && (
-                      <span className="text-xs sm:text-sm text-[#6B8296] line-through">
-                        {formatCurrency(activeProduct.oldPrice)}
-                      </span>
-                    )}
-                    <span className="text-[11px] font-semibold text-[#7DE2FF]/80">
-                      · {activeProduct.size}
-                    </span>
-                  </div>
-                )}
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Luxury Framed CTAs Inspired by Reference Commercial */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2, ease: LUXURY_EASE }}
-              className="mt-5 sm:mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3"
-            >
-              {activeProduct && (
-                <motion.button
-                  type="button"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => handleQuickAdd(activeProduct)}
-                  disabled={activeProduct.stock <= 0}
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-[#38C6F0] text-[#050C14] hover:text-[#050C14] px-5 sm:px-7 py-3 text-xs sm:text-sm font-black shadow-[0_14px_34px_-10px_rgba(56,198,240,0.45)] transition-colors disabled:opacity-40"
-                >
-                  {justAddedId === activeProduct.id ? (
-                    <>
-                      <Check className="w-4 h-4" />
-                      <span>تمت الإضافة</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShoppingBag className="w-4 h-4" />
-                      <span>أضيفي للطلب</span>
-                    </>
-                  )}
-                </motion.button>
-              )}
-
-              <motion.button
-                type="button"
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={onOrderRoutine}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-full bg-transparent hover:bg-white/10 text-white border border-white/30 hover:border-[#38C6F0] px-5 sm:px-6 py-3 text-xs sm:text-sm font-bold tracking-wide transition-colors"
-              >
-                <span>المجموعة الكاملة</span>
-              </motion.button>
-            </motion.div>
-
-            {/* Secondary Minimal Actions: Inspect Product / Explore / Trigger Burst */}
-            <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-4 text-[11px] sm:text-xs font-bold text-[#8FA7B9]">
-              <button
-                type="button"
-                onClick={handleToggleBurst}
-                className="inline-flex items-center gap-1.5 text-[#7DE2FF] hover:text-white transition-colors"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{isBursting ? 'إغلاق العبوة' : 'افتحي المكونات'}</span>
-              </button>
-
-              {activeProduct && (
-                <>
-                  <span className="text-white/20">|</span>
-                  <button
-                    type="button"
-                    onClick={() => onQuickInspect?.(activeProduct)}
-                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>التفاصيل</span>
-                  </button>
-                </>
-              )}
-
-              <span className="text-white/20">|</span>
-              <button
-                type="button"
-                onClick={onExploreProducts}
-                className="inline-flex items-center gap-1 hover:text-white transition-colors"
-              >
-                <span>كل المنتجات</span>
-                <ArrowDownLeft className="w-3.5 h-3.5" />
-              </button>
-            </div>
+    <section
+      ref={sectionRef}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      className="relative bg-[#F4F1EB] text-[#141619] border-b border-[#E4DED4] overflow-hidden"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8 sm:pt-8 sm:pb-14 lg:pt-10 lg:pb-16">
+        {/* TOP EDITORIAL MASTHEAD HAIRLINE (Desktop) */}
+        <div className="hidden lg:flex items-center justify-between pb-5 mb-7 border-b border-[#DFD9CE] text-[11px] font-semibold text-[#646A71]">
+          <div className="flex items-center gap-3">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#008BB8]" />
+            <span>مجموعة العناية المتكاملة بالشعر — ٤ خطوات بعطر المسك الأبيض</span>
           </div>
+          <div
+            dir="ltr"
+            style={{ fontFamily: 'var(--font-serif-en)' }}
+            className="text-sm italic tracking-wider text-[#3C4249]"
+          >
+            Piovera · Go Smooth Edition — 0{activeIdx + 1} / 0{items.length}
+          </div>
+        </div>
 
-          {/* CENTER CINEMATIC BOTTLE STAGE WITH CAP-LIFT + 3D INGREDIENT BURST */}
-          <div className="lg:col-span-6 order-1 lg:order-2 flex flex-col items-center justify-center relative">
-            <div
-              onClick={handleReplayBurst}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') handleReplayBurst();
-              }}
-              aria-label="اضغطي لعرض انفجار مكونات العبوة"
-              className="relative w-[265px] sm:w-[350px] lg:w-[410px] aspect-[3/4] mx-auto flex items-center justify-center select-none cursor-pointer group"
-            >
-              {/* LAYER 1: Rising Ethereal Aroma Plume Behind Bottle Neck */}
-              <motion.div
-                aria-hidden="true"
-                style={{ top: `${activeItem.mistTopPct}%` }}
-                animate={
-                  isBursting
-                    ? { opacity: [0, 0.85, 0.65], scaleY: [0.2, 1.25, 1.1], y: [20, -40, -52] }
-                    : { opacity: 0, scaleY: 0.2, y: 20 }
-                }
-                transition={{ duration: 1.1, ease: LUXURY_EASE }}
-                className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-full w-32 sm:w-44 h-44 sm:h-60 z-10"
+        {/* MAIN ASYMMETRIC EDITORIAL GRID */}
+        <div className="grid lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-10 items-center">
+          {/* VISUAL GALLERY STAGE — FIRST ON MOBILE, LEFT SIDE ON DESKTOP (RTL order-1 -> lg:order-2) */}
+          <div className="lg:col-span-7 order-1 lg:order-2">
+            {/* Compact Mobile Editorial Top Line */}
+            <div className="flex lg:hidden items-center justify-between mb-2.5 text-[11px] text-[#61676E]">
+              <span className="font-bold text-[#141619]">مجموعة GO SMOOTH</span>
+              <span
+                dir="ltr"
+                style={{ fontFamily: 'var(--font-serif-en)' }}
+                className="text-xs italic font-semibold tracking-wider text-[#3F454C]"
               >
-                <div className="w-full h-full rounded-full bg-gradient-to-t from-[#7DE2FF]/50 via-white/35 to-transparent blur-2xl" />
-                <div className="absolute inset-x-6 bottom-0 h-3/4 rounded-full bg-gradient-to-t from-[#F5C16C]/35 via-white/25 to-transparent blur-xl" />
-              </motion.div>
-
-              {/* LAYER 2: Luminous Micro-Sparks Floating Upward During Burst */}
-              <div
-                aria-hidden="true"
-                style={{ top: `${activeItem.mistTopPct}%` }}
-                className="pointer-events-none absolute inset-x-0 z-20"
-              >
-                {isBursting &&
-                  AROMA_SPARKS.map((spark) => (
-                    <motion.span
-                      key={`${activeItem.id}-${spark.id}`}
-                      initial={{ opacity: 0, x: 0, y: 0, scale: 0 }}
-                      animate={{
-                        opacity: [0, 0.9, 0],
-                        x: [0, spark.dx * 0.6, spark.dx],
-                        y: [0, spark.dy * 0.55, spark.dy],
-                        scale: [0, 1.2, 0.3],
-                      }}
-                      transition={{
-                        duration: 2.4,
-                        delay: spark.delay,
-                        repeat: Infinity,
-                        ease: 'easeOut',
-                      }}
-                      style={{
-                        left: spark.left,
-                        width: spark.size,
-                        height: spark.size,
-                      }}
-                      className="absolute rounded-full bg-[#B8F0FF] shadow-[0_0_10px_#38C6F0]"
-                    />
-                  ))}
-              </div>
-
-              {/* LAYER 3A: Back-Depth Botanical Ingredients Behind Bottle (z-10) */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10"
-              >
-                {BURST_INGREDIENTS.filter((i) => i.layer === 'back').map((ing) => (
-                  <motion.div
-                    key={ing.id}
-                    style={{ top: `${activeItem.mistTopPct + 2}%`, left: '50%' }}
-                    initial={false}
-                    animate={
-                      isBursting
-                        ? {
-                            x: ing.x,
-                            y: ing.y,
-                            scale: ing.scale,
-                            rotate: ing.rotateTo,
-                            opacity: 1,
-                          }
-                        : {
-                            x: '-50%',
-                            y: '-50%',
-                            scale: 0.14,
-                            rotate: ing.rotateFrom,
-                            opacity: 0,
-                          }
-                    }
-                    transition={{
-                      duration: isBursting ? 0.95 : 0.72,
-                      delay: isBursting ? ing.delay : 0.04,
-                      ease: LUXURY_EASE,
-                    }}
-                    className={`absolute ${ing.sizeClass}`}
-                  >
-                    <motion.img
-                      src={ing.src}
-                      alt={ing.alt}
-                      draggable={false}
-                      animate={
-                        isBursting
-                          ? { y: ing.floatY, rotate: [-3, 3, -3] }
-                          : { y: 0, rotate: 0 }
-                      }
-                      transition={{
-                        duration: ing.floatDuration,
-                        repeat: Infinity,
-                        repeatType: 'mirror',
-                        ease: 'easeInOut',
-                      }}
-                      className="w-full h-full object-contain mix-blend-screen select-none"
-                    />
-                  </motion.div>
-                ))}
-              </div>
-
-              {/* LAYER 4: The Real Studio Bottle Split into Body + Animated Lifting Cap/Pump */}
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeItem.id}
-                  initial={{ opacity: 0, scale: 0.94, y: 14 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: -12 }}
-                  transition={{ duration: 0.55, ease: LUXURY_EASE }}
-                  className="relative w-full h-full z-20"
-                >
-                  {/* Bottle Body + Wet Obsidian Slate Plinth (Side & Bottom Feathering Only — Zero Top Clip) */}
-                  <img
-                    src={activeItem.heroImage}
-                    alt={activeProduct?.name || activeItem.shortLabel}
-                    draggable={false}
-                    style={{
-                      clipPath: `inset(${activeItem.capCutPct - 0.3}% 0% 0% 0%)`,
-                      maskImage:
-                        'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
-                      WebkitMaskImage:
-                        'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
-                    }}
-                    className="absolute inset-0 w-full h-full object-contain pointer-events-none"
-                  />
-
-                  {/* Soft Bottom Feather So Slate Plinth Melts Into Obsidian Stage */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#050C14] via-[#050C14]/55 to-transparent z-10"
-                  />
-
-                  {/* Bottle Cap / Pump (Smoothly Lifts Upward & Returns Unclipped!) */}
-                  <motion.img
-                    src={activeItem.heroImage}
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    style={{
-                      clipPath: `inset(0% 0% ${100 - activeItem.capCutPct}% 0%)`,
-                      maskImage:
-                        'linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%)',
-                      WebkitMaskImage:
-                        'linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%)',
-                    }}
-                    animate={
-                      isBursting
-                        ? {
-                            y: activeItem.capLiftPx,
-                            scale: 1.03,
-                            rotate: -2,
-                          }
-                        : {
-                            y: 0,
-                            scale: 1,
-                            rotate: 0,
-                          }
-                    }
-                    transition={{
-                      duration: isBursting ? 0.85 : 0.72,
-                      ease: LUXURY_EASE,
-                    }}
-                    className="absolute inset-0 w-full h-full object-contain pointer-events-none z-20"
-                  />
-                </motion.div>
-              </AnimatePresence>
-
-              {/* LAYER 5: Front-Depth Botanical Ingredients Framing Bottle Edges (z-30) */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-30"
-              >
-                {BURST_INGREDIENTS.filter((i) => i.layer === 'front').map((ing) => (
-                  <motion.div
-                    key={ing.id}
-                    style={{ top: `${activeItem.mistTopPct + 2}%`, left: '50%' }}
-                    initial={false}
-                    animate={
-                      isBursting
-                        ? {
-                            x: ing.x,
-                            y: ing.y,
-                            scale: ing.scale,
-                            rotate: ing.rotateTo,
-                            opacity: 1,
-                          }
-                        : {
-                            x: '-50%',
-                            y: '-50%',
-                            scale: 0.14,
-                            rotate: ing.rotateFrom,
-                            opacity: 0,
-                          }
-                    }
-                    transition={{
-                      duration: isBursting ? 0.95 : 0.72,
-                      delay: isBursting ? ing.delay : 0.04,
-                      ease: LUXURY_EASE,
-                    }}
-                    className={`absolute ${ing.sizeClass}`}
-                  >
-                    <motion.img
-                      src={ing.src}
-                      alt={ing.alt}
-                      draggable={false}
-                      animate={
-                        isBursting
-                          ? { y: ing.floatY, rotate: [-3, 3, -3] }
-                          : { y: 0, rotate: 0 }
-                      }
-                      transition={{
-                        duration: ing.floatDuration,
-                        repeat: Infinity,
-                        repeatType: 'mirror',
-                        ease: 'easeInOut',
-                      }}
-                      className="w-full h-full object-contain mix-blend-screen select-none"
-                    />
-                  </motion.div>
-                ))}
-              </div>
-
-              {/* Subtle Interactive Hint Beneath Obsidian Plinth */}
-              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 z-30 text-[10px] font-semibold tracking-wider text-[#7C96AA] opacity-80 group-hover:text-[#7DE2FF] transition-colors whitespace-nowrap">
-                {isBursting ? 'عطر المسك الأبيض · زيوت حريرية · ترطيب نقي' : 'اضغطي على العبوة لاكتشاف المكونات'}
+                N° {activeItem.step} / 0{items.length} · {activeItem.enName}
               </span>
             </div>
 
-            {/* Mobile Horizontal Numbered Bottle Switcher (Compact & Clean) */}
-            <div className="lg:hidden mt-5 flex items-center justify-center gap-2 z-20">
-              {stageItems.map((item, idx) => {
+            <div className="relative flex items-end gap-4 lg:gap-5">
+              {/* PRIMARY FULL-BLEED EDITORIAL PHOTOGRAPH WITH CINEMA CURTAIN REVEAL */}
+              <motion.div
+                style={{ y: prefersReducedMotion ? 0 : mainFrameParallax }}
+                className="relative flex-1 min-w-0"
+              >
+                <motion.div
+                  drag="x"
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.14}
+                  onDragStart={() => setIsPaused(true)}
+                  onDragEnd={(e, info) => {
+                    handleDragEnd(e, info);
+                    setTimeout(() => setIsPaused(false), 2000);
+                  }}
+                  className="relative aspect-[4/4.35] sm:aspect-[4/4.6] lg:aspect-[4/4.7] w-full overflow-hidden rounded-2xl bg-[#E9E4DB] select-none cursor-grab active:cursor-grabbing shadow-[0_24px_60px_-34px_rgba(20,22,25,0.28)]"
+                >
+                  {/* Base Layer: Outgoing Photograph Gently Receding Underneath (Zero White Flash) */}
+                  <motion.img
+                    key={`prev-${previousItem.id}-${transitionId}`}
+                    src={previousItem.image}
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    initial={{ scale: 1, opacity: 1 }}
+                    animate={{
+                      scale: transitionId > 0 && !prefersReducedMotion ? 0.96 : 1,
+                      opacity: transitionId > 0 ? 0.85 : 1,
+                    }}
+                    transition={{ duration: 0.85, ease: CURTAIN_EASE }}
+                    className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
+                  />
+
+                  {/* Foreground Layer: Incoming Photograph Sweeping Cleanly Over Full Frame + Optical De-Zoom */}
+                  <motion.div
+                    key={`curr-${activeItem.id}-${transitionId}`}
+                    initial={
+                      transitionId === 0 || prefersReducedMotion
+                        ? { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }
+                        : { clipPath: curtainInitialClip, opacity: 1 }
+                    }
+                    animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
+                    transition={{ duration: 0.88, ease: CURTAIN_EASE }}
+                    className="absolute inset-0 overflow-hidden"
+                  >
+                    <motion.img
+                      src={activeItem.image}
+                      alt={activeProduct?.name || activeItem.arabicTitle}
+                      draggable={false}
+                      initial={
+                        prefersReducedMotion
+                          ? { scale: 1 }
+                          : {
+                              scale: transitionId === 0 ? 1.07 : 1.13,
+                              x: transitionId === 0 ? 0 : direction >= 0 ? -18 : 18,
+                            }
+                      }
+                      animate={{ scale: 1, x: 0 }}
+                      transition={{ duration: 1.15, ease: EDITORIAL_EASE }}
+                      className="w-full h-full object-cover object-center pointer-events-none"
+                    />
+                  </motion.div>
+
+                  {/* Subtle Bottom Photographic Legibility Scrim (Very Soft, Natural) */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#141619]/55 via-[#141619]/15 to-transparent"
+                  />
+
+                  {/* Top-Right Minimal Gallery Number Stamp */}
+                  <div className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 z-10 flex items-center gap-2 rounded-full bg-[#F4F1EB]/90 backdrop-blur-sm px-3 py-1 text-[11px] font-bold text-[#141619] border border-white/60">
+                    <span dir="ltr" className="font-extrabold tracking-widest text-[#008BB8]">
+                      N° {activeItem.step}
+                    </span>
+                    <span className="text-[#B8B1A5]">|</span>
+                    <span>{sizeValue}</span>
+                  </div>
+
+                  {/* Bottom Bar Inside Photo: Step Caption + Clean Tactile Prev/Next Controls */}
+                  <div className="absolute inset-x-3.5 bottom-3.5 sm:inset-x-5 sm:bottom-5 z-10 flex items-end justify-between gap-3">
+                    <div className="min-w-0 text-white">
+                      <AnimatePresence mode="wait">
+                        <motion.div
+                          key={`cap-${activeItem.id}`}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.38, ease: EDITORIAL_EASE }}
+                        >
+                          <p
+                            dir="ltr"
+                            style={{ fontFamily: 'var(--font-serif-en)' }}
+                            className="text-sm sm:text-base italic text-white/90 tracking-wide"
+                          >
+                            {activeItem.enName}
+                          </p>
+                          <p className="text-[11px] sm:text-xs font-semibold text-white/85 truncate">
+                            {activeItem.meta}
+                          </p>
+                        </motion.div>
+                      </AnimatePresence>
+                    </div>
+
+                    {/* Minimal Architectural Arrow Controls */}
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleStepDelta(-1)}
+                        aria-label="المنتج السابق"
+                        className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F4F1EB]/92 hover:bg-white text-[#141619] flex items-center justify-center transition-transform active:scale-92 shadow-sm"
+                      >
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStepDelta(1)}
+                        aria-label="المنتج التالي"
+                        className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#141619]/88 hover:bg-[#141619] text-[#F4F1EB] flex items-center justify-center transition-transform active:scale-92 shadow-sm"
+                      >
+                        <ArrowLeft className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+
+              {/* SECONDARY PEEKING NEXT-PRODUCT EDITORIAL CARD (Desktop & Tablet — Clickable Preview!) */}
+              <motion.button
+                type="button"
+                onClick={() => handleStepDelta(1)}
+                style={{ y: prefersReducedMotion ? 0 : peekCardParallax }}
+                whileHover={prefersReducedMotion ? undefined : { y: -6 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
+                aria-label={`الانتقال إلى ${nextItem.shortLabel}`}
+                className="hidden sm:flex flex-col text-right w-[132px] lg:w-[164px] shrink-0 group focus:outline-none"
+              >
+                <div className="relative w-full aspect-[3/4] overflow-hidden rounded-xl bg-[#E7E1D7] border border-[#DDD7CB] shadow-[0_16px_36px_-22px_rgba(20,22,25,0.25)]">
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={`peek-${nextItem.id}`}
+                      src={nextItem.image}
+                      alt={nextItem.shortLabel}
+                      draggable={false}
+                      initial={{ opacity: 0, scale: 1.08 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-106"
+                    />
+                  </AnimatePresence>
+                  <div className="absolute inset-0 bg-[#141619]/10 group-hover:bg-transparent transition-colors duration-300" />
+                  <span
+                    dir="ltr"
+                    className="absolute top-2.5 right-2.5 rounded-full bg-[#F4F1EB]/92 px-2 py-0.5 text-[10px] font-extrabold tracking-widest text-[#141619]"
+                  >
+                    {nextItem.step}
+                  </span>
+                </div>
+
+                <div className="mt-2.5 flex items-center justify-between gap-2 px-0.5">
+                  <div className="min-w-0">
+                    <span className="block text-[10px] font-semibold text-[#787F87]">
+                      الخطوة التالية
+                    </span>
+                    <span className="block text-xs font-extrabold text-[#141619] group-hover:text-[#008BB8] transition-colors truncate">
+                      {nextItem.shortLabel}
+                    </span>
+                  </div>
+                  <ArrowLeft className="w-3.5 h-3.5 text-[#787F87] group-hover:text-[#008BB8] group-hover:-translate-x-1 transition-all shrink-0" />
+                </div>
+              </motion.button>
+            </div>
+
+            {/* MOBILE CLEAN ARCHITECTURAL 4-STEP SWITCHER (All 4 Products Including حمام الكريم on 1 Row) */}
+            <div className="lg:hidden mt-3.5">
+              <div className="grid grid-cols-4 border-b border-[#DCD6CA]">
+                {items.map((item, idx) => {
+                  const isActive = idx === activeIdx;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => selectStep(idx)}
+                      className={`relative pb-2.5 pt-1 px-0.5 text-center transition-colors focus:outline-none ${
+                        isActive ? 'text-[#141619]' : 'text-[#7A8087] hover:text-[#141619]'
+                      }`}
+                    >
+                      <span
+                        dir="ltr"
+                        className={`block text-[10px] font-bold tracking-widest ${
+                          isActive ? 'text-[#008BB8]' : 'text-[#9A9FA6]'
+                        }`}
+                      >
+                        {item.step}
+                      </span>
+                      <span className="block mt-0.5 text-[11px] sm:text-xs font-extrabold whitespace-nowrap leading-tight">
+                        {item.shortLabel}
+                      </span>
+
+                      {isActive && (
+                        <motion.span
+                          layoutId="mobileEditorialRule"
+                          transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
+                          className="absolute bottom-[-1px] inset-x-1 h-[2px] bg-[#141619]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Quiet Progress Hairline Beneath Mobile Bar */}
+              <div className="h-[1px] w-full bg-transparent overflow-hidden">
+                {!isPaused && !prefersReducedMotion && (
+                  <motion.div
+                    key={`mob-progress-${activeIdx}`}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: AUTO_ADVANCE_MS / 1000, ease: 'linear' }}
+                    style={{ transformOrigin: 'right' }}
+                    className="h-full w-full bg-[#008BB8]/55"
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* EDITORIAL COPY, 4-STEP CHAPTER INDEX & ACTIONS — RIGHT SIDE ON DESKTOP */}
+          <div className="lg:col-span-5 order-2 lg:order-1 flex flex-col justify-between text-right">
+            {/* Editorial Headline with Masked Reveal */}
+            <div>
+              <div className="overflow-hidden">
+                <motion.p
+                  initial={{ y: '100%', opacity: 0 }}
+                  animate={{ y: '0%', opacity: 1 }}
+                  transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
+                  className="hidden lg:block text-xs font-bold tracking-wide text-[#008BB8] mb-3"
+                >
+                  {activeItem.ritualRole}
+                </motion.p>
+              </div>
+
+              <h1 className="text-[24px] sm:text-3xl lg:text-[42px] xl:text-[46px] font-extrabold text-[#141619] leading-[1.2] tracking-tight">
+                <span className="block overflow-hidden">
+                  <motion.span
+                    initial={{ y: '100%' }}
+                    animate={{ y: '0%' }}
+                    transition={{ duration: 0.75, ease: EDITORIAL_EASE }}
+                    className="block"
+                  >
+                    روتين الحرير،
+                  </motion.span>
+                </span>
+                <span className="block overflow-hidden mt-0.5">
+                  <motion.span
+                    initial={{ y: '100%' }}
+                    animate={{ y: '0%' }}
+                    transition={{ duration: 0.75, delay: 0.08, ease: EDITORIAL_EASE }}
+                    className="block text-[#4A535C] font-bold"
+                  >
+                    بلمسة المسك الأبيض.
+                  </motion.span>
+                </span>
+              </h1>
+            </div>
+
+            {/* Active Product Details (Mobile & Desktop Smooth Cross-Fade) */}
+            <div className="mt-3 sm:mt-4 lg:mt-5">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`info-${activeItem.id}`}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.36, ease: EDITORIAL_EASE }}
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 className="text-base sm:text-lg lg:text-xl font-extrabold text-[#141619]">
+                      {activeProduct?.name || activeItem.arabicTitle}
+                    </h2>
+
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-lg sm:text-xl font-extrabold text-[#141619]">
+                        {formatCurrency(priceValue)}
+                      </span>
+                      {oldPriceValue && oldPriceValue > priceValue && (
+                        <span className="text-xs sm:text-sm text-[#8F959C] line-through">
+                          {formatCurrency(oldPriceValue)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <p className="mt-1.5 text-xs sm:text-sm text-[#575E66] leading-[1.85]">
+                    {activeItem.tagline}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* DESKTOP INTERACTIVE 4-STEP EDITORIAL CHAPTER INDEX (Aesop / Byredo Feel) */}
+            <div className="hidden lg:block mt-6 border-t border-[#DCD6CA]">
+              {items.map((item, idx) => {
                 const isActive = idx === activeIdx;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => handleSelectBottle(idx)}
-                    className={`relative rounded-full px-3.5 py-1.5 text-xs font-bold transition-all flex items-center gap-1.5 ${
-                      isActive
-                        ? 'bg-white text-[#050C14] shadow-md'
-                        : 'bg-white/8 text-[#A3B9C9] border border-white/12 hover:bg-white/15'
-                    }`}
+                    onClick={() => selectStep(idx)}
+                    className="group relative w-full text-right py-3 border-b border-[#DCD6CA] focus:outline-none transition-colors"
                   >
-                    <span dir="ltr" className="text-[10px] font-black opacity-75">
-                      {item.step}
-                    </span>
-                    <span>{item.shortLabel}</span>
+                    {/* Crisp Progress Hairline Along Top of Active Chapter */}
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-[-1px] inset-x-0 h-[1.5px] bg-[#141619]/15 overflow-hidden"
+                      >
+                        {!isPaused && !prefersReducedMotion ? (
+                          <motion.span
+                            key={`desk-rule-${activeIdx}`}
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: 1 }}
+                            transition={{ duration: AUTO_ADVANCE_MS / 1000, ease: 'linear' }}
+                            style={{ transformOrigin: 'right' }}
+                            className="block h-full w-full bg-[#141619]"
+                          />
+                        ) : (
+                          <span className="block h-full w-full bg-[#141619]" />
+                        )}
+                      </span>
+                    )}
+
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span
+                          dir="ltr"
+                          className={`text-xs font-extrabold tracking-widest transition-colors ${
+                            isActive
+                              ? 'text-[#008BB8]'
+                              : 'text-[#969BA2] group-hover:text-[#141619]'
+                          }`}
+                        >
+                          {item.step}
+                        </span>
+                        <span
+                          className={`text-sm font-extrabold transition-colors ${
+                            isActive
+                              ? 'text-[#141619]'
+                              : 'text-[#61676E] group-hover:text-[#141619]'
+                          }`}
+                        >
+                          {item.shortLabel}
+                        </span>
+                        <span
+                          dir="ltr"
+                          style={{ fontFamily: 'var(--font-serif-en)' }}
+                          className={`text-sm italic transition-colors ${
+                            isActive ? 'text-[#5A6169]' : 'text-[#A3A8AE]'
+                          }`}
+                        >
+                          {item.enName}
+                        </span>
+                      </div>
+
+                      <span className="text-[11px] font-semibold text-[#7A8087] shrink-0">
+                        {item.product?.size || item.fallbackSize}
+                      </span>
+                    </div>
                   </button>
                 );
               })}
             </div>
-          </div>
 
-          {/* LEFT EDGE VERTICAL NUMBERED RAIL (Desktop — Identical Feel to Reference Video's 01 / 02 / 03 Rail) */}
-          <div className="hidden lg:flex lg:col-span-2 order-3 flex-col items-end justify-center gap-5 z-20">
-            {stageItems.map((item, idx) => {
-              const isActive = idx === activeIdx;
-              return (
+            {/* CLEAN ARCHITECTURAL CTAs (Zero Neon Shadows, Pure Tactile Matte Ink) */}
+            <div className="mt-5 sm:mt-6 flex items-center gap-2.5 sm:gap-3">
+              {activeProduct && (
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => handleSelectBottle(idx)}
-                  className="group flex items-center gap-3 text-left focus:outline-none py-1"
+                  onClick={() => handleQuickAdd(activeProduct)}
+                  disabled={activeProduct.stock <= 0}
+                  className="group relative flex-1 sm:flex-initial overflow-hidden min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full bg-[#141619] text-[#F4F1EB] px-5 sm:px-7 py-3 text-xs sm:text-sm font-bold transition-transform active:scale-[0.98] disabled:opacity-40"
                 >
-                  <div className="text-left">
-                    <span
-                      className={`block text-xs font-extrabold transition-colors ${
-                        isActive ? 'text-white' : 'text-[#5C7284] group-hover:text-[#A8C2D4]'
-                      }`}
-                    >
-                      {item.shortLabel}
-                    </span>
-                  </div>
-
+                  {/* Smooth Directional Ink-to-Ocean Hover Curtain */}
                   <span
-                    className={`h-[1.5px] transition-all duration-300 ${
-                      isActive
-                        ? 'w-8 bg-[#38C6F0]'
-                        : 'w-4 bg-white/20 group-hover:w-6 group-hover:bg-white/50'
-                    }`}
+                    aria-hidden="true"
+                    className="absolute inset-0 translate-y-full group-hover:translate-y-0 bg-[#0084B0] transition-transform duration-400 ease-out"
                   />
-
-                  <span
-                    dir="ltr"
-                    className={`text-sm font-black tracking-widest transition-colors ${
-                      isActive ? 'text-[#5CD8FA]' : 'text-[#4F6475] group-hover:text-white'
-                    }`}
-                  >
-                    {item.step}
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    {justAddedId === activeProduct.id ? (
+                      <>
+                        <Check className="w-4 h-4" />
+                        <span>تمت الإضافة للحقيبة</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag className="w-4 h-4" />
+                        <span>أضيفي للطلب</span>
+                      </>
+                    )}
                   </span>
                 </button>
-              );
-            })}
+              )}
+
+              <button
+                type="button"
+                onClick={onOrderRoutine}
+                className="flex-1 sm:flex-initial min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-full bg-transparent hover:bg-[#141619]/5 text-[#141619] border border-[#141619]/25 hover:border-[#141619] px-4 sm:px-6 py-3 text-xs sm:text-sm font-bold transition-colors active:scale-[0.98]"
+              >
+                <span>المجموعة الكاملة</span>
+              </button>
+            </div>
+
+            {/* Minimal Editorial Secondary Links */}
+            <div className="mt-3.5 sm:mt-4 flex items-center justify-center lg:justify-start gap-4 text-[11px] sm:text-xs font-bold text-[#61676E]">
+              {activeProduct && (
+                <button
+                  type="button"
+                  onClick={() => onQuickInspect?.(activeProduct)}
+                  className="inline-flex items-center gap-1.5 hover:text-[#141619] transition-colors"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>مكونات وطريقة الاستخدام</span>
+                </button>
+              )}
+              <span className="text-[#CFC9BE]">|</span>
+              <button
+                type="button"
+                onClick={onExploreProducts}
+                className="inline-flex items-center gap-1 hover:text-[#141619] transition-colors"
+              >
+                <span>تصفّح كل المنتجات</span>
+                <ArrowDownLeft className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-
-      {/* Signature Two-Tone Piovera Cyan Bottle-Wave Divider Flowing Into Kinetic Strip */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 inset-x-0 overflow-hidden leading-none z-20"
-      >
-        <svg
-          viewBox="0 0 1440 72"
-          preserveAspectRatio="none"
-          className="w-full h-8 sm:h-12 block"
-        >
-          <path
-            d="M0,38 C320,72 620,6 980,36 C1210,56 1350,42 1440,28 L1440,72 L0,72 Z"
-            fill="#38C6F0"
-            fillOpacity="0.32"
-          />
-          <path
-            d="M0,48 C360,18 760,72 1140,42 C1290,30 1380,38 1440,44 L1440,72 L0,72 Z"
-            fill="#0B1622"
-          />
-        </svg>
       </div>
     </section>
   );
