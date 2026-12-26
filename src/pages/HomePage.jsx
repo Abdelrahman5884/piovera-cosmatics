@@ -24,7 +24,7 @@ import { SEED_BUNDLES } from '../data/seedData';
 
 export default function HomePage() {
   const { approvedProducts, visibleCategories } = useStore();
-  const { addItem, addBundle } = useCart();
+  const { addItem, addBundle, itemCount } = useCart();
 
   const [activeCategory, setActiveCategory] = useState('all');
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -49,7 +49,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6FAFD] pb-20 sm:pb-0">
+    <div className={`min-h-screen flex flex-col bg-[#F6FAFD] ${itemCount > 0 ? 'pb-20 sm:pb-0' : ''}`}>
       <BrandIntroOverlay />
       <ScrollProgressBar />
       <StoreNavbar />
@@ -72,10 +72,10 @@ export default function HomePage() {
         {/* Products Catalog with Bold 3D Reveal & Layout Morph Filtering */}
         <section
           id="products"
-          className="py-12 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+          className="py-8 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
         >
-          <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
+          <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
+            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A]">
               المنتجات
             </h2>
             <CategoryFilter
@@ -86,7 +86,7 @@ export default function HomePage() {
           </ScrollReveal>
 
           {filteredProducts.length === 0 ? (
-            <div className="mt-10 rounded-2xl border border-[#E2E8F0] bg-white p-10 text-center">
+            <div className="mt-6 sm:mt-10 rounded-2xl border border-[#E2E8F0] bg-white p-8 sm:p-10 text-center">
               <p className="text-sm font-bold text-[#0F172A]">
                 لا توجد منتجات ضمن هذا التصنيف حالياً
               </p>
@@ -101,7 +101,7 @@ export default function HomePage() {
           ) : (
             <motion.div
               layout
-              className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6"
+              className="mt-5 sm:mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6"
             >
               <AnimatePresence mode="popLayout">
                 {filteredProducts.map((product, idx) => (
@@ -136,7 +136,7 @@ export default function HomePage() {
       />
 
       <CartDrawer />
-      <MobileCartBar onOrderRoutine={handleOrderRoyalRoutine} />
+      <MobileCartBar />
     </div>
   );
 }

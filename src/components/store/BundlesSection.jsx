@@ -7,15 +7,15 @@ import { calcDiscountPercent, formatCurrency } from '../../utils/formatters';
 
 export default function BundlesSection({ onAddBundle }) {
   return (
-    <section id="bundles" className="py-12 sm:py-20 bg-white border-y border-[#DCEBF2]">
+    <section id="bundles" className="py-8 sm:py-20 bg-white border-y border-[#DCEBF2]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#111111]">
+          <h2 className="text-xl sm:text-3xl font-extrabold text-[#111111]">
             الباقات والعروض
           </h2>
         </ScrollReveal>
 
-        <div className="mt-8 grid lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+        <div className="mt-5 sm:mt-8 grid lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
           {SEED_BUNDLES.map((bundle, idx) => {
             const savings = bundle.oldPrice - bundle.price;
             const discountPct = calcDiscountPercent(bundle.price, bundle.oldPrice);
@@ -36,15 +36,15 @@ export default function BundlesSection({ onAddBundle }) {
                         </span>
                       </div>
 
-                      <div className="lg:col-span-6 p-5 sm:p-8 lg:p-10">
-                        <span className="inline-block text-[11px] font-extrabold tracking-[0.2em] uppercase text-[#38C6F0] mb-2" dir="ltr">
+                      <div className="lg:col-span-6 p-4 sm:p-8 lg:p-10">
+                        <span className="inline-block text-[10px] sm:text-[11px] font-extrabold tracking-[0.2em] uppercase text-[#38C6F0] mb-1.5 sm:mb-2" dir="ltr">
                           COMPLETE 4-STEP ROUTINE
                         </span>
-                        <h3 className="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+                        <h3 className="text-lg sm:text-2xl font-extrabold text-white leading-snug">
                           {bundle.name}
                         </h3>
 
-                        <ul className="mt-4 grid sm:grid-cols-2 gap-2 text-xs sm:text-sm text-[#D6E8F2]">
+                        <ul className="mt-3 sm:mt-4 grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 text-xs sm:text-sm text-[#D6E8F2]">
                           {[
                             'شامبو الشعر GO SMOOTH (500 مل)',
                             'بلسم الشعر GO SMOOTH (500 مل)',
@@ -94,32 +94,32 @@ export default function BundlesSection({ onAddBundle }) {
 
             return (
               <ScrollReveal key={bundle.id} delay={idx * 0.08} className="lg:col-span-6 flex">
-                <div className="flex flex-col sm:flex-row w-full overflow-hidden rounded-2xl sm:rounded-3xl bg-[#F6FAFD] border border-[#DCEBF2] hover:border-[#00B2E3]/50 transition-colors">
-                  <div className="sm:w-44 aspect-[16/10] sm:aspect-auto shrink-0 relative bg-white">
+                <div className="flex flex-row w-full overflow-hidden rounded-2xl sm:rounded-3xl bg-[#F6FAFD] border border-[#DCEBF2] hover:border-[#00B2E3]/50 transition-colors">
+                  <div className="w-28 sm:w-44 shrink-0 relative bg-white">
                     <img
                       src={bundle.image}
                       alt={bundle.name}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute top-3 right-3">
+                    <div className="absolute top-2 right-2 sm:top-3 sm:right-3">
                       <Badge tone="gold">{bundle.badge}</Badge>
                     </div>
                   </div>
-                  <div className="p-4 sm:p-5 flex flex-col flex-1 justify-between">
+                  <div className="p-3 sm:p-5 flex flex-col flex-1 justify-between min-w-0">
                     <div>
-                      <h3 className="text-base sm:text-lg font-extrabold text-[#111111] leading-snug">
+                      <h3 className="text-sm sm:text-lg font-extrabold text-[#111111] leading-snug">
                         {bundle.name}
                       </h3>
-                      <p className="mt-1.5 text-xs text-[#475569] leading-relaxed">
+                      <p className="mt-1 text-[11px] sm:text-xs text-[#475569] leading-relaxed line-clamp-2">
                         {bundle.subtitle}
                       </p>
                     </div>
-                    <div className="mt-4 pt-3.5 border-t border-[#DCEBF2] flex items-center justify-between gap-3">
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-lg font-extrabold text-[#111111]">
+                    <div className="mt-3 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-[#DCEBF2] flex items-center justify-between gap-2">
+                      <div className="flex items-baseline gap-1.5 sm:gap-2">
+                        <span className="text-base sm:text-lg font-extrabold text-[#111111]">
                           {formatCurrency(bundle.price)}
                         </span>
-                        <span className="text-xs text-[#94A3B8] line-through">
+                        <span className="text-[11px] sm:text-xs text-[#94A3B8] line-through">
                           {formatCurrency(bundle.oldPrice)}
                         </span>
                       </div>
@@ -127,10 +127,10 @@ export default function BundlesSection({ onAddBundle }) {
                         variant="primary"
                         size="sm"
                         onClick={() => onAddBundle(bundle)}
-                        className="min-h-[40px]"
+                        className="min-h-[36px] sm:min-h-[40px] px-3 text-xs shrink-0"
                       >
                         <ShoppingBag className="w-3.5 h-3.5 text-[#38C6F0]" />
-                        <span>أضيفي الباقة</span>
+                        <span>أضيفي</span>
                       </Button>
                     </div>
                   </div>

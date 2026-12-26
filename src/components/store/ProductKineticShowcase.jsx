@@ -14,7 +14,7 @@ export default function ProductKineticShowcase({ products = [], onSelectProduct 
   return (
     <section
       aria-label="استعراض متحرك للمنتجات"
-      className="relative py-7 sm:py-9 bg-[#0B1622] border-b border-[#00B2E3]/30 overflow-hidden"
+      className="relative py-4 sm:py-9 bg-[#0B1622] border-b border-[#00B2E3]/30 overflow-hidden"
     >
       <div
         aria-hidden="true"
@@ -45,9 +45,9 @@ export default function ProductKineticShowcase({ products = [], onSelectProduct 
                 }}
                 whileHover={{ scale: 1.05, y: -6 }}
                 whileTap={{ scale: 0.97 }}
-                className="group relative shrink-0 w-[245px] sm:w-[275px] rounded-2xl bg-[#132234] hover:bg-[#192C42] border border-white/12 hover:border-[#38C6F0]/70 p-3 text-right transition-all flex items-center gap-3.5 shadow-lg"
+                className="group relative shrink-0 w-[205px] sm:w-[275px] rounded-xl sm:rounded-2xl bg-[#132234] hover:bg-[#192C42] border border-white/12 hover:border-[#38C6F0]/70 p-2.5 sm:p-3 text-right transition-all flex items-center gap-2.5 sm:gap-3.5 shadow-lg"
               >
-                <div className="relative w-18 h-20 sm:w-20 sm:h-22 rounded-xl overflow-hidden bg-white shrink-0 border border-white/15">
+                <div className="relative w-14 h-16 sm:w-20 sm:h-22 rounded-lg sm:rounded-xl overflow-hidden bg-white shrink-0 border border-white/15">
                   <img
                     src={product.image}
                     alt={product.name}

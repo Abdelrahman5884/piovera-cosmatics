@@ -79,7 +79,7 @@ function GiftBoxGraphic({ phase, size = 'lg', onClick }) {
   const uid = useId().replace(/:/g, '');
   const isOpening = phase === 'opening';
   const isOpened = phase === 'opened';
-  const dim = size === 'sm' ? 'w-24 h-24' : 'w-40 h-40 sm:w-44 sm:h-44';
+  const dim = size === 'sm' ? 'w-16 h-16 sm:w-24 sm:h-24' : 'w-36 h-36 sm:w-44 sm:h-44';
 
   return (
     <motion.button
@@ -319,52 +319,52 @@ export default function GiftCouponBox() {
   return (
     <>
       {/* 1. Inline Luxury Gift Box Section on Homepage */}
-      <section className="py-6 sm:py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-4 sm:py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#0B1622] via-[#0F2233] to-[#0B1622] border border-[#00B2E3]/35 px-5 py-6 sm:px-8 sm:py-8 text-white luxury-shadow">
+          <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-l from-[#0B1622] via-[#0F2233] to-[#0B1622] border border-[#00B2E3]/35 px-4 py-5 sm:px-8 sm:py-8 text-white luxury-shadow">
             {/* Soft Ambient Glows */}
             <div className="pointer-events-none absolute -top-24 -left-24 w-64 h-64 rounded-full bg-[#00B2E3]/20 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 -right-24 w-64 h-64 rounded-full bg-[#38C6F0]/15 blur-3xl" />
 
-            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-              <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-right">
+            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
+              <div className="flex flex-row items-center gap-3.5 sm:gap-5 text-right w-full md:w-auto">
                 <div className="shrink-0">
                   <GiftBoxGraphic
-                    phase={reward ? 'closed' : 'closed'}
+                    phase="closed"
                     size="sm"
                     onClick={handleOpenModal}
                   />
                 </div>
 
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00B2E3]/15 border border-[#38C6F0]/35 px-3 py-1 text-[11px] font-extrabold text-[#38C6F0]">
-                    <Sparkles className="w-3.5 h-3.5" />
+                <div className="min-w-0 flex-1">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#00B2E3]/15 border border-[#38C6F0]/35 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold text-[#38C6F0]">
+                    <Sparkles className="w-3 h-3" />
                     <span>{reward ? 'هديتكِ جاهزة للاستخدام' : 'هدية مفاجئة من PIOVERA'}</span>
                   </span>
 
                   {reward ? (
                     <>
-                      <h3 className="mt-2.5 text-xl sm:text-2xl font-extrabold text-white">
-                        مبروك! حصلتِ على خصم{' '}
+                      <h3 className="mt-1.5 sm:mt-2.5 text-base sm:text-2xl font-extrabold text-white leading-snug">
+                        مبروك! خصم{' '}
                         <span className="text-[#38C6F0]">{reward.percent}%</span> بكود{' '}
                         <span
                           dir="ltr"
-                          className="inline-block rounded-lg bg-white/10 px-2 py-0.5 text-base font-mono tracking-wider text-[#38C6F0]"
+                          className="inline-block rounded-lg bg-white/10 px-2 py-0.5 text-xs sm:text-base font-mono tracking-wider text-[#38C6F0]"
                         >
                           {reward.code}
                         </span>
                       </h3>
-                      <p className="mt-1 text-xs sm:text-sm text-[#B8D4E6]">
-                        {reward.subtitle} — سيُطبق الخصم تلقائياً عند إتمام الطلب.
+                      <p className="mt-1 text-[11px] sm:text-sm text-[#B8D4E6] leading-relaxed">
+                        {reward.subtitle}
                       </p>
                     </>
                   ) : (
                     <>
-                      <h3 className="mt-2.5 text-xl sm:text-2xl font-extrabold text-white">
-                        افتحي صندوق الهدية واكتشفي خصمكِ الفوري!
+                      <h3 className="mt-1.5 sm:mt-2.5 text-base sm:text-2xl font-extrabold text-white leading-snug">
+                        افتحي صندوق الهدية واكتشفي خصمكِ!
                       </h3>
-                      <p className="mt-1 text-xs sm:text-sm text-[#B8D4E6]">
-                        اضغطي على بوكس الهدايا لتحصلي على كوبون خصم مفاجئ يصل حتى{' '}
+                      <p className="mt-1 text-[11px] sm:text-sm text-[#B8D4E6] leading-relaxed">
+                        كوبون خصم مفاجئ يصل حتى{' '}
                         <span className="font-extrabold text-[#38C6F0]">25%</span> على طلبكِ الآن.
                       </p>
                     </>
@@ -372,32 +372,32 @@ export default function GiftCouponBox() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0 w-full md:w-auto">
+              <div className="flex items-center justify-center gap-2 sm:gap-2.5 shrink-0 w-full md:w-auto">
                 {reward ? (
                   <>
                     <Button
                       variant="gold"
-                      size="lg"
+                      size="md"
                       onClick={handleApplyAndShop}
-                      className="w-full sm:w-auto"
+                      className="flex-1 sm:flex-initial"
                     >
                       <Tag className="w-4 h-4" />
-                      <span>{itemCount > 0 ? 'تطبيق الخصم في السلة' : 'استخدمي الخصم الآن'}</span>
+                      <span>{itemCount > 0 ? 'تطبيق الخصم' : 'استخدمي الخصم'}</span>
                     </Button>
                     <button
                       type="button"
                       onClick={handleCopy}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/8 hover:bg-white/15 px-5 py-3 text-sm font-bold text-white transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/8 hover:bg-white/15 px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition-colors shrink-0"
                     >
                       {copied ? (
                         <>
-                          <Check className="w-4 h-4 text-[#38C6F0]" />
+                          <Check className="w-3.5 h-3.5 text-[#38C6F0]" />
                           <span>تم النسخ</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-4 h-4 text-[#38C6F0]" />
-                          <span>نسخ الكود</span>
+                          <Copy className="w-3.5 h-3.5 text-[#38C6F0]" />
+                          <span>نسخ</span>
                         </>
                       )}
                     </button>
@@ -405,7 +405,7 @@ export default function GiftCouponBox() {
                 ) : (
                   <Button
                     variant="gold"
-                    size="lg"
+                    size="md"
                     onClick={handleOpenModal}
                     className="w-full sm:w-auto shadow-[0_10px_30px_-8px_rgba(0,178,227,0.75)]"
                   >
@@ -419,7 +419,7 @@ export default function GiftCouponBox() {
         </ScrollReveal>
       </section>
 
-      {/* 2. Floating Gift Box Launcher Button */}
+      {/* 2. Compact Floating Gift Box Launcher Button */}
       {!isCartOpen && (
         <motion.button
           type="button"
@@ -428,7 +428,9 @@ export default function GiftCouponBox() {
           animate={{ scale: 1, opacity: 1 }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className="fixed bottom-20 sm:bottom-6 left-4 sm:left-6 z-40 inline-flex items-center gap-2.5 rounded-full bg-[#0B1622] text-white border border-[#38C6F0]/55 pl-4 pr-3 py-2.5 shadow-[0_14px_34px_-6px_rgba(0,178,227,0.55)] hover:border-[#38C6F0] transition-colors"
+          className={`fixed left-3.5 sm:left-6 z-40 inline-flex items-center gap-1.5 sm:gap-2.5 rounded-full bg-[#0B1622]/95 backdrop-blur-md text-white border border-[#38C6F0]/50 p-1.5 sm:pl-4 sm:pr-2.5 sm:py-2 shadow-[0_10px_26px_-6px_rgba(0,178,227,0.5)] hover:border-[#38C6F0] transition-all ${
+            itemCount > 0 ? 'bottom-[74px] sm:bottom-6' : 'bottom-4 sm:bottom-6'
+          }`}
           aria-label="صندوق هدية الخصم"
         >
           <motion.span
@@ -440,18 +442,18 @@ export default function GiftCouponBox() {
             transition={{
               duration: 1.4,
               repeat: Infinity,
-              repeatDelay: 2.2,
+              repeatDelay: 2.6,
               ease: 'easeInOut',
             }}
-            className="w-9 h-9 rounded-full bg-gradient-to-br from-[#38C6F0] to-[#008BB8] text-white flex items-center justify-center shadow-inner relative"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-[#38C6F0] to-[#008BB8] text-white flex items-center justify-center shadow-inner relative shrink-0"
           >
             <Gift className="w-4 h-4" />
             {!reward && (
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#FDE68A] ring-2 ring-[#0B1622] animate-pulse" />
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#FDE68A] ring-2 ring-[#0B1622] animate-pulse" />
             )}
           </motion.span>
-          <span className="text-xs font-extrabold whitespace-nowrap">
-            {reward ? `خصمكِ ${reward.percent}%` : 'افتحي هديتكِ'}
+          <span className="text-[11px] sm:text-xs font-extrabold whitespace-nowrap pl-1.5 sm:pl-0">
+            {reward ? `${reward.percent}%` : 'هديتكِ'}
           </span>
         </motion.button>
       )}

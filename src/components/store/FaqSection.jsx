@@ -9,15 +9,15 @@ export default function FaqSection() {
   const [openId, setOpenId] = useState(SEED_FAQS[0]?.id || null);
 
   return (
-    <section id="faq" className="py-12 sm:py-20 bg-[#F6FAFD]">
+    <section id="faq" className="py-8 sm:py-20 bg-[#F6FAFD]">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
+          <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A]">
             الأسئلة الشائعة
           </h2>
         </ScrollReveal>
 
-        <div className="mt-7 space-y-3">
+        <div className="mt-5 sm:mt-7 space-y-2.5 sm:space-y-3">
           {SEED_FAQS.map((faq, idx) => {
             const isOpen = openId === faq.id;
             return (

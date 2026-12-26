@@ -18,8 +18,8 @@ export default function StoreFooter() {
 
   return (
     <footer className="bg-[#0B1622] text-[#DCEAF2] border-t-2 border-[#00B2E3]/45">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10 sm:pt-16 sm:pb-12">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8 sm:pt-16 sm:pb-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-7 sm:gap-10 lg:gap-12">
           {/* Column 1: Prominent Brand Logo & Socials */}
           <div className="md:col-span-5 space-y-5">
             <BrandLogo variant="light" size="lg" animated={false} />
@@ -130,7 +130,7 @@ export default function StoreFooter() {
         </div>
 
         {/* Bottom Legal & Payment Strip */}
-        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8097AD]">
+        <div className="mt-8 sm:mt-12 pt-5 sm:pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-[#8097AD]">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-2">
             <span>© {new Date().getFullYear()} Piovera — GO SMOOTH Hair Care</span>
             <span className="hidden sm:inline text-white/20">|</span>

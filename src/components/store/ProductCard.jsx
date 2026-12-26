@@ -100,7 +100,7 @@ export default function ProductCard({
         </div>
 
         {/* Clean Studio Bottle Frame */}
-        <div className="relative aspect-[4/4] sm:aspect-[4/5] overflow-hidden bg-[#F2F8FB]">
+        <div className="relative aspect-square sm:aspect-[4/5] overflow-hidden bg-[#F2F8FB]">
           <motion.img
             src={product.image}
             alt={product.name}
@@ -150,33 +150,33 @@ export default function ProductCard({
         </div>
 
         {/* Clean Card Body */}
-        <div className="relative z-10 flex flex-col flex-1 p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-2 text-xs text-[#64748B]">
-            <span className="font-bold text-[#008BB8]">{categoryName || product.size}</span>
-            <span className="font-semibold">{product.size}</span>
+        <div className="relative z-10 flex flex-col flex-1 p-2.5 sm:p-5">
+          <div className="flex items-center justify-between gap-1.5 text-[10px] sm:text-xs text-[#64748B]">
+            <span className="font-bold text-[#008BB8] truncate">{categoryName || product.size}</span>
+            <span className="font-semibold shrink-0">{product.size}</span>
           </div>
 
-          <h3 className="mt-2 text-base sm:text-lg font-extrabold text-[#111111] leading-snug line-clamp-2 group-hover:text-[#008BB8] transition-colors">
+          <h3 className="mt-1 sm:mt-2 text-xs sm:text-lg font-extrabold text-[#111111] leading-snug line-clamp-2 group-hover:text-[#008BB8] transition-colors">
             {product.name}
           </h3>
 
-          <p className="mt-1.5 text-xs sm:text-sm text-[#475569] leading-relaxed line-clamp-2 flex-1">
+          <p className="hidden sm:block mt-1.5 text-sm text-[#475569] leading-relaxed line-clamp-2 flex-1">
             {product.shortDescription}
           </p>
 
-          <div className="mt-4 pt-3.5 border-t border-[#EBF4F8] flex items-baseline gap-2.5">
-            <span className="text-lg sm:text-xl font-extrabold text-[#111111]">
+          <div className="mt-auto pt-2.5 sm:mt-4 sm:pt-3.5 border-t border-[#EBF4F8] flex items-baseline gap-1.5 sm:gap-2.5">
+            <span className="text-sm sm:text-xl font-extrabold text-[#111111]">
               {formatCurrency(product.price)}
             </span>
             {product.oldPrice && product.oldPrice > product.price && (
-              <span className="text-xs sm:text-sm text-[#94A3B8] line-through">
+              <span className="text-[11px] sm:text-sm text-[#94A3B8] line-through">
                 {formatCurrency(product.oldPrice)}
               </span>
             )}
           </div>
 
-          <div className="mt-4 flex items-center gap-2">
-            <div className="relative flex-1">
+          <div className="mt-2.5 sm:mt-4 flex items-center gap-1.5 sm:gap-2">
+            <div className="relative flex-1 min-w-0">
               <AnimatePresence>
                 {justAdded && (
                   <motion.span
@@ -194,7 +194,7 @@ export default function ProductCard({
                 size="sm"
                 disabled={isOutOfStock}
                 onClick={handleAddClick}
-                className="w-full min-h-[44px] whitespace-nowrap overflow-hidden"
+                className="w-full min-h-[36px] sm:min-h-[44px] px-2 sm:px-3.5 text-[11px] sm:text-xs whitespace-nowrap overflow-hidden"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   {justAdded ? (
@@ -204,10 +204,10 @@ export default function ProductCard({
                       animate={{ y: 0, opacity: 1, scale: 1 }}
                       exit={{ y: -12, opacity: 0 }}
                       transition={{ type: 'spring', stiffness: 420, damping: 20 }}
-                      className="inline-flex items-center gap-1.5"
+                      className="inline-flex items-center gap-1"
                     >
-                      <Check className="w-4 h-4" />
-                      <span>تمت الإضافة</span>
+                      <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <span>تمت</span>
                     </motion.span>
                   ) : (
                     <motion.span
@@ -216,10 +216,11 @@ export default function ProductCard({
                       animate={{ y: 0, opacity: 1 }}
                       exit={{ y: -10, opacity: 0 }}
                       transition={{ duration: 0.22 }}
-                      className="inline-flex items-center gap-1.5"
+                      className="inline-flex items-center gap-1 sm:gap-1.5"
                     >
-                      <ShoppingBag className="w-4 h-4 text-[#38C6F0]" />
-                      <span>{isOutOfStock ? 'نفدت الكمية' : 'أضيفي للطلب'}</span>
+                      <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#38C6F0] shrink-0" />
+                      <span className="sm:hidden">{isOutOfStock ? 'نفدت' : 'أضيفي'}</span>
+                      <span className="hidden sm:inline">{isOutOfStock ? 'نفدت الكمية' : 'أضيفي للطلب'}</span>
                     </motion.span>
                   )}
                 </AnimatePresence>
@@ -230,10 +231,11 @@ export default function ProductCard({
               variant="secondary"
               size="sm"
               onClick={() => onOpenDetails(product)}
-              className="min-h-[44px] px-3.5 whitespace-nowrap shrink-0"
+              aria-label="التفاصيل"
+              className="min-h-[36px] sm:min-h-[44px] px-2.5 sm:px-3.5 whitespace-nowrap shrink-0"
             >
-              <Eye className="w-4 h-4" />
-              <span>التفاصيل</span>
+              <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span className="hidden sm:inline">التفاصيل</span>
             </Button>
           </div>
         </div>

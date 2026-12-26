@@ -64,24 +64,24 @@ export default function BeforeAfterSlider() {
   };
 
   return (
-    <section id="results" className="py-12 sm:py-20 bg-[#F6FAFD]">
+    <section id="results" className="py-8 sm:py-20 bg-[#F6FAFD]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid lg:grid-cols-12 gap-5 lg:gap-12 items-center">
           <ScrollReveal className="lg:col-span-5 text-right">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
+            <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A]">
               النتائج قبل وبعد
             </h2>
 
-            <div className="mt-6 space-y-3">
+            <div className="mt-4 sm:mt-6 grid grid-cols-3 lg:grid-cols-1 gap-2 sm:gap-3">
               {METRICS.map((m) => (
                 <div
                   key={m.label}
-                  className="flex items-center gap-4 rounded-2xl bg-white border border-[#DCEBF2] p-4"
+                  className="flex flex-col lg:flex-row items-center lg:items-center gap-1 lg:gap-4 rounded-xl sm:rounded-2xl bg-white border border-[#DCEBF2] p-2.5 sm:p-4 text-center lg:text-right"
                 >
-                  <span className="text-2xl font-extrabold text-[#008BB8] min-w-[60px]">
+                  <span className="text-lg sm:text-2xl font-extrabold text-[#008BB8] lg:min-w-[60px]">
                     {m.value}
                   </span>
-                  <p className="text-xs sm:text-sm font-bold text-[#121212]">{m.label}</p>
+                  <p className="text-[10px] sm:text-sm font-bold text-[#121212] leading-snug">{m.label}</p>
                 </div>
               ))}
             </div>

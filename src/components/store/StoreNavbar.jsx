@@ -61,8 +61,8 @@ export default function StoreNavbar() {
     <>
       <header className="sticky top-0 z-40">
         {/* Crisp Piovera Cyan-Wave Announcement Ribbon */}
-        <div className="bg-[#0B1622] text-[#E6F4FA] text-[11px] py-2 px-4 text-center border-b border-[#00B2E3]/30">
-          <div className="max-w-7xl mx-auto flex items-center justify-center gap-2.5 truncate">
+        <div className="bg-[#0B1622] text-[#E6F4FA] text-[10px] sm:text-[11px] py-1.5 sm:py-2 px-3 sm:px-4 text-center border-b border-[#00B2E3]/30">
+          <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 sm:gap-2.5 truncate">
             <span>
               شحن مجاني فوق{' '}
               <strong className="text-[#38C6F0] font-bold">
@@ -96,7 +96,7 @@ export default function StoreNavbar() {
               className="pointer-events-none absolute inset-x-10 bottom-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#00B2E3]/55 to-transparent"
             />
 
-            <div className="px-4 sm:px-6 lg:px-7 h-[74px] sm:h-[90px] grid grid-cols-3 lg:grid-cols-12 items-center gap-2">
+            <div className="px-3.5 sm:px-6 lg:px-7 h-[58px] sm:h-[86px] grid grid-cols-3 lg:grid-cols-12 items-center gap-2">
               {/* RIGHT ZONE: Mobile Menu Button (Mobile) | Large Prominent Official Logo (Desktop) */}
               <div className="flex items-center justify-start lg:col-span-3">
                 <button
