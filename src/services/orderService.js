@@ -229,6 +229,45 @@ export const orderService = {
     return updated.find((o) => o.id === id);
   },
 
+  async refuseDelivery(id, { reason, phone = '', actor = 'العميلة (رفض عند الاستلام)' } = {}) {
+    const cleanReason = String(reason || '').trim();
+    if (isApiEnabled()) {
+      const res = await apiClient.post(
+        `/store/orders/${encodeURIComponent(id)}/refuse-delivery`,
+        {
+          reason: cleanReason,
+          ...(phone ? { phone } : {}),
+          actor,
+        }
+      );
+      return res.data;
+    }
+
+    const list = this.getAll();
+    const target = list.find((o) => o.id === id);
+    if (!target) return null;
+
+    const formattedReason = cleanReason.startsWith('رفض عند الاستلام:')
+      ? cleanReason
+      : `رفض عند الاستلام: ${cleanReason}`;
+
+    const updated = list.map((o) =>
+      o.id === id ? { ...o, status: 'rejected', rejectionReason: formattedReason } : o
+    );
+    storage.set(KEY, updated);
+
+    activityLogService.log({
+      entity: 'order',
+      actor,
+      action: 'رفض الاستلام من العميلة',
+      summary: `رفضت العميلة استلام الطلب ${target.orderCode} (${target.customer.fullName}): ${cleanReason}`,
+      oldValue: ORDER_STATUS_AR[target.status] || target.status,
+      newValue: ORDER_STATUS_AR.rejected,
+    });
+
+    return updated.find((o) => o.id === id);
+  },
+
   async reject(id, reason) {
     if (isApiEnabled()) {
       const res = await apiClient.patch(

@@ -487,6 +487,20 @@ export function StoreProvider({ children }) {
     [refreshLogs]
   );
 
+  const refuseOrderDelivery = useCallback(
+    async (id, options = {}) => {
+      const updated = await orderService.refuseDelivery(id, options);
+      if (isApiEnabled() && updated) {
+        setOrders((prev) => prev.map((o) => (o.id === id || o.id === updated.id ? updated : o)));
+      } else {
+        setOrders(orderService.getAll());
+        setProducts(productService.getAll());
+      }
+      return updated;
+    },
+    []
+  );
+
   const rejectOrder = useCallback(
     async (id, reason) => {
       const updated = await orderService.reject(id, reason);
@@ -714,6 +728,7 @@ export function StoreProvider({ children }) {
       approveOrder,
       markOrderShipped,
       confirmOrderDelivery,
+      refuseOrderDelivery,
       rejectOrder,
       updatePaymentSettings,
       updateShippingSettings,
@@ -770,6 +785,7 @@ export function StoreProvider({ children }) {
       approveOrder,
       markOrderShipped,
       confirmOrderDelivery,
+      refuseOrderDelivery,
       rejectOrder,
       updatePaymentSettings,
       updateShippingSettings,

@@ -48,6 +48,13 @@ const STATUS_TABS = [
   { id: 'rejected', label: 'مرفوض' },
 ];
 
+const QUICK_REFUSE_REASONS = [
+  'الطلب وصل تالفاً أو به مشكلة بالتغليف',
+  'منتج مختلف عن المطلوب',
+  'تأخر موعد التوصيل',
+  'تغيير الرأي عند الاستلام',
+];
+
 function getStepIndex(status) {
   if (status === 'pending') return 0;
   if (status === 'approved') return 1;
@@ -57,7 +64,7 @@ function getStepIndex(status) {
 }
 
 export default function TrackOrderPage() {
-  const { orders, confirmOrderDelivery, refreshTrackOrders, addToast } = useStore();
+  const { orders, confirmOrderDelivery, refuseOrderDelivery, refreshTrackOrders, addToast } = useStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState(() => searchParams.get('code') || '');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -101,10 +108,14 @@ export default function TrackOrderPage() {
     }
   }, [visibleOrders, expandedId]);
 
-  // Delivery confirmation drawer state inside an order
+  // Delivery confirmation & refusal drawer state inside an order
   const [confirmingOrderId, setConfirmingOrderId] = useState(null);
   const [deliveryRating, setDeliveryRating] = useState(5);
   const [deliveryNote, setDeliveryNote] = useState('');
+  const [refusingOrderId, setRefusingOrderId] = useState(null);
+  const [refusalReason, setRefusalReason] = useState('');
+  const [refusalError, setRefusalError] = useState('');
+  const [refusalBusy, setRefusalBusy] = useState(false);
 
   const handleQueryChange = (val) => {
     setQuery(val);
@@ -129,6 +140,29 @@ export default function TrackOrderPage() {
       addToast('شكراً لكِ! تم تأكيد استلام الطلب بنجاح');
     } catch (err) {
       addToast(err?.message || 'تعذر تأكيد استلام الطلب', 'error');
+    }
+  };
+
+  const handleRefuseDelivery = async (orderId) => {
+    const clean = refusalReason.trim();
+    if (clean.length < 5) {
+      setRefusalError('يرجى اختيار أو كتابة سبب رفض الاستلام (5 أحرف على الأقل)');
+      return;
+    }
+    setRefusalError('');
+    setRefusalBusy(true);
+    try {
+      await refuseOrderDelivery(orderId, {
+        reason: clean,
+        actor: 'العميلة (رفض عند الاستلام)',
+      });
+      setRefusingOrderId(null);
+      setRefusalReason('');
+      addToast('تم تسجيل رفض استلام الطلب وإبلاغ الإدارة', 'info');
+    } catch (err) {
+      setRefusalError(err?.message || 'تعذر تسجيل رفض الاستلام، يرجى المحاولة مرة أخرى');
+    } finally {
+      setRefusalBusy(false);
     }
   };
 
@@ -270,6 +304,8 @@ export default function TrackOrderPage() {
               const canConfirmDelivery =
                 order.status === 'shipped' || order.status === 'approved';
               const isConfirmOpen = confirmingOrderId === order.id;
+              const isRefuseOpen = refusingOrderId === order.id;
+              const isRefusedByCustomer = String(order.rejectionReason || '').startsWith('رفض عند الاستلام:');
               const progressPct =
                 currentStep <= 0 ? 0 : Math.min(100, Math.round((currentStep / 3) * 100));
 
@@ -373,7 +409,9 @@ export default function TrackOrderPage() {
                               <XCircle className="w-5 h-5 text-[#991B1B] shrink-0 mt-0.5" />
                               <div>
                                 <h3 className="text-sm font-extrabold text-[#991B1B]">
-                                  تم رفض الطلب — يرجى المراجعة
+                                  {isRefusedByCustomer
+                                    ? 'تم رفض استلام الطلب'
+                                    : 'تم رفض الطلب — يرجى المراجعة'}
                                 </h3>
                                 <p className="mt-1 text-xs sm:text-sm text-[#7F1D1D] leading-relaxed">
                                   {order.rejectionReason ||
@@ -458,20 +496,37 @@ export default function TrackOrderPage() {
                                   </div>
                                 </div>
 
-                                {!isConfirmOpen && (
-                                  <Button
-                                    variant="gold"
-                                    size="sm"
-                                    onClick={() => {
-                                      setConfirmingOrderId(order.id);
-                                      setDeliveryRating(5);
-                                      setDeliveryNote('');
-                                    }}
-                                    className="w-full sm:w-auto min-h-[42px] shrink-0"
-                                  >
-                                    <PackageCheck className="w-4 h-4" />
-                                    <span>تأكيد استلام الطلب ✓</span>
-                                  </Button>
+                                {!isConfirmOpen && !isRefuseOpen && (
+                                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                                    <Button
+                                      variant="gold"
+                                      size="sm"
+                                      onClick={() => {
+                                        setRefusingOrderId(null);
+                                        setConfirmingOrderId(order.id);
+                                        setDeliveryRating(5);
+                                        setDeliveryNote('');
+                                      }}
+                                      className="w-full sm:w-auto min-h-[42px]"
+                                    >
+                                      <PackageCheck className="w-4 h-4" />
+                                      <span>تأكيد الاستلام ✓</span>
+                                    </Button>
+
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setConfirmingOrderId(null);
+                                        setRefusingOrderId(order.id);
+                                        setRefusalReason('');
+                                        setRefusalError('');
+                                      }}
+                                      className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#FB7185]/45 bg-[#BE123C]/18 hover:bg-[#BE123C]/30 text-[#FDA4AF] px-4 min-h-[42px] text-xs font-extrabold transition-colors"
+                                    >
+                                      <XCircle className="w-4 h-4" />
+                                      <span>رفض الاستلام</span>
+                                    </button>
+                                  </div>
                                 )}
                               </div>
 
@@ -529,6 +584,83 @@ export default function TrackOrderPage() {
                                       <button
                                         type="button"
                                         onClick={() => setConfirmingOrderId(null)}
+                                        className="px-4 py-2 text-xs font-bold text-[#C4BCB0] hover:text-white"
+                                      >
+                                        إلغاء
+                                      </button>
+                                    </div>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+
+                              <AnimatePresence>
+                                {isRefuseOpen && (
+                                  <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    className="overflow-hidden pt-3 border-t border-[#FB7185]/25 space-y-3"
+                                  >
+                                    <p className="text-xs font-extrabold text-[#FDA4AF]">
+                                      يرجى تحديد سبب رفض استلام الطلب:
+                                    </p>
+
+                                    <div className="flex flex-wrap gap-1.5">
+                                      {QUICK_REFUSE_REASONS.map((preset) => {
+                                        const selected = refusalReason === preset;
+                                        return (
+                                          <button
+                                            key={preset}
+                                            type="button"
+                                            onClick={() => {
+                                              setRefusalReason(preset);
+                                              setRefusalError('');
+                                            }}
+                                            className={`rounded-full px-3 py-1.5 text-[11px] font-bold border transition-colors ${
+                                              selected
+                                                ? 'bg-[#BE123C] text-white border-[#FB7185]'
+                                                : 'bg-white/7 text-[#E2E8F0] border-white/15 hover:border-[#FB7185]/60'
+                                            }`}
+                                          >
+                                            {preset}
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+
+                                    <textarea
+                                      rows={2}
+                                      value={refusalReason}
+                                      onChange={(e) => {
+                                        setRefusalReason(e.target.value);
+                                        setRefusalError('');
+                                      }}
+                                      placeholder="اكتبي سبب رفض الاستلام بالتفصيل..."
+                                      className="w-full rounded-xl border border-white/15 bg-white/8 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#FB7185]"
+                                    />
+
+                                    {refusalError && (
+                                      <p className="text-xs font-bold text-[#FDA4AF]">{refusalError}</p>
+                                    )}
+
+                                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                      <Button
+                                        variant="danger"
+                                        size="sm"
+                                        disabled={refusalBusy}
+                                        onClick={() => handleRefuseDelivery(order.id)}
+                                        className="min-h-[42px]"
+                                      >
+                                        <XCircle className="w-4 h-4" />
+                                        <span>{refusalBusy ? 'جاري التسجيل...' : 'تأكيد رفض الاستلام'}</span>
+                                      </Button>
+                                      <button
+                                        type="button"
+                                        disabled={refusalBusy}
+                                        onClick={() => {
+                                          setRefusingOrderId(null);
+                                          setRefusalError('');
+                                        }}
                                         className="px-4 py-2 text-xs font-bold text-[#C4BCB0] hover:text-white"
                                       >
                                         إلغاء

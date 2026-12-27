@@ -9,6 +9,7 @@ import {
   Volume2,
   VolumeX,
   X,
+  XCircle,
   Smartphone,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
@@ -327,7 +328,8 @@ export default function NotificationsMenu({ onOpenOrder, onOpenAllNotifications 
                   <div className="divide-y divide-[#EEF7FB] dark:divide-[#1A3147]">
                     {list.map((item) => {
                       const isApproved = item.type === 'order_approved';
-                      const Icon = isApproved ? CheckCircle2 : ShoppingBag;
+                      const isRejected = item.type === 'order_rejected';
+                      const Icon = isRejected ? XCircle : isApproved ? CheckCircle2 : ShoppingBag;
 
                       return (
                         <div
@@ -341,9 +343,11 @@ export default function NotificationsMenu({ onOpenOrder, onOpenAllNotifications 
                         >
                           <span
                             className={`mt-0.5 w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                              isApproved
-                                ? 'bg-[#ECFDF5] dark:bg-[#10B981]/18 text-[#0D9488] dark:text-[#34D399]'
-                                : 'bg-[#E6F7FC] dark:bg-[#00B2E3]/18 text-[#008BB8] dark:text-[#38C6F0]'
+                              isRejected
+                                ? 'bg-[#FFF1F2] dark:bg-[#BE123C]/18 text-[#BE123C] dark:text-[#FDA4AF]'
+                                : isApproved
+                                  ? 'bg-[#ECFDF5] dark:bg-[#10B981]/18 text-[#0D9488] dark:text-[#34D399]'
+                                  : 'bg-[#E6F7FC] dark:bg-[#00B2E3]/18 text-[#008BB8] dark:text-[#38C6F0]'
                             }`}
                           >
                             <Icon className="w-4 h-4" />

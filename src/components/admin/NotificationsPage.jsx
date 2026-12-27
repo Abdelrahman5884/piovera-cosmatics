@@ -10,6 +10,7 @@ import {
   Trash2,
   Volume2,
   VolumeX,
+  XCircle,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import {
@@ -324,7 +325,8 @@ export default function NotificationsPage({ onOpenOrder }) {
               <div className="divide-y divide-[#EEF7FB]">
                 {list.map((item) => {
                   const isApproved = item.type === 'order_approved';
-                  const Icon = isApproved ? CheckCircle2 : ShoppingBag;
+                  const isRejected = item.type === 'order_rejected';
+                  const Icon = isRejected ? XCircle : isApproved ? CheckCircle2 : ShoppingBag;
 
                   return (
                     <div
@@ -336,9 +338,11 @@ export default function NotificationsPage({ onOpenOrder }) {
                     >
                       <span
                         className={`mt-0.5 w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                          isApproved
-                            ? 'bg-[#ECFDF5] text-[#0D9488]'
-                            : 'bg-[#E6F7FC] text-[#008BB8]'
+                          isRejected
+                            ? 'bg-[#FFF1F2] text-[#BE123C]'
+                            : isApproved
+                              ? 'bg-[#ECFDF5] text-[#0D9488]'
+                              : 'bg-[#E6F7FC] text-[#008BB8]'
                         }`}
                       >
                         <Icon className="w-5 h-5" />
