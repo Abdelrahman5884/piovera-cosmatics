@@ -32,7 +32,7 @@ function getStatusColors(status) {
   }
 }
 
-export function buildOrderInvoiceHtml(order, { storePhone = '01028491560', format = 'a4' } = {}) {
+export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', format = 'a4' } = {}) {
   const isThermal = format === 'thermal';
   const statusMeta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.pending;
   const statusColors = getStatusColors(order.status);

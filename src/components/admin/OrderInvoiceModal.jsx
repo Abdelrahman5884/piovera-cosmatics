@@ -3,7 +3,6 @@ import { Printer, FileText, Receipt } from 'lucide-react';
 import Modal from '../common/Modal';
 import Button from '../common/Button';
 import pioveraLogoLight from '../../assets/piovera-logo-light.png';
-import { useStore } from '../../context/StoreContext';
 import { formatCurrency, formatDateTime, ORDER_STATUS_META } from '../../utils/formatters';
 import { printOrderInvoice } from '../../utils/invoicePrinter';
 
@@ -22,12 +21,11 @@ function getStatusPillStyle(status) {
 }
 
 export default function OrderInvoiceModal({ order, onClose }) {
-  const { settings } = useStore();
   const [paperFormat, setPaperFormat] = useState('a4');
 
   if (!order) return null;
 
-  const storePhone = settings?.payment?.vodafoneCashNumber || '01028491560';
+  const storePhone = '01020255375';
   const statusMeta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.pending;
   const statusStyle = getStatusPillStyle(order.status);
   const paymentLabel = order.payment?.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash';
