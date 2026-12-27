@@ -15,8 +15,6 @@ import {
   X,
   Bell,
   PackageSearch,
-  ChevronRight,
-  ChevronLeft,
   PanelRightClose,
   PanelRightOpen,
 } from 'lucide-react';
@@ -126,25 +124,23 @@ function SidebarPanel({
 
   return (
     <div className="relative flex flex-col h-full bg-gradient-to-b from-white via-[#FBFDFF] to-[#F2F9FD] text-[#0B1622] select-none">
-      {/* Signature Piovera Cyan Accent Hairline */}
+      {/* Sleek Brand Header — Height matches Top Navbar (72px) */}
       <div
-        aria-hidden="true"
-        className="h-[3px] w-full bg-gradient-to-l from-[#00B2E3] via-[#38C6F0] to-[#008BB8] shrink-0"
-      />
-
-      {/* Sleek Brand Header */}
-      <div
-        className={`h-[76px] border-b border-[#DCEBF2] flex items-center shrink-0 transition-all duration-300 ${
-          collapsed && !isMobileDrawer ? 'justify-center px-2' : 'justify-between px-4'
+        className={`h-[64px] lg:h-[72px] border-b border-[#DCEBF2] flex items-center shrink-0 transition-all duration-300 ${
+          collapsed && !isMobileDrawer
+            ? 'justify-center px-2'
+            : isMobileDrawer
+              ? 'justify-between px-4'
+              : 'justify-center px-4'
         }`}
       >
         {collapsed && !isMobileDrawer ? (
           <button
             type="button"
             onClick={onToggleCollapse}
-            onMouseEnter={(e) => handleTipEnter(e, 'توسيع القائمة')}
+            onMouseEnter={(e) => handleTipEnter(e, 'فتح القائمة الجانبية')}
             onMouseLeave={handleTipLeave}
-            aria-label="توسيع القائمة الجانبية"
+            aria-label="فتح القائمة الجانبية"
             className="w-11 h-11 rounded-2xl bg-[#F4FAFD] hover:bg-[#E6F7FC] border border-[#CBE8F5] p-1.5 flex items-center justify-center transition-all shadow-2xs hover:scale-105"
           >
             <img
@@ -158,12 +154,12 @@ function SidebarPanel({
             <Link
               to="/"
               onClick={() => isMobileDrawer && onCloseMobile?.()}
-              className="flex items-center focus:outline-none py-1"
+              className="flex items-center justify-center focus:outline-none"
             >
               <BrandLogo variant="dark" size="sm" animated={false} />
             </Link>
 
-            {isMobileDrawer ? (
+            {isMobileDrawer && (
               <button
                 type="button"
                 onClick={onCloseMobile}
@@ -172,16 +168,6 @@ function SidebarPanel({
               >
                 <X className="w-4 h-4" />
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onToggleCollapse}
-                title="طي القائمة الجانبية"
-                aria-label="طي القائمة الجانبية"
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-[#008BB8] bg-[#F4FAFD] hover:bg-[#E6F7FC] border border-[#DCEBF2] hover:border-[#9ADDF2] transition-all"
-              >
-                <PanelRightClose className="w-4 h-4" />
-              </button>
             )}
           </>
         )}
@@ -189,7 +175,7 @@ function SidebarPanel({
 
       {/* Grouped Platform Navigation */}
       <nav
-        className={`flex-1 overflow-y-auto no-scrollbar py-5 space-y-5 ${
+        className={`flex-1 overflow-y-auto no-scrollbar py-4 space-y-5 ${
           collapsed && !isMobileDrawer ? 'px-2.5' : 'px-3.5'
         }`}
       >
@@ -222,7 +208,7 @@ function SidebarPanel({
                   className={`group relative w-full flex items-center transition-all duration-200 ${
                     collapsed && !isMobileDrawer
                       ? 'justify-center h-11 rounded-2xl'
-                      : 'justify-between gap-2.5 rounded-2xl px-3.5 py-2.5'
+                      : 'justify-between gap-2.5 rounded-2xl px-3 py-2.5'
                   } ${
                     active
                       ? 'bg-gradient-to-l from-[#00B2E3] to-[#008BB8] text-white shadow-[0_10px_22px_-10px_rgba(0,178,227,0.75)]'
@@ -278,7 +264,7 @@ function SidebarPanel({
 
       {/* Bottom Account Card & Quick Store Links */}
       <div
-        className={`border-t border-[#DCEBF2] bg-[#F4FAFD]/85 space-y-2 shrink-0 ${
+        className={`border-t border-[#DCEBF2] bg-[#F4FAFD]/90 space-y-2 shrink-0 ${
           collapsed && !isMobileDrawer ? 'p-2.5' : 'p-3.5'
         }`}
       >
@@ -424,10 +410,16 @@ export default function AdminLayout({
   }, [mobileOpen]);
 
   return (
-    <div className="min-h-screen bg-[#F4FAFD] flex w-full max-w-[100vw] overflow-x-clip">
-      {/* Desktop Collapsible Platform Sidebar */}
+    <div className="min-h-screen bg-[#F4FAFD] w-full max-w-[100vw]">
+      {/* Top Global Signature Piovera Cyan Accent Hairline */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 inset-x-0 h-[3px] z-50 bg-gradient-to-l from-[#00B2E3] via-[#38C6F0] to-[#008BB8]"
+      />
+
+      {/* Desktop Viewport-Pinned Fixed Collapsible Sidebar (Always scrolls with viewport!) */}
       <aside
-        className={`hidden lg:block shrink-0 sticky top-0 h-screen border-l border-[#DCEBF2] bg-white shadow-[0_0_40px_-25px_rgba(0,139,184,0.22)] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] z-30 ${
+        className={`hidden lg:flex lg:flex-col fixed top-[3px] right-0 bottom-0 z-30 border-l border-[#DCEBF2] bg-white shadow-[0_0_40px_-24px_rgba(0,139,184,0.22)] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isCollapsed ? 'w-[82px]' : 'w-[266px]'
         }`}
       >
@@ -441,21 +433,6 @@ export default function AdminLayout({
           onToggleCollapse={toggleDesktopCollapse}
           onHoverTooltip={setFloatingTip}
         />
-
-        {/* Sleek Edge Open/Close Handle */}
-        <button
-          type="button"
-          onClick={toggleDesktopCollapse}
-          title={isCollapsed ? 'فتح القائمة الجانبية' : 'إغلاق القائمة الجانبية'}
-          aria-label={isCollapsed ? 'فتح القائمة الجانبية' : 'إغلاق القائمة الجانبية'}
-          className="absolute top-[60px] -left-3.5 z-40 w-7 h-7 rounded-full bg-white hover:bg-[#00B2E3] text-[#008BB8] hover:text-white border border-[#CBE8F5] hover:border-[#00B2E3] shadow-[0_6px_16px_-4px_rgba(0,139,184,0.35)] flex items-center justify-center transition-all duration-200 hover:scale-105"
-        >
-          {isCollapsed ? (
-            <ChevronLeft className="w-4 h-4" />
-          ) : (
-            <ChevronRight className="w-4 h-4" />
-          )}
-        </button>
       </aside>
 
       {/* Fixed Floating Tooltip for Collapsed Desktop Rail */}
@@ -501,75 +478,91 @@ export default function AdminLayout({
         )}
       </AnimatePresence>
 
-      {/* Main Workspace */}
-      <div className="flex-1 min-w-0 flex flex-col">
-        {/* Crisp Platform Top Navbar */}
-        <header className="sticky top-0 z-20 bg-white/92 backdrop-blur-xl border-b border-[#DCEBF2]">
-          <div className="px-4 sm:px-6 lg:px-8 h-16 lg:h-[74px] flex items-center justify-between gap-3">
-            {/* Right Side: Sidebar Toggle + Page Title */}
-            <div className="flex items-center gap-3 min-w-0">
-              {/* Mobile Drawer Trigger */}
+      {/* Main Workspace with Synchronized Right Padding for Fixed Desktop Sidebar */}
+      <div
+        className={`min-h-screen flex flex-col transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isCollapsed ? 'lg:pr-[82px]' : 'lg:pr-[266px]'
+        }`}
+      >
+        {/* Fixed Crisp Platform Top Navbar — Perfectly Aligned with Sidebar Header */}
+        <header
+          className={`fixed top-[3px] left-0 right-0 z-20 bg-white/95 backdrop-blur-xl border-b border-[#DCEBF2] transition-[right] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isCollapsed ? 'lg:right-[82px]' : 'lg:right-[266px]'
+          }`}
+        >
+          <div className="px-3.5 sm:px-6 lg:px-8 h-[64px] lg:h-[72px] flex items-center justify-between gap-2.5 sm:gap-4 max-w-[1600px] mx-auto">
+            {/* Right Side: Single Clean Toggle Button + Page Title */}
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+              {/* Mobile Drawer Toggle */}
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="lg:hidden w-10 h-10 rounded-xl bg-[#F4FAFD] hover:bg-[#E6F7FC] border border-[#CBE8F5] text-[#008BB8] flex items-center justify-center shrink-0 transition-colors"
+                className="lg:hidden w-10 h-10 rounded-xl bg-[#F4FAFD] hover:bg-[#E6F7FC] active:scale-95 border border-[#CBE8F5] text-[#008BB8] flex items-center justify-center shrink-0 transition-all"
                 aria-label="فتح القائمة الجانبية"
               >
-                <PanelRightOpen className="w-5 h-5" />
+                <Menu className="w-5 h-5" />
               </button>
 
-              {/* Desktop Collapse/Expand Trigger */}
+              {/* Desktop Sidebar Open/Close Toggle (Single Clean Control) */}
               <button
                 type="button"
                 onClick={toggleDesktopCollapse}
                 title={isCollapsed ? 'فتح القائمة الجانبية' : 'إغلاق القائمة الجانبية'}
                 aria-label={isCollapsed ? 'فتح القائمة الجانبية' : 'إغلاق القائمة الجانبية'}
-                className="hidden lg:inline-flex w-10 h-10 rounded-xl bg-[#F4FAFD] hover:bg-[#E6F7FC] border border-[#DCEBF2] hover:border-[#9ADDF2] text-[#008BB8] items-center justify-center shrink-0 transition-colors"
+                className="hidden lg:inline-flex w-10 h-10 rounded-xl bg-[#F4FAFD] hover:bg-[#E6F7FC] border border-[#DCEBF2] hover:border-[#9ADDF2] text-[#008BB8] items-center justify-center shrink-0 transition-all"
               >
                 {isCollapsed ? (
-                  <PanelRightOpen className="w-4 h-4" />
+                  <PanelRightOpen className="w-[18px] h-[18px]" />
                 ) : (
-                  <PanelRightClose className="w-4 h-4" />
+                  <PanelRightClose className="w-[18px] h-[18px]" />
                 )}
               </button>
 
-              <div className="min-w-0">
-                <h1 className="text-base sm:text-xl font-extrabold text-[#0B1622] truncate">
-                  {currentTabMeta.label}
-                </h1>
-                <p className="hidden sm:block text-xs text-[#64748B] truncate">
-                  {currentTabMeta.subtitle}
-                </p>
+              {/* Mobile Compact Brand Mark + Title */}
+              <div className="flex items-center gap-2 min-w-0">
+                <img
+                  src="/images/piovera-favicon.png"
+                  alt="Piovera"
+                  className="lg:hidden w-7 h-7 object-contain shrink-0"
+                />
+                <div className="min-w-0">
+                  <h1 className="text-[15px] sm:text-lg lg:text-xl font-extrabold text-[#0B1622] leading-tight truncate">
+                    {currentTabMeta.label}
+                  </h1>
+                  <p className="hidden md:block text-xs text-[#64748B] truncate mt-0.5">
+                    {currentTabMeta.subtitle}
+                  </p>
+                </div>
               </div>
             </div>
 
-            {/* Left Side: Quick Actions */}
-            <div className="flex items-center gap-2 shrink-0">
+            {/* Left Side: Clean Quick Actions */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {pendingOrdersCount > 0 && (
                 <button
                   type="button"
                   onClick={() => onSelectTab('orders')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#E6F7FC] border border-[#B6E6F6] px-2.5 sm:px-3.5 py-2 text-xs font-extrabold text-[#007CA3] hover:bg-[#D4F0FA] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#E6F7FC] border border-[#B6E6F6] px-2.5 sm:px-3.5 h-9 sm:h-10 text-xs font-extrabold text-[#007CA3] hover:bg-[#D4F0FA] transition-colors"
                 >
-                  <Bell className="w-3.5 h-3.5 text-[#00B2E3]" />
+                  <Bell className="w-3.5 h-3.5 text-[#00B2E3] shrink-0" />
                   <span>{pendingOrdersCount}</span>
-                  <span className="hidden sm:inline">بانتظار المراجعة</span>
+                  <span className="hidden md:inline">بانتظار المراجعة</span>
                 </button>
               )}
 
               <Link
                 to="/"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#00B2E3] to-[#008BB8] hover:from-[#009FC9] hover:to-[#007CA3] text-white px-3 sm:px-4 py-2 text-xs font-bold shadow-[0_8px_18px_-8px_rgba(0,178,227,0.7)] transition-all"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#00B2E3] to-[#008BB8] hover:from-[#009FC9] hover:to-[#007CA3] text-white px-3 sm:px-4 h-9 sm:h-10 text-xs font-bold shadow-[0_8px_18px_-8px_rgba(0,178,227,0.7)] transition-all"
               >
-                <ExternalLink className="w-3.5 h-3.5" />
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                 <span>المتجر</span>
               </Link>
             </div>
           </div>
         </header>
 
-        {/* Main Content Area */}
-        <main className="flex-1 px-4 py-5 sm:p-6 lg:p-8 pb-24 lg:pb-10 max-w-7xl w-full mx-auto">
+        {/* Main Content Area with Exact Top Offset for Fixed Navbar + Safe Mobile Bottom Clearance */}
+        <main className="flex-1 min-w-0 pt-[80px] lg:pt-[96px] px-3 sm:px-6 lg:px-8 pb-28 lg:pb-10 max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>
@@ -577,7 +570,7 @@ export default function AdminLayout({
       {/* Platform-Colored Mobile Bottom Navigation Bar */}
       <nav
         aria-label="تنقل لوحة التحكم السريع"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-[#DCEBF2] px-2 py-1.5 shadow-[0_-8px_28px_rgba(0,139,184,0.12)]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/96 backdrop-blur-xl border-t border-[#DCEBF2] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(0,139,184,0.12)]"
       >
         <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
           {MOBILE_BOTTOM_TABS.map((tab) => {
