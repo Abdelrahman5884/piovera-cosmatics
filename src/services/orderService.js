@@ -7,6 +7,7 @@ import { activityLogService } from './activityLogService';
 
 const KEY = 'orders';
 const MY_ORDERS_KEY = 'my_order_ids';
+const MY_PHONES_KEY = 'my_customer_phones';
 
 const ORDER_STATUS_AR = {
   pending: 'قيد المراجعة',
@@ -27,11 +28,47 @@ function nextOrderCode(orders) {
   return `PV-${maxNum + 1}`;
 }
 
+function normalizePhoneDigits(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.startsWith('20') && digits.length === 12) {
+    return `0${digits.slice(2)}`;
+  }
+  return digits.length >= 10 ? digits : '';
+}
+
 function rememberMyOrder(order) {
+  if (!order) return;
   const myIds = storage.get(MY_ORDERS_KEY, []);
-  const keys = [order.id, order.orderCode].filter(Boolean);
-  const merged = [...new Set([...keys, ...myIds])].slice(0, 80);
+  const orderCode = String(order.orderCode || '').trim().toUpperCase();
+  const keys = [orderCode, order.id].filter(Boolean);
+  const merged = [...new Set([...keys, ...myIds])].slice(0, 100);
   storage.set(MY_ORDERS_KEY, merged);
+
+  const phone = normalizePhoneDigits(order.customer?.phone);
+  if (phone) {
+    const myPhones = storage.get(MY_PHONES_KEY, []);
+    const mergedPhones = [...new Set([phone, ...myPhones])].slice(0, 10);
+    storage.set(MY_PHONES_KEY, mergedPhones);
+  }
+}
+
+function rememberMyOrders(list = []) {
+  if (!Array.isArray(list) || list.length === 0) return;
+  list.forEach(rememberMyOrder);
+}
+
+function getSavedOrderCodes() {
+  const raw = storage.get(MY_ORDERS_KEY, []);
+  return [...new Set(
+    raw
+      .map((item) => String(item || '').trim().toUpperCase())
+      .filter((code) => /^PV-\d+$/i.test(code))
+  )].slice(0, 50);
+}
+
+function getSavedPhones() {
+  const raw = storage.get(MY_PHONES_KEY, []);
+  return [...new Set(raw.map(normalizePhoneDigits).filter(Boolean))].slice(0, 10);
 }
 
 export const orderService = {
@@ -44,6 +81,14 @@ export const orderService = {
     return storage.get(MY_ORDERS_KEY, []);
   },
 
+  getMyOrderCodes() {
+    return getSavedOrderCodes();
+  },
+
+  getMyPhones() {
+    return getSavedPhones();
+  },
+
   async fetchAdmin(filters = {}) {
     if (isApiEnabled()) {
       const res = await apiClient.get('/admin/orders', { auth: true, query: filters });
@@ -53,26 +98,60 @@ export const orderService = {
   },
 
   async track(query = '', status = 'all') {
+    const clean = String(query || '').trim();
+
     if (isApiEnabled()) {
+      if (clean) {
+        const res = await apiClient.get('/store/orders/track', {
+          query: { q: clean, status },
+        });
+        const list = res.data || [];
+        rememberMyOrders(list);
+        return list;
+      }
+
+      const savedCodes = getSavedOrderCodes();
+      const savedPhones = getSavedPhones();
+      if (savedCodes.length === 0 && savedPhones.length === 0) {
+        return [];
+      }
+
       const res = await apiClient.get('/store/orders/track', {
-        query: { q: query, status },
+        query: {
+          ...(savedCodes.length > 0 ? { codes: savedCodes.join(',') } : {}),
+          ...(savedPhones.length > 0 ? { phones: savedPhones.join(',') } : {}),
+          status,
+        },
       });
-      return res.data || [];
+      const list = res.data || [];
+      rememberMyOrders(list);
+      return list;
     }
 
-    const clean = String(query || '').trim().toLowerCase();
-    const digitsOnly = clean.replace(/\D/g, '');
+    const savedCodes = new Set(getSavedOrderCodes());
+    const savedPhones = new Set(getSavedPhones());
+    const upperClean = clean.toUpperCase();
+    const cleanPhone = normalizePhoneDigits(clean);
+
     return this.getAll().filter((o) => {
       if (status !== 'all' && o.status !== status) return false;
-      if (!clean) return true;
-      const codeMatch = o.orderCode.toLowerCase().includes(clean);
-      const nameMatch = (o.customer.fullName || '').toLowerCase().includes(clean);
-      const govMatch = (o.customer.governorate || '').toLowerCase().includes(clean);
-      const phoneMatch =
-        digitsOnly.length >= 3 &&
-        (o.customer.phone.replace(/\D/g, '').includes(digitsOnly) ||
-          (o.customer.backupPhone || '').replace(/\D/g, '').includes(digitsOnly));
-      return codeMatch || nameMatch || govMatch || phoneMatch;
+      const codeUpper = String(o.orderCode || '').toUpperCase();
+      const p1 = normalizePhoneDigits(o.customer?.phone);
+      const p2 = normalizePhoneDigits(o.customer?.backupPhone);
+
+      if (clean) {
+        return (
+          codeUpper === upperClean ||
+          (cleanPhone !== '' && (p1 === cleanPhone || p2 === cleanPhone))
+        );
+      }
+
+      if (savedCodes.size === 0 && savedPhones.size === 0) return false;
+      return (
+        savedCodes.has(codeUpper) ||
+        (p1 !== '' && savedPhones.has(p1)) ||
+        (p2 !== '' && savedPhones.has(p2))
+      );
     });
   },
 

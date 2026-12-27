@@ -67,33 +67,33 @@ export default function TrackOrderPage() {
   const { orders, confirmOrderDelivery, refuseOrderDelivery, refreshTrackOrders, addToast } = useStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState(() => searchParams.get('code') || '');
+  const [activeSearchQuery, setActiveSearchQuery] = useState(() => (searchParams.get('code') || '').trim());
   const [statusFilter, setStatusFilter] = useState('all');
+  const [searching, setSearching] = useState(false);
 
   useEffect(() => {
-    refreshTrackOrders();
+    let mounted = true;
+    const initial = (searchParams.get('code') || '').trim();
+    setSearching(true);
+    refreshTrackOrders(initial)
+      .finally(() => {
+        if (mounted) setSearching(false);
+      });
+    return () => {
+      mounted = false;
+    };
+    // Run on mount with initial ?code= query if present
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshTrackOrders]);
 
   const myOrderIds = useMemo(() => new Set(orderService.getMyOrderIds()), [orders]);
 
   const visibleOrders = useMemo(() => {
-    const clean = query.trim().toLowerCase();
-    const digitsOnly = clean.replace(/\D/g, '');
-
     return orders.filter((o) => {
       if (statusFilter !== 'all' && o.status !== statusFilter) return false;
-      if (!clean) return true;
-
-      const codeMatch = o.orderCode.toLowerCase().includes(clean);
-      const nameMatch = (o.customer.fullName || '').toLowerCase().includes(clean);
-      const govMatch = (o.customer.governorate || '').toLowerCase().includes(clean);
-      const phoneMatch =
-        digitsOnly.length >= 3 &&
-        (o.customer.phone.replace(/\D/g, '').includes(digitsOnly) ||
-          (o.customer.backupPhone || '').replace(/\D/g, '').includes(digitsOnly));
-
-      return codeMatch || nameMatch || govMatch || phoneMatch;
+      return true;
     });
-  }, [orders, query, statusFilter]);
+  }, [orders, statusFilter]);
 
   // Keep the first matching order cleanly expanded by default; user can expand/collapse any row
   const [expandedId, setExpandedId] = useState(() => visibleOrders[0]?.id || null);
@@ -117,13 +117,31 @@ export default function TrackOrderPage() {
   const [refusalError, setRefusalError] = useState('');
   const [refusalBusy, setRefusalBusy] = useState(false);
 
-  const handleQueryChange = (val) => {
-    setQuery(val);
-    if (val.trim()) {
-      setSearchParams({ code: val.trim() }, { replace: true });
+  const runSearch = async (rawValue) => {
+    const clean = String(rawValue || '').trim();
+    setActiveSearchQuery(clean);
+    if (clean) {
+      setSearchParams({ code: clean }, { replace: true });
     } else {
       setSearchParams({}, { replace: true });
     }
+    setSearching(true);
+    try {
+      await refreshTrackOrders(clean);
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handleSearchSubmit = async (e) => {
+    e.preventDefault();
+    await runSearch(query);
+  };
+
+  const handleClearSearch = async () => {
+    setQuery('');
+    setStatusFilter('all');
+    await runSearch('');
   };
 
   const handleConfirmDelivery = async (orderId) => {
@@ -206,27 +224,36 @@ export default function TrackOrderPage() {
               </h1>
             </div>
 
-            {/* Sleek Integrated Search Input */}
-            <div className="relative w-full md:w-80">
-              <Search className="w-4 h-4 text-[#38C6F0] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => handleQueryChange(e.target.value)}
-                placeholder="بحث بالكود أو الاسم أو الموبايل..."
-                className="w-full rounded-full border border-white/15 bg-white/8 pr-11 pl-9 py-2.5 text-sm text-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#38C6F0] focus:bg-white/12 transition-colors"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => handleQueryChange('')}
-                  aria-label="مسح البحث"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-[#B8B0A4] hover:text-white"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
+            {/* Sleek Integrated Exact Lookup Form (Order Code or Phone) */}
+            <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 w-full md:w-[400px]">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-[#38C6F0] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="كود الطلب (PV-1001) أو رقم الموبايل..."
+                  className="w-full rounded-full border border-white/15 bg-white/8 pr-11 pl-9 py-2.5 text-sm text-white placeholder:text-[#94A3B8] focus:outline-none focus:border-[#38C6F0] focus:bg-white/12 transition-colors"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={handleClearSearch}
+                    aria-label="مسح البحث"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-[#B8B0A4] hover:text-white"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              <button
+                type="submit"
+                disabled={searching}
+                className="shrink-0 rounded-full bg-[#00B2E3] hover:bg-[#38C6F0] text-[#0B1622] font-extrabold text-xs sm:text-sm px-5 py-2.5 transition-colors disabled:opacity-60"
+              >
+                {searching ? '...' : 'بحث'}
+              </button>
+            </form>
           </div>
 
           {/* Gliding Status Filter Pills */}
@@ -271,28 +298,41 @@ export default function TrackOrderPage() {
 
       {/* Orders Concierge List */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        {visibleOrders.length === 0 ? (
+        {searching ? (
+          <div className="rounded-3xl bg-white border border-[#DCEBF2] p-12 text-center space-y-3 luxury-shadow">
+            <div className="w-9 h-9 mx-auto rounded-full border-2 border-[#C6DFEC] border-t-[#00B2E3] animate-spin" />
+            <p className="text-sm font-bold text-[#64748B]">جاري تحميل طلباتكِ...</p>
+          </div>
+        ) : visibleOrders.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-3xl bg-white border border-[#E8E1D5] p-12 text-center space-y-4 luxury-shadow"
+            className="rounded-3xl bg-white border border-[#E8E1D5] p-10 sm:p-12 text-center space-y-3.5 luxury-shadow"
           >
             <div className="w-12 h-12 rounded-full bg-[#E6F7FC] text-[#00B2E3] mx-auto flex items-center justify-center border border-[#B6E6F6]">
               <Receipt className="w-5 h-5" />
             </div>
             <p className="text-base font-extrabold text-[#121212]">
-              لا توجد طلبات مطابقة لخيارات البحث الحالية
+              {activeSearchQuery
+                ? 'لم يتم العثور على طلبات مطابقة'
+                : statusFilter !== 'all'
+                  ? 'لا توجد طلبات بهذه الحالة حالياً'
+                  : 'لا توجد طلبات محفوظة على هذا الجهاز بعد'}
             </p>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                handleQueryChange('');
-                setStatusFilter('all');
-              }}
-            >
-              عرض جميع الطلبات
-            </Button>
+            <p className="text-xs sm:text-sm text-[#64748B] max-w-md mx-auto leading-relaxed">
+              {activeSearchQuery
+                ? 'تأكدي من إدخال كود الطلب كامل (مثل PV-1001) أو رقم الموبايل المسجّل في الطلب (11 رقم).'
+                : 'أي طلب تسجلينه يُحفظ تلقائياً هنا، ويمكنكِ الرجوع في أي وقت بكود الطلب أو رقم موبايلكِ لمتابعة كل طلباتكِ.'}
+            </p>
+            {(activeSearchQuery || statusFilter !== 'all') && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleClearSearch}
+              >
+                عرض طلباتي المحفوظة
+              </Button>
+            )}
           </motion.div>
         ) : (
           <div className="space-y-4">
