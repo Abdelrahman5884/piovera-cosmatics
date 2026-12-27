@@ -67,11 +67,11 @@ export default function ProductCard({
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 54, scale: 0.9, rotateX: 10 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
-      exit={{ opacity: 0, scale: 0.9, y: 20 }}
-      viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 0.72, delay: (index % 3) * 0.09, ease: LUXURY_EASE }}
+      initial={{ opacity: 0, y: 24, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.94, y: 16 }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{ duration: 0.55, delay: (index % 2) * 0.06, ease: LUXURY_EASE }}
       style={{ perspective: 1100 }}
     >
       <motion.article
@@ -164,7 +164,7 @@ export default function ProductCard({
             {product.shortDescription}
           </p>
 
-          <div className="mt-auto pt-2.5 sm:mt-4 sm:pt-3.5 border-t border-[#EBF4F8] flex items-baseline gap-1.5 sm:gap-2.5">
+          <div className="mt-auto pt-2.5 sm:mt-4 sm:pt-3.5 border-t border-[#EBF4F8] flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:gap-2.5">
             <span className="text-sm sm:text-xl font-extrabold text-[#111111]">
               {formatCurrency(product.price)}
             </span>

@@ -23,6 +23,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: hidden;
     font-family: var(--font-sans);
     background-color: var(--color-ivory);
     color: var(--color-obsidian);

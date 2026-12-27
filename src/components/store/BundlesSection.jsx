@@ -115,11 +115,11 @@ export default function BundlesSection({ onAddBundle }) {
                       </p>
                     </div>
                     <div className="mt-3 sm:mt-4 pt-2.5 sm:pt-3.5 border-t border-[#DCEBF2] flex items-center justify-between gap-2">
-                      <div className="flex items-baseline gap-1.5 sm:gap-2">
-                        <span className="text-base sm:text-lg font-extrabold text-[#111111]">
+                      <div className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-2 min-w-0">
+                        <span className="text-sm sm:text-lg font-extrabold text-[#111111] leading-tight">
                           {formatCurrency(bundle.price)}
                         </span>
-                        <span className="text-[11px] sm:text-xs text-[#94A3B8] line-through">
+                        <span className="text-[10.5px] sm:text-xs text-[#94A3B8] line-through leading-tight">
                           {formatCurrency(bundle.oldPrice)}
                         </span>
                       </div>

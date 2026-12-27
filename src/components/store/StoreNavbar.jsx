@@ -80,14 +80,16 @@ export default function StoreNavbar() {
         {/* Pure White Glass Navbar Matching the Bottle Identity */}
         <div
           className={`transition-all duration-500 ease-out ${
-            scrolled ? 'sm:px-4 lg:px-8 sm:pt-2.5' : 'px-0 pt-0'
+            scrolled
+              ? 'sm:px-4 lg:px-8 sm:pt-2.5 bg-transparent'
+              : 'px-0 pt-0 bg-white/95 backdrop-blur-xl border-b border-[#DCEBF2]'
           }`}
         >
           <nav
             className={`relative max-w-7xl mx-auto transition-all duration-500 ease-out ${
               scrolled
                 ? 'bg-white/95 backdrop-blur-2xl sm:rounded-2xl border-b sm:border border-[#00B2E3]/35 shadow-[0_18px_45px_-18px_rgba(0,145,194,0.20)]'
-                : 'bg-white/95 backdrop-blur-xl border-b border-[#DCEBF2]'
+                : 'bg-transparent'
             }`}
           >
             {/* Signature Cyan Shimmer Hairline Along Bottom */}
@@ -96,7 +98,7 @@ export default function StoreNavbar() {
               className="pointer-events-none absolute inset-x-10 bottom-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#00B2E3]/55 to-transparent"
             />
 
-            <div className="px-3.5 sm:px-6 lg:px-7 h-[58px] sm:h-[86px] grid grid-cols-3 lg:grid-cols-12 items-center gap-2">
+            <div className="px-3 sm:px-6 lg:px-7 h-[56px] sm:h-[82px] grid grid-cols-[44px_1fr_auto] lg:grid-cols-12 items-center gap-2">
               {/* RIGHT ZONE: Mobile Menu Button (Mobile) | Large Prominent Official Logo (Desktop) */}
               <div className="flex items-center justify-start lg:col-span-3">
                 <button

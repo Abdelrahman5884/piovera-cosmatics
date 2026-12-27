@@ -25,11 +25,11 @@ export default function ProductKineticShowcase({ products = [], onSelectProduct 
         className="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-24 z-10 bg-gradient-to-r from-[#0B1622] to-transparent"
       />
 
-      <div dir="ltr" className="overflow-hidden py-2">
-        <div className="animate-marquee-slow gap-4 sm:gap-5 px-4">
+      <div dir="ltr" className="overflow-hidden py-3">
+        <div className="animate-marquee-slow gap-3.5 sm:gap-5 px-4">
           {track.map((product, idx) => {
             const discount = calcDiscountPercent(product.price, product.oldPrice);
-            const waveY = idx % 2 === 0 ? -6 : 6;
+            const waveY = idx % 2 === 0 ? -3 : 3;
 
             return (
               <motion.button
@@ -43,9 +43,9 @@ export default function ProductKineticShowcase({ products = [], onSelectProduct 
                   repeat: Infinity,
                   ease: 'easeInOut',
                 }}
-                whileHover={{ scale: 1.05, y: -6 }}
+                whileHover={{ scale: 1.04, y: -4 }}
                 whileTap={{ scale: 0.97 }}
-                className="group relative shrink-0 w-[205px] sm:w-[275px] rounded-xl sm:rounded-2xl bg-[#132234] hover:bg-[#192C42] border border-white/12 hover:border-[#38C6F0]/70 p-2.5 sm:p-3 text-right transition-all flex items-center gap-2.5 sm:gap-3.5 shadow-lg"
+                className="group relative shrink-0 w-[210px] sm:w-[275px] rounded-xl sm:rounded-2xl bg-[#132234] hover:bg-[#192C42] border border-white/12 hover:border-[#38C6F0]/70 p-2.5 sm:p-3 text-right transition-all flex items-center gap-2.5 sm:gap-3.5 shadow-lg"
               >
                 <div className="relative w-14 h-16 sm:w-20 sm:h-22 rounded-lg sm:rounded-xl overflow-hidden bg-white shrink-0 border border-white/15">
                   <img
@@ -53,21 +53,23 @@ export default function ProductKineticShowcase({ products = [], onSelectProduct 
                     alt={product.name}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
-                  {discount > 0 && (
-                    <span className="absolute top-1 right-1 rounded-md bg-[#00B2E3] text-white px-1.5 py-0.5 text-[10px] font-extrabold">
-                      -{discount}%
-                    </span>
-                  )}
                 </div>
 
                 <div className="min-w-0 flex-1 space-y-1">
-                  <p className="text-[11px] font-bold text-[#38C6F0] truncate">
-                    {product.size}
-                  </p>
+                  <div className="flex items-center justify-between gap-1.5">
+                    <p className="text-[11px] font-bold text-[#38C6F0] truncate">
+                      {product.size}
+                    </p>
+                    {discount > 0 && (
+                      <span className="rounded-md bg-[#00B2E3]/20 border border-[#38C6F0]/35 text-[#7DE8FF] px-1.5 py-0.5 text-[9.5px] font-extrabold shrink-0">
+                        -{discount}%
+                      </span>
+                    )}
+                  </div>
                   <h3 className="text-xs sm:text-sm font-extrabold text-white line-clamp-2 leading-snug">
                     {product.name}
                   </h3>
-                  <div className="flex items-center justify-between pt-1">
+                  <div className="flex items-center justify-between pt-0.5">
                     <span className="text-sm font-extrabold text-white">
                       {formatCurrency(product.price)}
                     </span>

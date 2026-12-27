@@ -19,7 +19,7 @@ export default function ToastContainer() {
   const { toasts, dismissToast } = useStore();
 
   return (
-    <div className="fixed bottom-5 left-5 z-[70] flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none">
+    <div className="fixed bottom-5 inset-x-4 sm:inset-x-auto sm:left-5 mx-auto sm:mx-0 z-[70] flex flex-col gap-2.5 max-w-sm w-auto sm:w-[calc(100vw-2.5rem)] pointer-events-none">
       <AnimatePresence mode="popLayout">
         {toasts.map((toast) => {
           const Icon = ICONS[toast.type] || CheckCircle2;

@@ -16,11 +16,11 @@ export default function BrandLogo({
   const isLight = variant === 'light';
   const heightClass =
     {
-      sm: 'h-12 sm:h-14',
-      md: 'h-16 sm:h-[72px]',
-      lg: 'h-24 sm:h-28',
-      xl: 'h-32 sm:h-40',
-    }[size] || 'h-16 sm:h-[72px]';
+      sm: 'h-10 sm:h-14',
+      md: 'h-14 sm:h-[70px]',
+      lg: 'h-22 sm:h-28',
+      xl: 'h-30 sm:h-40',
+    }[size] || 'h-14 sm:h-[70px]';
 
   return (
     <motion.div
@@ -33,7 +33,7 @@ export default function BrandLogo({
         src={isLight ? pioveraLogoDark : pioveraLogoLight}
         alt="Piovera"
         draggable={false}
-        className={`${heightClass} w-auto max-w-none object-contain drop-shadow-[0_2px_10px_rgba(0,178,227,0.14)]`}
+        className={`${heightClass} w-auto max-w-full object-contain drop-shadow-[0_2px_10px_rgba(0,178,227,0.14)]`}
       />
     </motion.div>
   );

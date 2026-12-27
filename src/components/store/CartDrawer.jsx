@@ -87,7 +87,7 @@ export default function CartDrawer() {
                     {drawerView === 'checkout' && 'إتمام الطلب والدفع'}
                     {drawerView === 'confirmation' && 'تم استلام طلبك بنجاح'}
                   </h3>
-                  <p className="text-[11px] text-[#64748B]">Piovera Cosmatics — توصيل لجميع المحافظات</p>
+                  <p className="text-[11px] text-[#64748B]">Piovera Cosmetics — توصيل لجميع المحافظات</p>
                 </div>
               </div>
 
@@ -120,7 +120,7 @@ export default function CartDrawer() {
                         </div>
                         <h4 className="mt-4 text-lg font-bold text-[#111111]">سلة الطلب فارغة حالياً</h4>
                         <p className="mt-1.5 text-sm text-[#64748B] max-w-xs mx-auto">
-                          استكشفي مجموعة بيوفيرا المكونة من 5 مستحضرات طبيعية وابدئي روتين العناية بشعركِ.
+                          استكشفي مجموعة بيوفيرا GO SMOOTH المكونة من 4 مستحضرات فاخرة وابدئي روتين العناية بشعركِ.
                         </p>
                         <Button variant="primary" className="mt-6" onClick={closeCart}>
                           تصفّح المنتجات
@@ -274,7 +274,7 @@ export default function CartDrawer() {
 
                     <div>
                       <h4 className="text-xl font-extrabold text-[#111111]">
-                        شكراً لثقتكِ في Piovera Cosmatics!
+                        شكراً لثقتكِ في Piovera Cosmetics!
                       </h4>
                       <p className="mt-1.5 text-sm text-[#475569]">
                         تم تسجيل طلبكِ بنجاح وهو الآن{' '}
