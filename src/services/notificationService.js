@@ -1,5 +1,6 @@
 import { apiClient, isApiEnabled } from './apiClient';
 import { storage, generateId } from './storage';
+import { IS_ADMIN_ONLY } from '../utils/appMode';
 
 const KEY = 'admin_notifications';
 
@@ -72,7 +73,13 @@ export async function showSystemNotification({ title, body, orderCode = '', tag 
     dir: 'rtl',
     lang: 'ar',
     data: {
-      url: orderCode ? `/admin?order=${encodeURIComponent(orderCode)}` : '/admin',
+      url: IS_ADMIN_ONLY
+        ? orderCode
+          ? `/?order=${encodeURIComponent(orderCode)}`
+          : '/'
+        : orderCode
+          ? `/admin?order=${encodeURIComponent(orderCode)}`
+          : '/admin',
       orderCode,
       type,
     },

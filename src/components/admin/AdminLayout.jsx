@@ -18,9 +18,11 @@ import {
   PanelRightOpen,
   Sun,
   Moon,
+  KeyRound,
 } from 'lucide-react';
 import BrandLogo from '../common/BrandLogo';
 import NotificationsMenu from './NotificationsMenu';
+import { IS_ADMIN_ONLY, STOREFRONT_URL } from '../../utils/appMode';
 import { LUXURY_EASE } from '../../utils/formatters';
 
 const SIDEBAR_STORAGE_KEY = 'piovera_admin_sidebar_collapsed';
@@ -68,6 +70,7 @@ function SidebarPanel({
   onSelectTab,
   pendingOrdersCount,
   onLogout,
+  onOpenChangePassword,
   adminUser,
   isDark = false,
   collapsed = false,
@@ -77,8 +80,10 @@ function SidebarPanel({
   onHoverTooltip,
 }) {
   const displayName = adminUser?.name || 'Super Admin';
-  const displayEmail = adminUser?.email || 'admin@piovera.com';
+  const displayEmail = adminUser?.email || 'superadmin@piovera.me';
   const initials = getInitials(displayName);
+  const storeHref = STOREFRONT_URL;
+  const trackHref = `${STOREFRONT_URL}/track`;
 
   const handleTipEnter = (e, label) => {
     if (!collapsed || isMobileDrawer || !onHoverTooltip) return;
@@ -120,13 +125,25 @@ function SidebarPanel({
           </button>
         ) : (
           <>
-            <Link
-              to="/"
-              onClick={() => isMobileDrawer && onCloseMobile?.()}
-              className="flex items-center justify-center focus:outline-none"
-            >
-              <BrandLogo variant={isDark ? 'light' : 'dark'} size="sm" animated={false} />
-            </Link>
+            {IS_ADMIN_ONLY ? (
+              <a
+                href={storeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => isMobileDrawer && onCloseMobile?.()}
+                className="flex items-center justify-center focus:outline-none"
+              >
+                <BrandLogo variant={isDark ? 'light' : 'dark'} size="sm" animated={false} />
+              </a>
+            ) : (
+              <Link
+                to="/"
+                onClick={() => isMobileDrawer && onCloseMobile?.()}
+                className="flex items-center justify-center focus:outline-none"
+              >
+                <BrandLogo variant={isDark ? 'light' : 'dark'} size="sm" animated={false} />
+              </Link>
+            )}
 
             {isMobileDrawer && (
               <button
@@ -247,25 +264,64 @@ function SidebarPanel({
               {initials}
             </div>
 
-            <Link
-              to="/"
-              onMouseEnter={(e) => handleTipEnter(e, 'المتجر')}
+            <button
+              type="button"
+              onClick={onOpenChangePassword}
+              onMouseEnter={(e) => handleTipEnter(e, 'تغيير كلمة المرور')}
               onMouseLeave={handleTipLeave}
-              aria-label="المتجر"
+              aria-label="تغيير كلمة المرور"
               className="w-10 h-10 rounded-xl bg-white dark:bg-[#112236] border border-[#DCEBF2] dark:border-[#1F3952] hover:border-[#00B2E3] text-[#008BB8] dark:text-[#38C6F0] hover:bg-[#E6F7FC] dark:hover:bg-[#19324B] flex items-center justify-center transition-colors"
             >
-              <ExternalLink className="w-4 h-4" />
-            </Link>
+              <KeyRound className="w-4 h-4" />
+            </button>
 
-            <Link
-              to="/track"
-              onMouseEnter={(e) => handleTipEnter(e, 'التتبع')}
-              onMouseLeave={handleTipLeave}
-              aria-label="التتبع"
-              className="w-10 h-10 rounded-xl bg-white dark:bg-[#112236] border border-[#DCEBF2] dark:border-[#1F3952] hover:border-[#00B2E3] text-[#008BB8] dark:text-[#38C6F0] hover:bg-[#E6F7FC] dark:hover:bg-[#19324B] flex items-center justify-center transition-colors"
-            >
-              <PackageSearch className="w-4 h-4" />
-            </Link>
+            {IS_ADMIN_ONLY ? (
+              <a
+                href={storeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onMouseEnter={(e) => handleTipEnter(e, 'المتجر')}
+                onMouseLeave={handleTipLeave}
+                aria-label="المتجر"
+                className="w-10 h-10 rounded-xl bg-white dark:bg-[#112236] border border-[#DCEBF2] dark:border-[#1F3952] hover:border-[#00B2E3] text-[#008BB8] dark:text-[#38C6F0] hover:bg-[#E6F7FC] dark:hover:bg-[#19324B] flex items-center justify-center transition-colors"
+              >
+                <ExternalLink className="w-4 h-4" />
+              </a>
+            ) : (
+              <Link
+                to="/"
+                onMouseEnter={(e) => handleTipEnter(e, 'المتجر')}
+                onMouseLeave={handleTipLeave}
+                aria-label="المتجر"
+                className="w-10 h-10 rounded-xl bg-white dark:bg-[#112236] border border-[#DCEBF2] dark:border-[#1F3952] hover:border-[#00B2E3] text-[#008BB8] dark:text-[#38C6F0] hover:bg-[#E6F7FC] dark:hover:bg-[#19324B] flex items-center justify-center transition-colors"
+              >
+                <ExternalLink className="w-4 h-4" />
+              </Link>
+            )}
+
+            {IS_ADMIN_ONLY ? (
+              <a
+                href={trackHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onMouseEnter={(e) => handleTipEnter(e, 'التتبع')}
+                onMouseLeave={handleTipLeave}
+                aria-label="التتبع"
+                className="w-10 h-10 rounded-xl bg-white dark:bg-[#112236] border border-[#DCEBF2] dark:border-[#1F3952] hover:border-[#00B2E3] text-[#008BB8] dark:text-[#38C6F0] hover:bg-[#E6F7FC] dark:hover:bg-[#19324B] flex items-center justify-center transition-colors"
+              >
+                <PackageSearch className="w-4 h-4" />
+              </a>
+            ) : (
+              <Link
+                to="/track"
+                onMouseEnter={(e) => handleTipEnter(e, 'التتبع')}
+                onMouseLeave={handleTipLeave}
+                aria-label="التتبع"
+                className="w-10 h-10 rounded-xl bg-white dark:bg-[#112236] border border-[#DCEBF2] dark:border-[#1F3952] hover:border-[#00B2E3] text-[#008BB8] dark:text-[#38C6F0] hover:bg-[#E6F7FC] dark:hover:bg-[#19324B] flex items-center justify-center transition-colors"
+              >
+                <PackageSearch className="w-4 h-4" />
+              </Link>
+            )}
 
             <button
               type="button"
@@ -298,23 +354,62 @@ function SidebarPanel({
               </div>
             </div>
 
+            <button
+              type="button"
+              onClick={() => {
+                onOpenChangePassword?.();
+                if (isMobileDrawer) onCloseMobile?.();
+              }}
+              className="w-full flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-[#007CA3] dark:text-[#38C6F0] bg-[#E6F7FC] dark:bg-[#00B2E3]/15 hover:bg-[#D4F1FA] dark:hover:bg-[#00B2E3]/25 border border-[#B6E6F6] dark:border-[#00B2E3]/30 transition-colors"
+            >
+              <KeyRound className="w-3.5 h-3.5" />
+              <span>تغيير كلمة المرور</span>
+            </button>
+
             <div className="grid grid-cols-2 gap-1.5">
-              <Link
-                to="/"
-                onClick={() => isMobileDrawer && onCloseMobile?.()}
-                className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-[#0B1622] dark:text-[#E2EEF6] bg-white dark:bg-[#102032] hover:bg-[#E6F7FC] dark:hover:bg-[#183149] hover:text-[#007CA3] dark:hover:text-[#38C6F0] border border-[#DCEBF2] dark:border-[#1D354D] transition-colors"
-              >
-                <ExternalLink className="w-3.5 h-3.5 text-[#00B2E3] dark:text-[#38C6F0]" />
-                <span>المتجر</span>
-              </Link>
-              <Link
-                to="/track"
-                onClick={() => isMobileDrawer && onCloseMobile?.()}
-                className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-[#0B1622] dark:text-[#E2EEF6] bg-white dark:bg-[#102032] hover:bg-[#E6F7FC] dark:hover:bg-[#183149] hover:text-[#007CA3] dark:hover:text-[#38C6F0] border border-[#DCEBF2] dark:border-[#1D354D] transition-colors"
-              >
-                <PackageSearch className="w-3.5 h-3.5 text-[#00B2E3] dark:text-[#38C6F0]" />
-                <span>التتبع</span>
-              </Link>
+              {IS_ADMIN_ONLY ? (
+                <a
+                  href={storeHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => isMobileDrawer && onCloseMobile?.()}
+                  className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-[#0B1622] dark:text-[#E2EEF6] bg-white dark:bg-[#102032] hover:bg-[#E6F7FC] dark:hover:bg-[#183149] hover:text-[#007CA3] dark:hover:text-[#38C6F0] border border-[#DCEBF2] dark:border-[#1D354D] transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 text-[#00B2E3] dark:text-[#38C6F0]" />
+                  <span>المتجر</span>
+                </a>
+              ) : (
+                <Link
+                  to="/"
+                  onClick={() => isMobileDrawer && onCloseMobile?.()}
+                  className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-[#0B1622] dark:text-[#E2EEF6] bg-white dark:bg-[#102032] hover:bg-[#E6F7FC] dark:hover:bg-[#183149] hover:text-[#007CA3] dark:hover:text-[#38C6F0] border border-[#DCEBF2] dark:border-[#1D354D] transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 text-[#00B2E3] dark:text-[#38C6F0]" />
+                  <span>المتجر</span>
+                </Link>
+              )}
+
+              {IS_ADMIN_ONLY ? (
+                <a
+                  href={trackHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => isMobileDrawer && onCloseMobile?.()}
+                  className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-[#0B1622] dark:text-[#E2EEF6] bg-white dark:bg-[#102032] hover:bg-[#E6F7FC] dark:hover:bg-[#183149] hover:text-[#007CA3] dark:hover:text-[#38C6F0] border border-[#DCEBF2] dark:border-[#1D354D] transition-colors"
+                >
+                  <PackageSearch className="w-3.5 h-3.5 text-[#00B2E3] dark:text-[#38C6F0]" />
+                  <span>التتبع</span>
+                </a>
+              ) : (
+                <Link
+                  to="/track"
+                  onClick={() => isMobileDrawer && onCloseMobile?.()}
+                  className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-[#0B1622] dark:text-[#E2EEF6] bg-white dark:bg-[#102032] hover:bg-[#E6F7FC] dark:hover:bg-[#183149] hover:text-[#007CA3] dark:hover:text-[#38C6F0] border border-[#DCEBF2] dark:border-[#1D354D] transition-colors"
+                >
+                  <PackageSearch className="w-3.5 h-3.5 text-[#00B2E3] dark:text-[#38C6F0]" />
+                  <span>التتبع</span>
+                </Link>
+              )}
             </div>
 
             <button
@@ -338,6 +433,7 @@ export default function AdminLayout({
   pendingOrdersCount = 0,
   adminUser = null,
   onOpenOrder,
+  onOpenChangePassword,
   onLogout,
   children,
 }) {
@@ -426,6 +522,7 @@ export default function AdminLayout({
           pendingOrdersCount={pendingOrdersCount}
           adminUser={adminUser}
           onLogout={onLogout}
+          onOpenChangePassword={onOpenChangePassword}
           isDark={isDark}
           collapsed={isCollapsed}
           onToggleCollapse={toggleDesktopCollapse}
@@ -468,6 +565,7 @@ export default function AdminLayout({
                 pendingOrdersCount={pendingOrdersCount}
                 adminUser={adminUser}
                 onLogout={onLogout}
+                onOpenChangePassword={onOpenChangePassword}
                 isDark={isDark}
                 isMobileDrawer={true}
                 onCloseMobile={() => setMobileOpen(false)}
@@ -532,9 +630,19 @@ export default function AdminLayout({
               </div>
             </div>
 
-            {/* Left Side: Notifications Center + Dark Mode Toggle + Store Link */}
+            {/* Left Side: Notifications Center + Change Password + Dark Mode Toggle + Store Link */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <NotificationsMenu onOpenOrder={onOpenOrder} />
+
+              <button
+                type="button"
+                onClick={onOpenChangePassword}
+                title="تغيير كلمة المرور"
+                aria-label="تغيير كلمة المرور"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#F4FAFD] dark:bg-[#132538] hover:bg-[#E6F7FC] dark:hover:bg-[#1B354F] border border-[#DCEBF2] dark:border-[#213E59] text-[#008BB8] dark:text-[#38C6F0] flex items-center justify-center transition-all active:scale-95"
+              >
+                <KeyRound className="w-4 h-4" />
+              </button>
 
               {/* Sleek Dark / Light Mode Toggle */}
               <button
@@ -547,13 +655,25 @@ export default function AdminLayout({
                 {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
 
-              <Link
-                to="/"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#00B2E3] to-[#008BB8] hover:from-[#009FC9] hover:to-[#007CA3] text-white px-3 sm:px-4 h-9 sm:h-10 text-xs font-bold shadow-[0_8px_18px_-8px_rgba(0,178,227,0.7)] transition-all"
-              >
-                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                <span>المتجر</span>
-              </Link>
+              {IS_ADMIN_ONLY ? (
+                <a
+                  href={STOREFRONT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#00B2E3] to-[#008BB8] hover:from-[#009FC9] hover:to-[#007CA3] text-white px-3 sm:px-4 h-9 sm:h-10 text-xs font-bold shadow-[0_8px_18px_-8px_rgba(0,178,227,0.7)] transition-all"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  <span>المتجر</span>
+                </a>
+              ) : (
+                <Link
+                  to="/"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#00B2E3] to-[#008BB8] hover:from-[#009FC9] hover:to-[#007CA3] text-white px-3 sm:px-4 h-9 sm:h-10 text-xs font-bold shadow-[0_8px_18px_-8px_rgba(0,178,227,0.7)] transition-all"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  <span>المتجر</span>
+                </Link>
+              )}
             </div>
           </div>
         </header>

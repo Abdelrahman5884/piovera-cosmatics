@@ -9,7 +9,9 @@ import CategoriesManager from '../components/admin/CategoriesManager';
 import ShippingAndCoupons from '../components/admin/ShippingAndCoupons';
 import PaymentSettings from '../components/admin/PaymentSettings';
 import ActivityLog from '../components/admin/ActivityLog';
+import ChangePasswordModal from '../components/admin/ChangePasswordModal';
 import { useStore } from '../context/StoreContext';
+import { IS_ADMIN_ONLY } from '../utils/appMode';
 
 export default function AdminDashboardPage() {
   const {
@@ -29,6 +31,7 @@ export default function AdminDashboardPage() {
 
   const [activeTab, setActiveTab] = useState('overview');
   const [reviewingOrderId, setReviewingOrderId] = useState(null);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [pendingOpenOrderCode, setPendingOpenOrderCode] = useState(() => searchParams.get('order') || '');
 
   useEffect(() => {
@@ -89,14 +92,16 @@ export default function AdminDashboardPage() {
     [orders, reviewingOrderId]
   );
 
+  const loginPath = IS_ADMIN_ONLY ? '/login' : '/admin/login';
+
   if (!isAdmin) {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to={loginPath} replace />;
   }
 
   const handleLogout = async () => {
     await logoutAdmin();
     addToast('تم تسجيل الخروج بنجاح', 'info');
-    navigate('/admin/login');
+    navigate(loginPath);
   };
 
   return (
@@ -106,6 +111,7 @@ export default function AdminDashboardPage() {
       pendingOrdersCount={pendingOrdersCount}
       adminUser={adminUser}
       onOpenOrder={openOrderByCode}
+      onOpenChangePassword={() => setChangePasswordOpen(true)}
       onLogout={handleLogout}
     >
       {activeTab === 'overview' && (
@@ -157,6 +163,10 @@ export default function AdminDashboardPage() {
             addToast(err?.message || 'تعذر رفض الطلب', 'error');
           }
         }}
+      />
+      <ChangePasswordModal
+        isOpen={changePasswordOpen}
+        onClose={() => setChangePasswordOpen(false)}
       />
     </AdminLayout>
   );

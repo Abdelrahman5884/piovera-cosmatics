@@ -5,7 +5,8 @@ import {
   SEED_REVIEWS,
 } from '../data/seedData';
 import { isApiEnabled } from '../services/apiClient';
-import { authService, DEMO_ADMIN_CREDENTIALS } from '../services/authService';
+import { authService } from '../services/authService';
+import { IS_STOREFRONT_ONLY } from '../utils/appMode';
 import { storefrontService } from '../services/storefrontService';
 import { productService } from '../services/productService';
 import { categoryService } from '../services/categoryService';
@@ -22,8 +23,6 @@ import { activityLogService } from '../services/activityLogService';
 import { playOrderAlertSound, unlockAlertAudio } from '../utils/notificationSound';
 
 const StoreContext = createContext(null);
-
-export { DEMO_ADMIN_CREDENTIALS };
 
 export function StoreProvider({ children }) {
   const [products, setProducts] = useState(() => productService.getAll());
@@ -42,7 +41,7 @@ export function StoreProvider({ children }) {
   const knownNotificationIdsRef = useRef(new Set());
   const notificationsHydratedRef = useRef(false);
   const [toasts, setToasts] = useState([]);
-  const [isAdmin, setIsAdmin] = useState(() => authService.hasSession());
+  const [isAdmin, setIsAdmin] = useState(() => (IS_STOREFRONT_ONLY ? false : authService.hasSession()));
   const [adminUser, setAdminUser] = useState(null);
   const [isBootstrapping, setIsBootstrapping] = useState(() => isApiEnabled());
 
@@ -222,7 +221,7 @@ export function StoreProvider({ children }) {
         if (boot?.settings) setSettings(boot.settings);
         if (Array.isArray(trackedOrders)) setOrders(trackedOrders);
 
-        if (authService.hasSession()) {
+        if (!IS_STOREFRONT_ONLY && authService.hasSession()) {
           try {
             const me = await authService.me();
             if (!active) return;
@@ -282,6 +281,14 @@ export function StoreProvider({ children }) {
     setIsAdmin(false);
     setAdminUser(null);
   }, []);
+
+  const changeAdminPassword = useCallback(
+    async (currentPassword, newPassword) => {
+      await authService.changePassword(currentPassword, newPassword);
+      await refreshLogs();
+    },
+    [refreshLogs]
+  );
 
   // Products
   const createProduct = useCallback(
@@ -692,6 +699,7 @@ export function StoreProvider({ children }) {
       dismissToast,
       loginAdmin,
       logoutAdmin,
+      changeAdminPassword,
       refreshAdminData,
       refreshNotifications,
       refreshTrackOrders,
@@ -747,6 +755,7 @@ export function StoreProvider({ children }) {
       dismissToast,
       loginAdmin,
       logoutAdmin,
+      changeAdminPassword,
       refreshAdminData,
       refreshNotifications,
       refreshTrackOrders,

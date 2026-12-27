@@ -3,7 +3,6 @@ import {
   Phone,
   Mail,
   PackageSearch,
-  ShieldCheck,
   Instagram,
   Facebook,
   MessageCircle,
@@ -133,14 +132,6 @@ export default function StoreFooter() {
         <div className="mt-8 sm:mt-12 pt-5 sm:pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-[#8097AD]">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-2">
             <span dir="ltr">© {new Date().getFullYear()} Piovera — GO SMOOTH Hair Care</span>
-            <span className="hidden sm:inline text-white/20">|</span>
-            <Link
-              to="/admin"
-              className="inline-flex items-center gap-1.5 text-[#9FB4C7] hover:text-[#38C6F0] transition-colors"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>لوحة الإدارة</span>
-            </Link>
           </div>
 
           <div className="flex items-center gap-2">

@@ -1,14 +1,26 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { StoreProvider } from './context/StoreContext';
 import { CartProvider } from './context/CartContext';
 import ToastContainer from './components/common/Toast';
-import HomePage from './pages/HomePage';
 
-const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage'));
-const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage'));
-const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
+const HomePage =
+  import.meta.env.VITE_APP_MODE === 'admin'
+    ? null
+    : lazy(() => import('./pages/HomePage'));
+const TrackOrderPage =
+  import.meta.env.VITE_APP_MODE === 'admin'
+    ? null
+    : lazy(() => import('./pages/TrackOrderPage'));
+const AdminLoginPage =
+  import.meta.env.VITE_APP_MODE === 'admin' || import.meta.env.VITE_APP_MODE === 'all'
+    ? lazy(() => import('./pages/AdminLoginPage'))
+    : null;
+const AdminDashboardPage =
+  import.meta.env.VITE_APP_MODE === 'admin' || import.meta.env.VITE_APP_MODE === 'all'
+    ? lazy(() => import('./pages/AdminDashboardPage'))
+    : null;
 
 function PageLoader() {
   return (
@@ -22,19 +34,41 @@ function PageLoader() {
 }
 
 export default function App() {
+  useEffect(() => {
+    if (import.meta.env.VITE_APP_MODE === 'admin') {
+      document.title = 'Piovera | لوحة التحكم';
+    }
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <StoreProvider>
         <CartProvider>
           <BrowserRouter>
             <Suspense fallback={<PageLoader />}>
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/track" element={<TrackOrderPage />} />
-                <Route path="/admin/login" element={<AdminLoginPage />} />
-                <Route path="/admin" element={<AdminDashboardPage />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
+              {import.meta.env.VITE_APP_MODE === 'admin' ? (
+                <Routes>
+                  <Route path="/login" element={<AdminLoginPage />} />
+                  <Route path="/admin/login" element={<AdminLoginPage />} />
+                  <Route path="/" element={<AdminDashboardPage />} />
+                  <Route path="/admin" element={<AdminDashboardPage />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              ) : import.meta.env.VITE_APP_MODE === 'all' ? (
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/track" element={<TrackOrderPage />} />
+                  <Route path="/admin/login" element={<AdminLoginPage />} />
+                  <Route path="/admin" element={<AdminDashboardPage />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              ) : (
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/track" element={<TrackOrderPage />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              )}
             </Suspense>
             <ToastContainer />
           </BrowserRouter>

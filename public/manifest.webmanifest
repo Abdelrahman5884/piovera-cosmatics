@@ -1,8 +1,8 @@
 {
-  "name": "Piovera Admin",
+  "name": "Piovera",
   "short_name": "Piovera",
-  "description": "إدارة متجر وطلبات Piovera GO SMOOTH",
-  "start_url": "/admin",
+  "description": "Piovera GO SMOOTH",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#F4FAFD",

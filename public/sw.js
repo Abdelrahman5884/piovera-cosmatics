@@ -12,7 +12,7 @@ self.addEventListener('push', (event) => {
   let payload = {
     title: 'Piovera',
     body: 'لديك تحديث جديد في الطلبات',
-    url: '/admin',
+    url: '/',
     tag: 'piovera-order-alert',
     type: 'new_order',
     orderCode: '',
@@ -40,7 +40,7 @@ self.addEventListener('push', (event) => {
     lang: 'ar',
     timestamp: Date.now(),
     data: {
-      url: payload.url || '/admin',
+      url: payload.url || '/',
       orderCode: payload.orderCode || '',
       type: payload.type || 'new_order',
       id: payload.id || '',
@@ -65,13 +65,13 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const data = event.notification.data || {};
-  const targetPath = data.url || '/admin';
+  const targetPath = data.url || '/';
   const targetUrl = new URL(targetPath, self.location.origin).href;
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
-        if (client.url.includes('/admin')) {
+        if (client.url.startsWith(self.location.origin)) {
           client.postMessage({
             type: 'PIOVERA_OPEN_ORDER',
             orderCode: data.orderCode || '',

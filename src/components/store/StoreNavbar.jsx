@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ShoppingBag,
   PackageSearch,
-  ShieldCheck,
   Menu,
   X,
   ArrowUpLeft,
@@ -161,17 +160,6 @@ export default function StoreNavbar() {
                   <span>تتبع الطلب</span>
                 </Link>
 
-                <span aria-hidden="true" className="hidden md:block w-[1px] h-4 bg-[#D4E6F0]" />
-
-                <Link
-                  to="/admin"
-                  title="لوحة الإدارة"
-                  aria-label="لوحة الإدارة"
-                  className="hidden md:inline-flex w-9 h-9 rounded-full items-center justify-center text-[#64748B] hover:text-[#111111] hover:bg-[#F0F8FC] border border-transparent hover:border-[#D4E6F0] transition-all"
-                >
-                  <ShieldCheck className="w-4 h-4" />
-                </Link>
-
                 <motion.button
                   type="button"
                   whileHover={{ y: -1 }}
@@ -263,15 +251,6 @@ export default function StoreNavbar() {
                   >
                     <PackageSearch className="w-4 h-4 text-[#38C6F0]" />
                     <span>تتبع الطلبات وتأكيد الاستلام</span>
-                  </Link>
-
-                  <Link
-                    to="/admin"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-bold text-[#94A3B8] hover:text-[#38C6F0] transition-colors"
-                  >
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>لوحة الإدارة</span>
                   </Link>
                 </div>
               </div>

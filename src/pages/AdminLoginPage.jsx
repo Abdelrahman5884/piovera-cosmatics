@@ -1,23 +1,27 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Lock, Mail, ArrowRight, AlertCircle, KeyRound } from 'lucide-react';
+import { Lock, Mail, ArrowRight, AlertCircle, Eye, EyeOff, ExternalLink } from 'lucide-react';
 import pioveraLogoLight from '../assets/piovera-logo-light.png';
 import Button from '../components/common/Button';
-import { DEMO_ADMIN_CREDENTIALS, useStore } from '../context/StoreContext';
+import { useStore } from '../context/StoreContext';
+import { IS_ADMIN_ONLY, STOREFRONT_URL } from '../utils/appMode';
 import { LUXURY_EASE } from '../utils/formatters';
 
 export default function AdminLoginPage() {
   const { isAdmin, loginAdmin, addToast } = useStore();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState(DEMO_ADMIN_CREDENTIALS.email);
-  const [password, setPassword] = useState(DEMO_ADMIN_CREDENTIALS.password);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const dashboardPath = IS_ADMIN_ONLY ? '/' : '/admin';
+
   if (isAdmin) {
-    return <Navigate to="/admin" replace />;
+    return <Navigate to={dashboardPath} replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -31,7 +35,7 @@ export default function AdminLoginPage() {
         return;
       }
       addToast('مرحباً بك في لوحة تحكم Piovera');
-      navigate('/admin', { replace: true });
+      navigate(dashboardPath, { replace: true });
     } finally {
       setSubmitting(false);
     }
@@ -50,7 +54,7 @@ export default function AdminLoginPage() {
           <img
             src={pioveraLogoLight}
             alt="Piovera"
-            className="h-32 w-auto mx-auto object-contain drop-shadow-[0_6px_18px_rgba(0,178,227,0.16)]"
+            className="h-28 w-auto mx-auto object-contain drop-shadow-[0_6px_18px_rgba(0,178,227,0.16)]"
           />
           <p className="mt-3 text-xs font-extrabold text-[#008BB8] tracking-wide">
             بوابة إدارة Super Admin
@@ -69,10 +73,12 @@ export default function AdminLoginPage() {
                 <input
                   type="email"
                   dir="ltr"
+                  autoComplete="email"
+                  placeholder="name@piovera.me"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-[#D4E6F0] bg-white pr-10 pl-3.5 py-3 text-sm text-right text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/45"
+                  className="w-full rounded-xl border border-[#D4E6F0] bg-white pr-10 pl-3.5 py-3 text-sm text-right text-[#111111] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/45"
                 />
               </div>
             </div>
@@ -82,13 +88,23 @@ export default function AdminLoginPage() {
               <div className="relative">
                 <Lock className="w-4 h-4 text-[#64748B] absolute right-3.5 top-1/2 -translate-y-1/2" />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   dir="ltr"
+                  autoComplete="current-password"
+                  placeholder="••••••••••••"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-[#D4E6F0] bg-white pr-10 pl-3.5 py-3 text-sm text-right text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/45"
+                  className="w-full rounded-xl border border-[#D4E6F0] bg-white pr-10 pl-10 py-3 text-sm text-right text-[#111111] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/45"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#008BB8] transition-colors"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
@@ -104,33 +120,26 @@ export default function AdminLoginPage() {
             </Button>
           </form>
 
-          <div className="mt-5 rounded-2xl bg-[#E6F7FC] border border-[#B6E6F6] p-3.5 text-xs text-[#334155] space-y-1">
-            <p className="font-extrabold text-[#007CA3] flex items-center gap-1.5">
-              <KeyRound className="w-3.5 h-3.5 shrink-0" />
-              <span>بيانات الدخول التجريبية</span>
-            </p>
-            <p>
-              البريد:{' '}
-              <code dir="ltr" className="font-extrabold text-[#111111]">
-                {DEMO_ADMIN_CREDENTIALS.email}
-              </code>
-            </p>
-            <p>
-              كلمة المرور:{' '}
-              <code dir="ltr" className="font-extrabold text-[#111111]">
-                {DEMO_ADMIN_CREDENTIALS.password}
-              </code>
-            </p>
-          </div>
-
           <div className="mt-5 text-center">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#64748B] hover:text-[#008BB8]"
-            >
-              <ArrowRight className="w-3.5 h-3.5" />
-              <span>العودة للمتجر</span>
-            </Link>
+            {IS_ADMIN_ONLY ? (
+              <a
+                href={STOREFRONT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#64748B] hover:text-[#008BB8]"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>فتح المتجر</span>
+              </a>
+            ) : (
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#64748B] hover:text-[#008BB8]"
+              >
+                <ArrowRight className="w-3.5 h-3.5" />
+                <span>العودة للمتجر</span>
+              </Link>
+            )}
           </div>
         </div>
       </motion.div>
