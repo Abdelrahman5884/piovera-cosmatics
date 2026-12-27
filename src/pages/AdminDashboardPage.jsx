@@ -14,6 +14,7 @@ import { useStore } from '../context/StoreContext';
 export default function AdminDashboardPage() {
   const {
     isAdmin,
+    adminUser,
     logoutAdmin,
     refreshAdminData,
     orders,
@@ -59,13 +60,11 @@ export default function AdminDashboardPage() {
       activeTab={activeTab}
       onSelectTab={setActiveTab}
       pendingOrdersCount={pendingOrdersCount}
+      adminUser={adminUser}
       onLogout={handleLogout}
     >
       {activeTab === 'overview' && (
-        <StatsOverview
-          onGoToOrders={() => setActiveTab('orders')}
-          onReviewOrder={(order) => setReviewingOrderId(order.id)}
-        />
+        <StatsOverview onGoToOrders={() => setActiveTab('orders')} />
       )}
 
       {activeTab === 'orders' && (

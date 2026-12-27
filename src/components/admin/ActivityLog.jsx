@@ -7,6 +7,7 @@ import { formatDateTime } from '../../utils/formatters';
 const ENTITY_META = {
   order: { label: 'طلبات', tone: 'gold' },
   product: { label: 'منتجات', tone: 'info' },
+  finance: { label: 'ماليات وتكاليف', tone: 'sapphire' },
   payment: { label: 'دفع', tone: 'warning' },
   shipping: { label: 'شحن', tone: 'gold' },
   coupon: { label: 'كوبونات', tone: 'success' },
@@ -25,11 +26,11 @@ export default function ActivityLog() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <div className="rounded-3xl bg-white border border-[#E8E1D5] p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="rounded-3xl bg-white border border-[#DCEBF2] p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-2.5">
           <History className="w-5 h-5 text-[#00B2E3] shrink-0 mt-0.5" />
           <div>
-            <h2 className="text-sm sm:text-base font-extrabold text-[#121212]">
+            <h2 className="text-sm sm:text-base font-extrabold text-[#0B1622]">
               سجل النشاط والعمليات ({filtered.length})
             </h2>
             <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">
@@ -41,9 +42,10 @@ export default function ActivityLog() {
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="w-full sm:w-auto rounded-xl border border-[#D8CEC0] bg-[#F6FAFD] px-3.5 py-2.5 text-xs font-bold text-[#121212]"
+          className="w-full sm:w-auto rounded-xl border border-[#CBE8F5] bg-[#F6FAFD] px-3.5 py-2.5 text-xs font-bold text-[#0B1622]"
         >
           <option value="all">جميع العمليات</option>
+          <option value="finance">الماليات والتكاليف</option>
           <option value="order">الطلبات</option>
           <option value="product">المنتجات والأسعار</option>
           <option value="payment">أرقام الدفع</option>
@@ -53,7 +55,7 @@ export default function ActivityLog() {
         </select>
       </div>
 
-      <div className="rounded-3xl bg-white border border-[#E8E1D5] shadow-xs divide-y divide-[#EFE8DE] overflow-hidden">
+      <div className="rounded-3xl bg-white border border-[#DCEBF2] shadow-xs divide-y divide-[#E6F4FA] overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-10 text-center text-sm font-semibold text-[#64748B]">
             لا توجد سجلات مطابقة لهذا التصنيف.
@@ -69,7 +71,7 @@ export default function ActivityLog() {
                 <div className="space-y-1.5 min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge tone={meta.tone}>{meta.label}</Badge>
-                    <span className="text-sm font-extrabold text-[#121212]">{entry.action}</span>
+                    <span className="text-sm font-extrabold text-[#0B1622]">{entry.action}</span>
                     <span className="text-[11px] font-semibold text-[#64748B]">
                       • {entry.actor}
                     </span>

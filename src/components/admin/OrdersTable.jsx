@@ -73,7 +73,7 @@ export default function OrdersTable({ onReviewOrder }) {
   return (
     <div className="space-y-4">
       {/* Search + Quick Status Pills + Collapsible Advanced Filters */}
-      <div className="rounded-3xl bg-white border border-[#E8E1D5] p-4 sm:p-5 space-y-3.5">
+      <div className="rounded-3xl bg-white border border-[#DCEBF2] p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-[#64748B] absolute right-3.5 top-1/2 -translate-y-1/2" />
@@ -82,7 +82,7 @@ export default function OrdersTable({ onReviewOrder }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="بحث بالكود أو الاسم أو الموبايل..."
-              className="w-full rounded-xl border border-[#CEE3EE] bg-[#F6FAFD] pr-10 pl-3.5 py-2.5 text-sm text-[#121212] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 focus:bg-white"
+              className="w-full rounded-xl border border-[#CEE3EE] bg-[#F6FAFD] pr-10 pl-3.5 py-2.5 text-sm text-[#0B1622] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 focus:bg-white"
             />
           </div>
 
@@ -124,8 +124,8 @@ export default function OrdersTable({ onReviewOrder }) {
                 onClick={() => setStatusFilter(pill.id)}
                 className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
                   active
-                    ? 'bg-[#121212] text-white'
-                    : 'bg-[#EEF7FB] text-[#475569] hover:bg-[#EAE3D8]'
+                    ? 'bg-[#0B1622] text-white'
+                    : 'bg-[#EEF7FB] text-[#475569] hover:bg-[#DCEBF2]'
                 }`}
               >
                 <span>{pill.label}</span>
@@ -149,7 +149,7 @@ export default function OrdersTable({ onReviewOrder }) {
               <select
                 value={paymentFilter}
                 onChange={(e) => setPaymentFilter(e.target.value)}
-                className="w-full rounded-xl border border-[#CEE3EE] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#121212]"
+                className="w-full rounded-xl border border-[#CEE3EE] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#0B1622]"
               >
                 <option value="all">الكل</option>
                 <option value="instapay">InstaPay</option>
@@ -162,7 +162,7 @@ export default function OrdersTable({ onReviewOrder }) {
               <select
                 value={govFilter}
                 onChange={(e) => setGovFilter(e.target.value)}
-                className="w-full rounded-xl border border-[#CEE3EE] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#121212]"
+                className="w-full rounded-xl border border-[#CEE3EE] bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-[#0B1622]"
               >
                 <option value="all">جميع المحافظات</option>
                 {settings.shippingZones.map((z) => (
@@ -179,7 +179,7 @@ export default function OrdersTable({ onReviewOrder }) {
                 type="date"
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
-                className="w-full rounded-xl border border-[#CEE3EE] bg-white px-3 py-2 text-xs sm:text-sm text-[#121212]"
+                className="w-full rounded-xl border border-[#CEE3EE] bg-white px-3 py-2 text-xs sm:text-sm text-[#0B1622]"
               />
             </div>
           </div>
@@ -189,7 +189,7 @@ export default function OrdersTable({ onReviewOrder }) {
       {/* MOBILE VIEW: Luxury Order Cards */}
       <div className="md:hidden space-y-3">
         {filteredOrders.length === 0 ? (
-          <div className="rounded-3xl bg-white border border-[#E8E1D5] p-8 text-center text-sm font-semibold text-[#64748B]">
+          <div className="rounded-3xl bg-white border border-[#DCEBF2] p-8 text-center text-sm font-semibold text-[#64748B]">
             لا توجد طلبات مطابقة
           </div>
         ) : (
@@ -198,11 +198,11 @@ export default function OrdersTable({ onReviewOrder }) {
             return (
               <article
                 key={order.id}
-                className="rounded-2xl bg-white border border-[#E8E1D5] p-4 space-y-3"
+                className="rounded-2xl bg-white border border-[#DCEBF2] p-4 space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-extrabold text-base text-[#121212]" dir="ltr">
+                    <span className="font-extrabold text-base text-[#0B1622]" dir="ltr">
                       {order.orderCode}
                     </span>
                     <Badge tone={meta.tone}>{meta.shortLabel}</Badge>
@@ -213,7 +213,7 @@ export default function OrdersTable({ onReviewOrder }) {
                 </div>
 
                 <div className="space-y-1.5 text-xs text-[#475569]">
-                  <p className="text-sm font-extrabold text-[#121212]">{order.customer.fullName}</p>
+                  <p className="text-sm font-extrabold text-[#0B1622]">{order.customer.fullName}</p>
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="inline-flex items-center gap-1 font-semibold" dir="ltr">
                       <Phone className="w-3.5 h-3.5 text-[#00B2E3]" />
@@ -252,11 +252,11 @@ export default function OrdersTable({ onReviewOrder }) {
       </div>
 
       {/* DESKTOP VIEW: Executive Table */}
-      <div className="hidden md:block rounded-3xl bg-white border border-[#E8E1D5] overflow-hidden">
+      <div className="hidden md:block rounded-3xl bg-white border border-[#DCEBF2] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-right border-collapse">
             <thead>
-              <tr className="bg-[#F6FAFD] text-xs font-extrabold text-[#64748B] border-b border-[#E8E1D5]">
+              <tr className="bg-[#F6FAFD] text-xs font-extrabold text-[#64748B] border-b border-[#DCEBF2]">
                 <th className="py-3.5 px-4">كود الطلب</th>
                 <th className="py-3.5 px-4">العميلة</th>
                 <th className="py-3.5 px-4">المحافظة</th>
@@ -279,11 +279,11 @@ export default function OrdersTable({ onReviewOrder }) {
                   const meta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.pending;
                   return (
                     <tr key={order.id} className="hover:bg-[#F6FAFD] transition-colors">
-                      <td className="py-3.5 px-4 font-extrabold text-[#121212]" dir="ltr">
+                      <td className="py-3.5 px-4 font-extrabold text-[#0B1622]" dir="ltr">
                         {order.orderCode}
                       </td>
                       <td className="py-3.5 px-4">
-                        <p className="font-bold text-[#121212]">{order.customer.fullName}</p>
+                        <p className="font-bold text-[#0B1622]">{order.customer.fullName}</p>
                         <p className="text-xs text-[#64748B]" dir="ltr" style={{ textAlign: 'right' }}>
                           {order.customer.phone}
                         </p>

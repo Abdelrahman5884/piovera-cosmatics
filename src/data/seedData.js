@@ -77,6 +77,7 @@ export const SEED_PRODUCTS = [
       'شامبو Piovera GO SMOOTH بحجم عائلي 500 مل، مصمم بتركيبة Nourishing & Repair Care لتنظيف فروة الرأس والشعر بعمق ولطف دون تجفيف، مع تغذية مكثفة ولمسة عطر المسك الأبيض (White Musk Fragrance) التي تدوم طويلاً.',
     price: 360,
     oldPrice: 440,
+    costPrice: 145,
     stock: 32,
     size: '500 مل',
     hairType: 'جميع أنواع الشعر (All Hair Types) — مثالي للشعر الجاف والتالف',
@@ -109,6 +110,7 @@ export const SEED_PRODUCTS = [
       'بلسم Piovera GO SMOOTH (500 مل) بتركيبة Deep Hydration & Hair Repair التي تعتني بالشعر من الجذور حتى الأطراف. يفك التشابك فوراً، يمنح ترطيباً عميقاً، ويعيد المرونة والحيوية للشعر الجاف والمجهد بعبير المسك الأبيض.',
     price: 380,
     oldPrice: 460,
+    costPrice: 155,
     stock: 27,
     size: '500 مل',
     hairType: 'جميع أنواع الشعر — خاصة الشعر الجاف والتالف (Dry & Damaged Hair)',
@@ -141,6 +143,7 @@ export const SEED_PRODUCTS = [
       'حمام كريم Piovera GO SMOOTH Hair Treatment Mask (500 مل) بقوام كريمي غني يمنح Deep Nourishment للشعر الجاف والتالف. يرمّم الألياف المتضررة، يقلل الهيشان، ويعيد الانسيابية واللمعان الحريري من أول جلسة.',
     price: 440,
     oldPrice: 540,
+    costPrice: 185,
     stock: 21,
     size: '500 مل',
     hairType: 'الشعر الجاف، التالف، والمصبوغ (Damaged & Dry Hair)',
@@ -173,6 +176,7 @@ export const SEED_PRODUCTS = [
       'سيروم Piovera GO SMOOTH (100 مل) بتركيبة Nourishing & Repair Care خفيفة وسريعة الامتصاص. يمنح الشعر لمعاناً طبيعياً، يغلق الأطراف المتقصفة، ويحمي الشعر من الحرارة والعوامل الخارجية مع ثبات رائحة المسك الأبيض.',
     price: 390,
     oldPrice: 480,
+    costPrice: 160,
     stock: 25,
     size: '100 مل',
     hairType: 'جميع أنواع الشعر — مثالي للأطراف المتقصفة والهايشة',
@@ -579,6 +583,36 @@ export const SEED_ORDERS = [
       }),
       receiptName: 'vfc-pv1005.jpg',
     },
+  },
+];
+
+export const SEED_COSTS = [
+  {
+    id: 'cost-ads-dec',
+    title: 'حملة إعلانات Meta & Instagram — مجموعة GO SMOOTH',
+    category: 'ads',
+    amount: 420,
+    date: '2026-12-18',
+    isRecurring: true,
+    notes: 'إعلانات ممولة للباقة الكاملة والسيروم',
+  },
+  {
+    id: 'cost-pack-dec',
+    title: 'تغليف فاخر وصناديق شحن وكروت إهداء',
+    category: 'packaging',
+    amount: 165,
+    date: '2026-12-19',
+    isRecurring: false,
+    notes: 'كراتين بيوفيرا + ورق حماية + شريط هدايا',
+  },
+  {
+    id: 'cost-ship-subsidy',
+    title: 'تكلفة الشحن المجاني ودعم التوصيل للمحافظات',
+    category: 'shipping',
+    amount: 110,
+    date: '2026-12-20',
+    isRecurring: false,
+    notes: 'فرق شركة الشحن للطلبات المشمولة بالشحن المجاني',
   },
 ];
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  LayoutDashboard,
+  Wallet,
   ShoppingBag,
   Package,
   FolderTree,
@@ -15,26 +15,67 @@ import {
   X,
   Bell,
   PackageSearch,
+  ChevronRight,
+  ChevronLeft,
+  PanelRightClose,
+  PanelRightOpen,
 } from 'lucide-react';
 import BrandLogo from '../common/BrandLogo';
 import { LUXURY_EASE } from '../../utils/formatters';
 
+const SIDEBAR_STORAGE_KEY = 'piovera_admin_sidebar_collapsed';
+
 const NAV_GROUPS = [
   {
-    title: 'العمليات والمتابعة',
+    title: 'المالية والعمليات',
     items: [
-      { id: 'overview', label: 'نظرة عامة', subtitle: 'ملخص المبيعات والإيرادات والطلبات', icon: LayoutDashboard },
-      { id: 'orders', label: 'الطلبات والدفع', subtitle: 'مراجعة الإيصالات وتأكيد وشحن الطلبات', icon: ShoppingBag },
-      { id: 'activity', label: 'سجل النشاط', subtitle: 'متابعة كافة التعديلات والعمليات الحساسة', icon: History },
+      {
+        id: 'overview',
+        label: 'الماليات',
+        subtitle: 'الإيرادات، التكاليف، صافي الأرباح والتحكم المالي الكامل',
+        icon: Wallet,
+      },
+      {
+        id: 'orders',
+        label: 'الطلبات والدفع',
+        subtitle: 'مراجعة الإيصالات وتأكيد وشحن الطلبات',
+        icon: ShoppingBag,
+      },
+      {
+        id: 'activity',
+        label: 'سجل النشاط',
+        subtitle: 'متابعة كافة التعديلات والعمليات الحساسة',
+        icon: History,
+      },
     ],
   },
   {
     title: 'إدارة المتجر',
     items: [
-      { id: 'products', label: 'المنتجات والاعتماد', subtitle: 'تعديل الأسعار والمخزون وحالة العرض', icon: Package },
-      { id: 'categories', label: 'التصنيفات', subtitle: 'تنظيم وترتيب أقسام المتجر', icon: FolderTree },
-      { id: 'shipping', label: 'الشحن والكوبونات', subtitle: 'أسعار المحافظات وأكواد الخصم', icon: Truck },
-      { id: 'payments', label: 'إعدادات الدفع', subtitle: 'أرقام InstaPay و Vodafone Cash', icon: CreditCard },
+      {
+        id: 'products',
+        label: 'المنتجات والاعتماد',
+        subtitle: 'تعديل الأسعار والتكاليف والمخزون وحالة العرض',
+        icon: Package,
+      },
+      {
+        id: 'categories',
+        label: 'التصنيفات',
+        subtitle: 'تنظيم وترتيب أقسام المتجر',
+        icon: FolderTree,
+      },
+      {
+        id: 'shipping',
+        label: 'الشحن والكوبونات',
+        subtitle: 'أسعار المحافظات وأكواد الخصم',
+        icon: Truck,
+      },
+      {
+        id: 'payments',
+        label: 'إعدادات الدفع',
+        subtitle: 'أرقام InstaPay و Vodafone Cash',
+        icon: CreditCard,
+      },
     ],
   },
 ];
@@ -42,95 +83,189 @@ const NAV_GROUPS = [
 const ALL_NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 const MOBILE_BOTTOM_TABS = [
-  { id: 'overview', label: 'الرئيسية', icon: LayoutDashboard },
+  { id: 'overview', label: 'الماليات', icon: Wallet },
   { id: 'orders', label: 'الطلبات', icon: ShoppingBag },
   { id: 'products', label: 'المنتجات', icon: Package },
   { id: 'more', label: 'المزيد', icon: Menu },
 ];
 
-export default function AdminLayout({
+function getInitials(name = 'Super Admin') {
+  const parts = String(name || 'SA').trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase();
+  }
+  return String(name || 'SA').slice(0, 2).toUpperCase();
+}
+
+function SidebarPanel({
   activeTab,
   onSelectTab,
-  pendingOrdersCount = 0,
+  pendingOrdersCount,
   onLogout,
-  children,
+  adminUser,
+  collapsed = false,
+  isMobileDrawer = false,
+  onToggleCollapse,
+  onCloseMobile,
+  onHoverTooltip,
 }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const displayName = adminUser?.name || 'Super Admin';
+  const displayEmail = adminUser?.email || 'admin@piovera.com';
+  const initials = getInitials(displayName);
 
-  const currentTabMeta =
-    ALL_NAV_ITEMS.find((i) => i.id === activeTab) || ALL_NAV_ITEMS[0];
+  const handleTipEnter = (e, label) => {
+    if (!collapsed || isMobileDrawer || !onHoverTooltip) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    onHoverTooltip({ label, top: rect.top + rect.height / 2 });
+  };
 
-  useEffect(() => {
-    if (!sidebarOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e) => {
-      if (e.key === 'Escape') setSidebarOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [sidebarOpen]);
+  const handleTipLeave = () => {
+    if (!collapsed || isMobileDrawer || !onHoverTooltip) return;
+    onHoverTooltip(null);
+  };
 
-  const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-[#0B1622] text-[#F6FAFD]">
-      {/* Luxury Logo Header */}
-      <div className="px-5 py-5 border-b border-white/10 flex items-center justify-between gap-2">
-        <div className="space-y-2.5">
-          <BrandLogo variant="light" size="md" animated={false} />
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#00B2E3]/15 border border-[#00B2E3]/35 px-2.5 py-0.5 text-[10px] font-bold text-[#38C6F0]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#38C6F0]" />
-            <span>لوحة الإدارة التنفيذية</span>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setSidebarOpen(false)}
-          className="lg:hidden rounded-xl p-2 text-[#D5CEC3] bg-white/8 hover:bg-white/15 border border-white/10"
-          aria-label="إغلاق القائمة"
-        >
-          <X className="w-5 h-5" />
-        </button>
+  return (
+    <div className="relative flex flex-col h-full bg-gradient-to-b from-white via-[#FBFDFF] to-[#F2F9FD] text-[#0B1622] select-none">
+      {/* Signature Piovera Cyan Accent Hairline */}
+      <div
+        aria-hidden="true"
+        className="h-[3px] w-full bg-gradient-to-l from-[#00B2E3] via-[#38C6F0] to-[#008BB8] shrink-0"
+      />
+
+      {/* Sleek Brand Header */}
+      <div
+        className={`h-[76px] border-b border-[#DCEBF2] flex items-center shrink-0 transition-all duration-300 ${
+          collapsed && !isMobileDrawer ? 'justify-center px-2' : 'justify-between px-4'
+        }`}
+      >
+        {collapsed && !isMobileDrawer ? (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            onMouseEnter={(e) => handleTipEnter(e, 'توسيع القائمة')}
+            onMouseLeave={handleTipLeave}
+            aria-label="توسيع القائمة الجانبية"
+            className="w-11 h-11 rounded-2xl bg-[#F4FAFD] hover:bg-[#E6F7FC] border border-[#CBE8F5] p-1.5 flex items-center justify-center transition-all shadow-2xs hover:scale-105"
+          >
+            <img
+              src="/images/piovera-favicon.png"
+              alt="Piovera"
+              className="w-full h-full object-contain"
+            />
+          </button>
+        ) : (
+          <>
+            <Link
+              to="/"
+              onClick={() => isMobileDrawer && onCloseMobile?.()}
+              className="flex items-center focus:outline-none py-1"
+            >
+              <BrandLogo variant="dark" size="sm" animated={false} />
+            </Link>
+
+            {isMobileDrawer ? (
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-[#475569] bg-[#F4FAFD] hover:bg-[#E6F7FC] hover:text-[#008BB8] border border-[#DCEBF2] transition-colors"
+                aria-label="إغلاق القائمة"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onToggleCollapse}
+                title="طي القائمة الجانبية"
+                aria-label="طي القائمة الجانبية"
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-[#008BB8] bg-[#F4FAFD] hover:bg-[#E6F7FC] border border-[#DCEBF2] hover:border-[#9ADDF2] transition-all"
+              >
+                <PanelRightClose className="w-4 h-4" />
+              </button>
+            )}
+          </>
+        )}
       </div>
 
-      {/* Grouped Luxury Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3.5 py-5 space-y-6">
-        {NAV_GROUPS.map((group) => (
+      {/* Grouped Platform Navigation */}
+      <nav
+        className={`flex-1 overflow-y-auto no-scrollbar py-5 space-y-5 ${
+          collapsed && !isMobileDrawer ? 'px-2.5' : 'px-3.5'
+        }`}
+      >
+        {NAV_GROUPS.map((group, groupIdx) => (
           <div key={group.title} className="space-y-1.5">
-            <p className="px-3 text-[11px] font-bold tracking-wide text-[#64748B]">
-              {group.title}
-            </p>
+            {collapsed && !isMobileDrawer ? (
+              groupIdx > 0 && <div className="mx-3 my-2 h-[1px] bg-[#DCEBF2]" />
+            ) : (
+              <p className="px-3 text-[11px] font-extrabold tracking-wide text-[#64748B]">
+                {group.title}
+              </p>
+            )}
+
             {group.items.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
+              const showBadge = item.id === 'orders' && pendingOrdersCount > 0;
+
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => {
                     onSelectTab(item.id);
-                    setSidebarOpen(false);
+                    if (isMobileDrawer) onCloseMobile?.();
                   }}
-                  className={`relative w-full flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-3 text-sm font-bold transition-all ${
+                  onMouseEnter={(e) => handleTipEnter(e, item.label)}
+                  onMouseLeave={handleTipLeave}
+                  aria-label={item.label}
+                  className={`group relative w-full flex items-center transition-all duration-200 ${
+                    collapsed && !isMobileDrawer
+                      ? 'justify-center h-11 rounded-2xl'
+                      : 'justify-between gap-2.5 rounded-2xl px-3.5 py-2.5'
+                  } ${
                     active
-                      ? 'bg-[#00B2E3]/16 text-[#38C6F0] border border-[#00B2E3]/35 shadow-xs'
-                      : 'text-[#CFC8BD] hover:bg-white/6 hover:text-white border border-transparent'
+                      ? 'bg-gradient-to-l from-[#00B2E3] to-[#008BB8] text-white shadow-[0_10px_22px_-10px_rgba(0,178,227,0.75)]'
+                      : 'text-[#334155] hover:bg-[#EEF7FB] hover:text-[#0B1622]'
                   }`}
                 >
-                  {active && (
+                  <span
+                    className={`flex items-center min-w-0 ${
+                      collapsed && !isMobileDrawer ? 'justify-center' : 'gap-3'
+                    }`}
+                  >
                     <span
-                      aria-hidden="true"
-                      className="absolute right-0 top-2.5 bottom-2.5 w-[3px] rounded-l-full bg-[#38C6F0]"
-                    />
-                  )}
-                  <span className="flex items-center gap-3 min-w-0">
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#38C6F0]' : 'text-[#94A3B8]'}`} />
-                    <span className="truncate">{item.label}</span>
+                      className={`relative flex items-center justify-center shrink-0 transition-colors ${
+                        collapsed && !isMobileDrawer ? 'w-5 h-5' : 'w-8 h-8 rounded-xl'
+                      } ${
+                        collapsed && !isMobileDrawer
+                          ? ''
+                          : active
+                            ? 'bg-white/18 text-white'
+                            : 'bg-[#F4FAFD] text-[#64748B] group-hover:bg-white group-hover:text-[#00B2E3]'
+                      }`}
+                    >
+                      <Icon className="w-[18px] h-[18px]" />
+                      {showBadge && collapsed && !isMobileDrawer && (
+                        <span className="absolute -top-2 -left-2 min-w-[17px] h-[17px] px-1 rounded-full bg-[#0B1622] text-[#38C6F0] border border-white text-[9px] font-extrabold inline-flex items-center justify-center">
+                          {pendingOrdersCount}
+                        </span>
+                      )}
+                    </span>
+
+                    {(!collapsed || isMobileDrawer) && (
+                      <span className="text-[13.5px] font-bold truncate">{item.label}</span>
+                    )}
                   </span>
-                  {item.id === 'orders' && pendingOrdersCount > 0 && (
-                    <span className="min-w-[22px] h-5 px-1.5 rounded-full bg-[#00B2E3] text-white text-[11px] font-extrabold inline-flex items-center justify-center shrink-0">
+
+                  {showBadge && (!collapsed || isMobileDrawer) && (
+                    <span
+                      className={`min-w-[22px] h-5 px-1.5 rounded-full text-[11px] font-extrabold inline-flex items-center justify-center shrink-0 ${
+                        active
+                          ? 'bg-white text-[#008BB8]'
+                          : 'bg-[#E6F7FC] text-[#007CA3] border border-[#B6E6F6]'
+                      }`}
+                    >
                       {pendingOrdersCount}
                     </span>
                   )}
@@ -141,105 +276,265 @@ export default function AdminLayout({
         ))}
       </nav>
 
-      {/* Bottom Executive Account & Quick Links */}
-      <div className="p-3.5 border-t border-white/10 bg-[#101F30] space-y-2">
-        <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-white/5 border border-white/8">
-          <div className="w-8 h-8 rounded-lg bg-[#00B2E3]/20 border border-[#00B2E3]/40 text-[#38C6F0] font-extrabold text-xs flex items-center justify-center shrink-0">
-            SA
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-extrabold text-white truncate">Super Admin</p>
-            <p className="text-[10px] text-[#94A3B8] truncate" dir="ltr" style={{ textAlign: 'right' }}>
-              admin@piovera.com
-            </p>
-          </div>
-        </div>
+      {/* Bottom Account Card & Quick Store Links */}
+      <div
+        className={`border-t border-[#DCEBF2] bg-[#F4FAFD]/85 space-y-2 shrink-0 ${
+          collapsed && !isMobileDrawer ? 'p-2.5' : 'p-3.5'
+        }`}
+      >
+        {collapsed && !isMobileDrawer ? (
+          <div className="flex flex-col items-center gap-2">
+            <div
+              onMouseEnter={(e) => handleTipEnter(e, `${displayName} (${displayEmail})`)}
+              onMouseLeave={handleTipLeave}
+              className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00B2E3] to-[#008BB8] text-white font-extrabold text-xs flex items-center justify-center shadow-xs"
+            >
+              {initials}
+            </div>
 
-        <div className="grid grid-cols-2 gap-1.5">
-          <Link
-            to="/"
-            onClick={() => setSidebarOpen(false)}
-            className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-[#E6E0D6] bg-white/6 hover:bg-white/12 transition-colors"
-          >
-            <ExternalLink className="w-3.5 h-3.5 text-[#38C6F0]" />
-            <span>المتجر</span>
-          </Link>
-          <Link
-            to="/track"
-            onClick={() => setSidebarOpen(false)}
-            className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-[#E6E0D6] bg-white/6 hover:bg-white/12 transition-colors"
-          >
-            <PackageSearch className="w-3.5 h-3.5 text-[#38C6F0]" />
-            <span>التتبع</span>
-          </Link>
-        </div>
+            <Link
+              to="/"
+              onMouseEnter={(e) => handleTipEnter(e, 'زيارة المتجر')}
+              onMouseLeave={handleTipLeave}
+              aria-label="المتجر"
+              className="w-10 h-10 rounded-xl bg-white border border-[#DCEBF2] hover:border-[#00B2E3] text-[#008BB8] hover:bg-[#E6F7FC] flex items-center justify-center transition-colors"
+            >
+              <ExternalLink className="w-4 h-4" />
+            </Link>
 
-        <button
-          type="button"
-          onClick={onLogout}
-          className="w-full flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-[#FCA5A5] bg-[#B91C1C]/12 hover:bg-[#B91C1C]/25 border border-[#B91C1C]/25 transition-colors"
-        >
-          <LogOut className="w-3.5 h-3.5" />
-          <span>تسجيل الخروج</span>
-        </button>
+            <Link
+              to="/track"
+              onMouseEnter={(e) => handleTipEnter(e, 'تتبع الطلبات')}
+              onMouseLeave={handleTipLeave}
+              aria-label="التتبع"
+              className="w-10 h-10 rounded-xl bg-white border border-[#DCEBF2] hover:border-[#00B2E3] text-[#008BB8] hover:bg-[#E6F7FC] flex items-center justify-center transition-colors"
+            >
+              <PackageSearch className="w-4 h-4" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={onLogout}
+              onMouseEnter={(e) => handleTipEnter(e, 'تسجيل الخروج')}
+              onMouseLeave={handleTipLeave}
+              aria-label="تسجيل الخروج"
+              className="w-10 h-10 rounded-xl text-[#BE123C] bg-[#FFF1F2] hover:bg-[#FFE4E6] border border-[#FECDD3] flex items-center justify-center transition-colors"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-2xl bg-white border border-[#DCEBF2] shadow-2xs">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00B2E3] to-[#008BB8] text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-xs">
+                {initials}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-extrabold text-[#0B1622] truncate">{displayName}</p>
+                <p
+                  className="text-[10.5px] text-[#64748B] truncate"
+                  dir="ltr"
+                  style={{ textAlign: 'right' }}
+                >
+                  {displayEmail}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5">
+              <Link
+                to="/"
+                onClick={() => isMobileDrawer && onCloseMobile?.()}
+                className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-[#0B1622] bg-white hover:bg-[#E6F7FC] hover:text-[#007CA3] border border-[#DCEBF2] hover:border-[#9ADDF2] transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-[#00B2E3]" />
+                <span>المتجر</span>
+              </Link>
+              <Link
+                to="/track"
+                onClick={() => isMobileDrawer && onCloseMobile?.()}
+                className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold text-[#0B1622] bg-white hover:bg-[#E6F7FC] hover:text-[#007CA3] border border-[#DCEBF2] hover:border-[#9ADDF2] transition-colors"
+              >
+                <PackageSearch className="w-3.5 h-3.5 text-[#00B2E3]" />
+                <span>التتبع</span>
+              </Link>
+            </div>
+
+            <button
+              type="button"
+              onClick={onLogout}
+              className="w-full flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-[#BE123C] bg-[#FFF1F2] hover:bg-[#FFE4E6] border border-[#FECDD3] transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>تسجيل الخروج</span>
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
+}
+
+export default function AdminLayout({
+  activeTab,
+  onSelectTab,
+  pendingOrdersCount = 0,
+  adminUser = null,
+  onLogout,
+  children,
+}) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [floatingTip, setFloatingTip] = useState(null);
+
+  const currentTabMeta =
+    ALL_NAV_ITEMS.find((i) => i.id === activeTab) || ALL_NAV_ITEMS[0];
+
+  const toggleDesktopCollapse = () => {
+    setFloatingTip(null);
+    setIsCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [mobileOpen]);
 
   return (
-    <div className="min-h-screen bg-[#F2F8FC] flex w-full max-w-[100vw] overflow-x-clip">
-      {/* Desktop Persistent Obsidian Sidebar */}
-      <aside className="hidden lg:block w-[272px] shrink-0 sticky top-0 h-screen border-l border-[#1A2D42]">
-        <SidebarContent />
+    <div className="min-h-screen bg-[#F4FAFD] flex w-full max-w-[100vw] overflow-x-clip">
+      {/* Desktop Collapsible Platform Sidebar */}
+      <aside
+        className={`hidden lg:block shrink-0 sticky top-0 h-screen border-l border-[#DCEBF2] bg-white shadow-[0_0_40px_-25px_rgba(0,139,184,0.22)] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] z-30 ${
+          isCollapsed ? 'w-[82px]' : 'w-[266px]'
+        }`}
+      >
+        <SidebarPanel
+          activeTab={activeTab}
+          onSelectTab={onSelectTab}
+          pendingOrdersCount={pendingOrdersCount}
+          adminUser={adminUser}
+          onLogout={onLogout}
+          collapsed={isCollapsed}
+          onToggleCollapse={toggleDesktopCollapse}
+          onHoverTooltip={setFloatingTip}
+        />
+
+        {/* Sleek Edge Open/Close Handle */}
+        <button
+          type="button"
+          onClick={toggleDesktopCollapse}
+          title={isCollapsed ? 'فتح القائمة الجانبية' : 'إغلاق القائمة الجانبية'}
+          aria-label={isCollapsed ? 'فتح القائمة الجانبية' : 'إغلاق القائمة الجانبية'}
+          className="absolute top-[60px] -left-3.5 z-40 w-7 h-7 rounded-full bg-white hover:bg-[#00B2E3] text-[#008BB8] hover:text-white border border-[#CBE8F5] hover:border-[#00B2E3] shadow-[0_6px_16px_-4px_rgba(0,139,184,0.35)] flex items-center justify-center transition-all duration-200 hover:scale-105"
+        >
+          {isCollapsed ? (
+            <ChevronLeft className="w-4 h-4" />
+          ) : (
+            <ChevronRight className="w-4 h-4" />
+          )}
+        </button>
       </aside>
+
+      {/* Fixed Floating Tooltip for Collapsed Desktop Rail */}
+      {isCollapsed && floatingTip && (
+        <div
+          style={{ top: floatingTip.top }}
+          className="hidden lg:flex fixed right-[94px] -translate-y-1/2 z-50 pointer-events-none items-center rounded-xl bg-[#0B1622] text-white px-3 py-1.5 text-xs font-bold shadow-lg border border-[#00B2E3]/35 whitespace-nowrap"
+        >
+          {floatingTip.label}
+        </div>
+      )}
 
       {/* Mobile Full-Height Slide-In RTL Drawer */}
       <AnimatePresence>
-        {sidebarOpen && (
+        {mobileOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex justify-start" role="dialog" aria-modal="true">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.22 }}
-              onClick={() => setSidebarOpen(false)}
-              className="fixed inset-0 bg-black/65 backdrop-blur-xs"
+              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 bg-[#0B1622]/45 backdrop-blur-xs"
             />
             <motion.aside
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.3, ease: LUXURY_EASE }}
-              className="relative z-10 w-[82vw] max-w-[300px] h-full shadow-2xl"
+              className="relative z-10 w-[82vw] max-w-[296px] h-full shadow-2xl border-l border-[#DCEBF2]"
             >
-              <SidebarContent />
+              <SidebarPanel
+                activeTab={activeTab}
+                onSelectTab={onSelectTab}
+                pendingOrdersCount={pendingOrdersCount}
+                adminUser={adminUser}
+                onLogout={onLogout}
+                isMobileDrawer={true}
+                onCloseMobile={() => setMobileOpen(false)}
+              />
             </motion.aside>
           </div>
         )}
       </AnimatePresence>
 
-      {/* Main Executive Workspace */}
+      {/* Main Workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Refined Executive Top Navbar */}
-        <header className="sticky top-0 z-30 bg-[#F6FAFD]/95 backdrop-blur-md border-b border-[#DCEBF2]">
-          <div className="px-4 sm:px-6 lg:px-8 h-16 lg:h-[72px] flex items-center justify-between gap-3">
-            {/* Right Side: Mobile Emblem + Page Title */}
+        {/* Crisp Platform Top Navbar */}
+        <header className="sticky top-0 z-20 bg-white/92 backdrop-blur-xl border-b border-[#DCEBF2]">
+          <div className="px-4 sm:px-6 lg:px-8 h-16 lg:h-[74px] flex items-center justify-between gap-3">
+            {/* Right Side: Sidebar Toggle + Page Title */}
             <div className="flex items-center gap-3 min-w-0">
+              {/* Mobile Drawer Trigger */}
               <button
                 type="button"
-                onClick={() => setSidebarOpen(true)}
-                className="lg:hidden w-10 h-10 rounded-xl overflow-hidden bg-white ring-1 ring-[#00B2E3]/50 shrink-0 shadow-xs p-0.5"
-                aria-label="فتح قائمة الإدارة"
+                onClick={() => setMobileOpen(true)}
+                className="lg:hidden w-10 h-10 rounded-xl bg-[#F4FAFD] hover:bg-[#E6F7FC] border border-[#CBE8F5] text-[#008BB8] flex items-center justify-center shrink-0 transition-colors"
+                aria-label="فتح القائمة الجانبية"
               >
-                <img
-                  src="/images/piovera-favicon.png"
-                  alt="Piovera"
-                  className="w-full h-full object-contain"
-                />
+                <PanelRightOpen className="w-5 h-5" />
+              </button>
+
+              {/* Desktop Collapse/Expand Trigger */}
+              <button
+                type="button"
+                onClick={toggleDesktopCollapse}
+                title={isCollapsed ? 'فتح القائمة الجانبية' : 'إغلاق القائمة الجانبية'}
+                aria-label={isCollapsed ? 'فتح القائمة الجانبية' : 'إغلاق القائمة الجانبية'}
+                className="hidden lg:inline-flex w-10 h-10 rounded-xl bg-[#F4FAFD] hover:bg-[#E6F7FC] border border-[#DCEBF2] hover:border-[#9ADDF2] text-[#008BB8] items-center justify-center shrink-0 transition-colors"
+              >
+                {isCollapsed ? (
+                  <PanelRightOpen className="w-4 h-4" />
+                ) : (
+                  <PanelRightClose className="w-4 h-4" />
+                )}
               </button>
 
               <div className="min-w-0">
-                <h1 className="text-base sm:text-xl font-extrabold text-[#121212] truncate">
+                <h1 className="text-base sm:text-xl font-extrabold text-[#0B1622] truncate">
                   {currentTabMeta.label}
                 </h1>
                 <p className="hidden sm:block text-xs text-[#64748B] truncate">
@@ -248,13 +543,13 @@ export default function AdminLayout({
               </div>
             </div>
 
-            {/* Left Side: Quick Executive Actions */}
+            {/* Left Side: Quick Actions */}
             <div className="flex items-center gap-2 shrink-0">
               {pendingOrdersCount > 0 && (
                 <button
                   type="button"
                   onClick={() => onSelectTab('orders')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#E6F7FC] border border-[#B6E6F6] px-2.5 sm:px-3.5 py-2 text-xs font-extrabold text-[#008BB8] hover:bg-[#D4F0FA] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#E6F7FC] border border-[#B6E6F6] px-2.5 sm:px-3.5 py-2 text-xs font-extrabold text-[#007CA3] hover:bg-[#D4F0FA] transition-colors"
                 >
                   <Bell className="w-3.5 h-3.5 text-[#00B2E3]" />
                   <span>{pendingOrdersCount}</span>
@@ -264,32 +559,32 @@ export default function AdminLayout({
 
               <Link
                 to="/"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#121212] text-white px-3 sm:px-4 py-2 text-xs font-bold hover:bg-[#262626] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-[#00B2E3] to-[#008BB8] hover:from-[#009FC9] hover:to-[#007CA3] text-white px-3 sm:px-4 py-2 text-xs font-bold shadow-[0_8px_18px_-8px_rgba(0,178,227,0.7)] transition-all"
               >
-                <ExternalLink className="w-3.5 h-3.5 text-[#38C6F0]" />
+                <ExternalLink className="w-3.5 h-3.5" />
                 <span>المتجر</span>
               </Link>
             </div>
           </div>
         </header>
 
-        {/* Page Content with Generous Mobile Bottom Clearance */}
+        {/* Main Content Area */}
         <main className="flex-1 px-4 py-5 sm:p-6 lg:p-8 pb-24 lg:pb-10 max-w-7xl w-full mx-auto">
           {children}
         </main>
       </div>
 
-      {/* Native-Style Mobile Bottom Navigation Bar (lg:hidden) */}
+      {/* Platform-Colored Mobile Bottom Navigation Bar */}
       <nav
         aria-label="تنقل لوحة التحكم السريع"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0B1622]/96 backdrop-blur-lg border-t border-[#00B2E3]/30 px-2 py-1.5 shadow-[0_-8px_30px_rgba(0,0,0,0.22)]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-[#DCEBF2] px-2 py-1.5 shadow-[0_-8px_28px_rgba(0,139,184,0.12)]"
       >
         <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
           {MOBILE_BOTTOM_TABS.map((tab) => {
             const Icon = tab.icon;
             const isMore = tab.id === 'more';
             const isActive = isMore
-              ? sidebarOpen || !['overview', 'orders', 'products'].includes(activeTab)
+              ? mobileOpen || !['overview', 'orders', 'products'].includes(activeTab)
               : activeTab === tab.id;
 
             return (
@@ -298,13 +593,15 @@ export default function AdminLayout({
                 type="button"
                 onClick={() => {
                   if (isMore) {
-                    setSidebarOpen(true);
+                    setMobileOpen(true);
                   } else {
                     onSelectTab(tab.id);
                   }
                 }}
                 className={`relative flex flex-col items-center justify-center gap-1 rounded-xl py-2 px-1 transition-colors ${
-                  isActive ? 'text-[#38C6F0] bg-white/8' : 'text-[#94A3B8]'
+                  isActive
+                    ? 'text-[#008BB8] bg-[#E6F7FC]'
+                    : 'text-[#64748B] hover:text-[#0B1622]'
                 }`}
               >
                 <div className="relative">

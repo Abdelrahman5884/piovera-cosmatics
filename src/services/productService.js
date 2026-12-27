@@ -11,9 +11,18 @@ const STATUS_LABELS = {
   hidden: 'مخفي',
 };
 
+const SEED_COST_BY_ID = Object.fromEntries(
+  SEED_PRODUCTS.map((p) => [p.id, Number(p.costPrice) || 0])
+);
+
 export const productService = {
   getAll() {
-    return storage.get(KEY, SEED_PRODUCTS);
+    const list = storage.get(KEY, SEED_PRODUCTS);
+    return list.map((p) =>
+      p.costPrice === undefined
+        ? { ...p, costPrice: SEED_COST_BY_ID[p.id] ?? 0 }
+        : p
+    );
   },
 
   getApproved() {
@@ -56,6 +65,7 @@ export const productService = {
       fullDescription: data.fullDescription?.trim() || '',
       price: Number(data.price) || 0,
       oldPrice: data.oldPrice ? Number(data.oldPrice) : null,
+      costPrice: Math.max(0, Number(data.costPrice) || 0),
       stock: Math.max(0, Number(data.stock) || 0),
       size: data.size?.trim() || '150 مل',
       hairType: data.hairType?.trim() || 'جميع أنواع الشعر',
@@ -100,7 +110,7 @@ export const productService = {
         return res.data;
       }
 
-      if (keys.every((k) => k === 'price' || k === 'oldPrice')) {
+      if (keys.every((k) => k === 'price' || k === 'oldPrice' || k === 'costPrice') && patch.price !== undefined) {
         const res = await apiClient.patch(`/admin/products/${encodeURIComponent(id)}/price`, patch, {
           auth: true,
         });
@@ -123,6 +133,9 @@ export const productService = {
       ...(patch.oldPrice !== undefined
         ? { oldPrice: patch.oldPrice === '' || patch.oldPrice === null ? null : Number(patch.oldPrice) }
         : {}),
+      ...(patch.costPrice !== undefined
+        ? { costPrice: Math.max(0, Number(patch.costPrice) || 0) }
+        : {}),
       ...(patch.stock !== undefined ? { stock: Math.max(0, Number(patch.stock) || 0) } : {}),
     };
 
@@ -136,6 +149,14 @@ export const productService = {
         summary: `تم تعديل سعر "${prev.name}"`,
         oldValue: `${prev.price} ج.م`,
         newValue: `${Number(patch.price)} ج.م`,
+      });
+    } else if (patch.costPrice !== undefined && Number(patch.costPrice) !== (prev.costPrice ?? 0)) {
+      activityLogService.log({
+        entity: 'finance',
+        action: 'تحديث تكلفة منتج',
+        summary: `تم تعديل تكلفة القطعة لمنتج "${prev.name}"`,
+        oldValue: `${prev.costPrice ?? 0} ج.م`,
+        newValue: `${Math.max(0, Number(patch.costPrice) || 0)} ج.م`,
       });
     } else if (patch.status && patch.status !== prev.status) {
       activityLogService.log({

@@ -12,6 +12,7 @@ import { categoryService } from '../services/categoryService';
 import { orderService } from '../services/orderService';
 import { settingsService } from '../services/settingsService';
 import { couponService } from '../services/couponService';
+import { costService } from '../services/costService';
 import { activityLogService } from '../services/activityLogService';
 
 const StoreContext = createContext(null);
@@ -27,6 +28,7 @@ export function StoreProvider({ children }) {
   const [orders, setOrders] = useState(() => orderService.getAll());
   const [settings, setSettings] = useState(() => settingsService.get());
   const [coupons, setCoupons] = useState(() => couponService.getAll());
+  const [costs, setCosts] = useState(() => costService.getAll());
   const [activityLogs, setActivityLogs] = useState(() => activityLogService.getAll());
   const [toasts, setToasts] = useState([]);
   const [isAdmin, setIsAdmin] = useState(() => authService.hasSession());
@@ -76,6 +78,7 @@ export function StoreProvider({ children }) {
       setOrders(orderService.getAll());
       setSettings(settingsService.get());
       setCoupons(couponService.getAll());
+      setCosts(costService.getAll());
       setActivityLogs(activityLogService.getAll());
       return;
     }
@@ -88,6 +91,7 @@ export function StoreProvider({ children }) {
       adminOrders,
       adminSettings,
       adminCoupons,
+      adminCosts,
       adminLogs,
     ] = await Promise.all([
       productService.fetchAdmin(),
@@ -95,6 +99,7 @@ export function StoreProvider({ children }) {
       orderService.fetchAdmin(),
       settingsService.fetchAdmin(),
       couponService.fetchAdmin(),
+      costService.fetchAdmin().catch(() => costService.getAll()),
       activityLogService.fetchAdmin(),
     ]);
 
@@ -103,6 +108,7 @@ export function StoreProvider({ children }) {
     setOrders(adminOrders);
     setSettings(adminSettings);
     setCoupons(adminCoupons);
+    setCosts(adminCosts);
     setActivityLogs(adminLogs);
   }, []);
 
@@ -435,6 +441,56 @@ export function StoreProvider({ children }) {
     return couponService.unboxGift();
   }, []);
 
+  // Financial Costs
+  const createCost = useCallback(
+    async (data) => {
+      const item = await costService.create(data);
+      if (isApiEnabled()) {
+        setCosts((prev) =>
+          [item, ...prev.filter((c) => c.id !== item.id)].sort((a, b) =>
+            String(b.date || '').localeCompare(String(a.date || ''))
+          )
+        );
+      } else {
+        setCosts(costService.getAll());
+      }
+      await refreshLogs();
+      return item;
+    },
+    [refreshLogs]
+  );
+
+  const updateCost = useCallback(
+    async (id, patch) => {
+      const item = await costService.update(id, patch);
+      if (isApiEnabled() && item) {
+        setCosts((prev) =>
+          prev
+            .map((c) => (c.id === id || c.id === item.id ? item : c))
+            .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+        );
+      } else {
+        setCosts(costService.getAll());
+      }
+      await refreshLogs();
+      return item;
+    },
+    [refreshLogs]
+  );
+
+  const deleteCost = useCallback(
+    async (id) => {
+      await costService.delete(id);
+      if (isApiEnabled()) {
+        setCosts((prev) => prev.filter((c) => c.id !== id));
+      } else {
+        setCosts(costService.getAll());
+      }
+      await refreshLogs();
+    },
+    [refreshLogs]
+  );
+
   const approvedProducts = useMemo(
     () => products.filter((p) => p.status === 'approved'),
     [products]
@@ -457,6 +513,7 @@ export function StoreProvider({ children }) {
       orders,
       settings,
       coupons,
+      costs,
       activityLogs,
       toasts,
       isAdmin,
@@ -487,6 +544,9 @@ export function StoreProvider({ children }) {
       deleteCoupon,
       validateCoupon,
       unboxGiftCoupon,
+      createCost,
+      updateCost,
+      deleteCost,
     }),
     [
       products,
@@ -499,6 +559,7 @@ export function StoreProvider({ children }) {
       orders,
       settings,
       coupons,
+      costs,
       activityLogs,
       toasts,
       isAdmin,
@@ -529,6 +590,9 @@ export function StoreProvider({ children }) {
       deleteCoupon,
       validateCoupon,
       unboxGiftCoupon,
+      createCost,
+      updateCost,
+      deleteCost,
     ]
   );
 
