@@ -301,3 +301,46 @@
   border-color: rgba(251, 191, 36, 0.35);
   color: #FCD34D;
 }
+
+/* Keep printable customer invoice preview crisp white paper even in Dark Mode */
+.invoice-paper,
+.admin-dark [role="dialog"] .invoice-paper {
+  background-color: #ffffff !important;
+  color: #0B1622 !important;
+  border-color: #DCEBF2 !important;
+}
+
+.admin-dark [role="dialog"] .invoice-paper .bg-white {
+  background-color: #ffffff !important;
+}
+
+.admin-dark [role="dialog"] .invoice-paper .bg-\[\#F8FCFE\],
+.admin-dark [role="dialog"] .invoice-paper .bg-\[\#F6FAFD\] {
+  background-color: #F8FCFE !important;
+}
+
+.admin-dark [role="dialog"] .invoice-paper .bg-\[\#E6F7FC\] {
+  background-color: #E6F7FC !important;
+}
+
+.admin-dark [role="dialog"] .invoice-paper .text-\[\#0B1622\] {
+  color: #0B1622 !important;
+}
+
+.admin-dark [role="dialog"] .invoice-paper .text-\[\#334155\],
+.admin-dark [role="dialog"] .invoice-paper .text-\[\#475569\] {
+  color: #334155 !important;
+}
+
+.admin-dark [role="dialog"] .invoice-paper .text-\[\#64748B\] {
+  color: #64748B !important;
+}
+
+.admin-dark [role="dialog"] .invoice-paper .text-\[\#008BB8\],
+.admin-dark [role="dialog"] .invoice-paper .text-\[\#007CA3\] {
+  color: #008BB8 !important;
+}
+
+.admin-dark [role="dialog"] .invoice-paper .border-\[\#DCEBF2\] {
+  border-color: #DCEBF2 !important;
+}

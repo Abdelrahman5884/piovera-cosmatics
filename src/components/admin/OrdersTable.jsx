@@ -3,6 +3,7 @@ import {
   Search,
   Download,
   Eye,
+  Printer,
   Phone,
   MapPin,
   Calendar,
@@ -17,7 +18,7 @@ import {
   ORDER_STATUS_META,
 } from '../../utils/formatters';
 
-export default function OrdersTable({ onReviewOrder }) {
+export default function OrdersTable({ onReviewOrder, onOpenInvoice }) {
   const { orders, addToast } = useStore();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -138,15 +139,27 @@ export default function OrdersTable({ onReviewOrder }) {
                   </span>
                 </div>
 
-                <Button
-                  variant={order.status === 'pending' ? 'gold' : 'secondary'}
-                  size="sm"
-                  onClick={() => onReviewOrder(order)}
-                  className="w-full min-h-[42px]"
-                >
-                  <Eye className="w-4 h-4" />
-                  <span>{order.status === 'pending' ? 'مراجعة الإيصال' : 'التفاصيل'}</span>
-                </Button>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    variant={order.status === 'pending' ? 'gold' : 'secondary'}
+                    size="sm"
+                    onClick={() => onReviewOrder(order)}
+                    className="w-full min-h-[42px]"
+                  >
+                    <Eye className="w-4 h-4" />
+                    <span>{order.status === 'pending' ? 'مراجعة الإيصال' : 'التفاصيل'}</span>
+                  </Button>
+
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => onOpenInvoice?.(order)}
+                    className="w-full min-h-[42px]"
+                  >
+                    <Printer className="w-4 h-4 text-[#00B2E3]" />
+                    <span>فاتورة</span>
+                  </Button>
+                </div>
               </article>
             );
           })
@@ -208,14 +221,25 @@ export default function OrdersTable({ onReviewOrder }) {
                         {formatShortDate(order.createdAt)}
                       </td>
                       <td className="py-3.5 px-4 text-center">
-                        <Button
-                          variant={order.status === 'pending' ? 'gold' : 'secondary'}
-                          size="sm"
-                          onClick={() => onReviewOrder(order)}
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>{order.status === 'pending' ? 'مراجعة' : 'التفاصيل'}</span>
-                        </Button>
+                        <div className="inline-flex items-center justify-center gap-1.5">
+                          <Button
+                            variant={order.status === 'pending' ? 'gold' : 'secondary'}
+                            size="sm"
+                            onClick={() => onReviewOrder(order)}
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>{order.status === 'pending' ? 'مراجعة' : 'التفاصيل'}</span>
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => onOpenInvoice?.(order)}
+                            title="عرض وطباعة فاتورة العميلة"
+                          >
+                            <Printer className="w-3.5 h-3.5 text-[#00B2E3]" />
+                            <span>فاتورة</span>
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   );

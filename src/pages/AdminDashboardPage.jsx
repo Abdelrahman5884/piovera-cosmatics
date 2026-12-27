@@ -4,6 +4,7 @@ import AdminLayout from '../components/admin/AdminLayout';
 import StatsOverview from '../components/admin/StatsOverview';
 import OrdersTable from '../components/admin/OrdersTable';
 import OrderReviewModal from '../components/admin/OrderReviewModal';
+import OrderInvoiceModal from '../components/admin/OrderInvoiceModal';
 import ProductsManager from '../components/admin/ProductsManager';
 import CategoriesManager from '../components/admin/CategoriesManager';
 import ShippingAndCoupons from '../components/admin/ShippingAndCoupons';
@@ -31,6 +32,7 @@ export default function AdminDashboardPage() {
 
   const [activeTab, setActiveTab] = useState('overview');
   const [reviewingOrderId, setReviewingOrderId] = useState(null);
+  const [invoiceOrderId, setInvoiceOrderId] = useState(null);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [pendingOpenOrderCode, setPendingOpenOrderCode] = useState(() => searchParams.get('order') || '');
 
@@ -92,6 +94,11 @@ export default function AdminDashboardPage() {
     [orders, reviewingOrderId]
   );
 
+  const invoiceOrder = useMemo(
+    () => orders.find((o) => o.id === invoiceOrderId) || null,
+    [orders, invoiceOrderId]
+  );
+
   const loginPath = IS_ADMIN_ONLY ? '/login' : '/admin/login';
 
   if (!isAdmin) {
@@ -119,7 +126,10 @@ export default function AdminDashboardPage() {
       )}
 
       {activeTab === 'orders' && (
-        <OrdersTable onReviewOrder={(order) => setReviewingOrderId(order.id)} />
+        <OrdersTable
+          onReviewOrder={(order) => setReviewingOrderId(order.id)}
+          onOpenInvoice={(order) => setInvoiceOrderId(order.id)}
+        />
       )}
 
       {activeTab === 'products' && <ProductsManager />}
@@ -131,6 +141,10 @@ export default function AdminDashboardPage() {
       <OrderReviewModal
         order={reviewingOrder}
         onClose={() => setReviewingOrderId(null)}
+        onOpenInvoice={(order) => {
+          setReviewingOrderId(null);
+          setInvoiceOrderId(order.id);
+        }}
         onApprove={async (id) => {
           try {
             await approveOrder(id);
@@ -163,6 +177,10 @@ export default function AdminDashboardPage() {
             addToast(err?.message || 'تعذر رفض الطلب', 'error');
           }
         }}
+      />
+      <OrderInvoiceModal
+        order={invoiceOrder}
+        onClose={() => setInvoiceOrderId(null)}
       />
       <ChangePasswordModal
         isOpen={changePasswordOpen}

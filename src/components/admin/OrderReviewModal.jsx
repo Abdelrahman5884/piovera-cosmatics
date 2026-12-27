@@ -12,6 +12,7 @@ import {
   MapPin,
   CreditCard,
   AlertCircle,
+  Printer,
 } from 'lucide-react';
 import Modal from '../common/Modal';
 import Badge from '../common/Badge';
@@ -26,6 +27,7 @@ import {
 export default function OrderReviewModal({
   order,
   onClose,
+  onOpenInvoice,
   onApprove,
   onMarkShipped,
   onConfirmDelivery,
@@ -357,9 +359,21 @@ export default function OrderReviewModal({
               )}
             </div>
 
-            <Button variant="secondary" onClick={onClose} className="min-h-[44px]">
-              إغلاق
-            </Button>
+            <div className="flex items-center gap-2">
+              {onOpenInvoice && (
+                <Button
+                  variant="secondary"
+                  onClick={() => onOpenInvoice(order)}
+                  className="min-h-[44px] flex-1 sm:flex-initial"
+                >
+                  <Printer className="w-4 h-4 text-[#00B2E3]" />
+                  <span>فاتورة / طباعة</span>
+                </Button>
+              )}
+              <Button variant="secondary" onClick={onClose} className="min-h-[44px] flex-1 sm:flex-initial">
+                إغلاق
+              </Button>
+            </div>
           </div>
         </div>
       </Modal>
