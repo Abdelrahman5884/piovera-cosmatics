@@ -315,8 +315,20 @@
 }
 
 .admin-dark [role="dialog"] .invoice-paper .bg-\[\#F8FCFE\],
-.admin-dark [role="dialog"] .invoice-paper .bg-\[\#F6FAFD\] {
+.admin-dark [role="dialog"] .invoice-paper .bg-\[\#F6FAFD\],
+.admin-dark [role="dialog"] .invoice-paper .bg-\[\#FAFDFE\] {
   background-color: #F8FCFE !important;
+}
+
+.admin-dark [role="dialog"] .invoice-paper .text-\[\#0F3D5E\] {
+  color: #0F3D5E !important;
+}
+
+.admin-dark [role="dialog"] .invoice-paper .border-\[\#E5F0F6\],
+.admin-dark [role="dialog"] .invoice-paper .border-\[\#E2EFF6\],
+.admin-dark [role="dialog"] .invoice-paper .border-\[\#EDF5F9\],
+.admin-dark [role="dialog"] .invoice-paper .border-\[\#F1F7FA\] {
+  border-color: #E5F0F6 !important;
 }
 
 .admin-dark [role="dialog"] .invoice-paper .bg-\[\#E6F7FC\] {

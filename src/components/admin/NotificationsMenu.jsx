@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   Bell,
   BellRing,
-  Check,
   CheckCheck,
   CheckCircle2,
   ShoppingBag,
@@ -55,7 +55,7 @@ function getDateGroupLabel(isoString) {
   return 'سابقاً';
 }
 
-export default function NotificationsMenu({ onOpenOrder }) {
+export default function NotificationsMenu({ onOpenOrder, onOpenAllNotifications }) {
   const {
     notifications,
     unreadNotificationsCount,
@@ -101,14 +101,19 @@ export default function NotificationsMenu({ onOpenOrder }) {
     };
   }, [open]);
 
+  const previewNotifications = useMemo(
+    () => notifications.slice(0, 5),
+    [notifications]
+  );
+
   const groupedNotifications = useMemo(() => {
     const groups = { اليوم: [], أمس: [], سابقاً: [] };
-    notifications.forEach((item) => {
+    previewNotifications.forEach((item) => {
       const key = getDateGroupLabel(item.createdAt);
       groups[key].push(item);
     });
     return Object.entries(groups).filter(([, list]) => list.length > 0);
-  }, [notifications]);
+  }, [previewNotifications]);
 
   const handleToggleSound = () => {
     unlockAlertAudio();
@@ -383,16 +388,25 @@ export default function NotificationsMenu({ onOpenOrder }) {
             )}
           </div>
 
-          {/* Subtle Footer if unread items exist */}
-          {notifications.length > 0 && pushStatus.subscribed && (
-            <div className="px-4 py-2 border-t border-[#DCEBF2] dark:border-[#1E3852] bg-[#F8FCFE] dark:bg-[#0B1724] flex items-center justify-between text-[10.5px] font-semibold text-[#64748B] dark:text-[#7896B0]">
-              <span className="inline-flex items-center gap-1">
-                <Check className="w-3 h-3 text-[#00B2E3]" />
-                تصلك الإشعارات حتى عند إغلاق الموقع
-              </span>
-              <span>{notifications.length}</span>
-            </div>
-          )}
+          {/* View More Footer -> Dedicated Notifications Page */}
+          <div className="p-2.5 border-t border-[#DCEBF2] dark:border-[#1E3852] bg-[#F8FCFE] dark:bg-[#0B1724]">
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onOpenAllNotifications?.();
+              }}
+              className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-white dark:bg-[#132538] hover:bg-[#E6F7FC] dark:hover:bg-[#1B354F] border border-[#DCEBF2] dark:border-[#213E59] py-2 px-3 text-xs font-extrabold text-[#008BB8] dark:text-[#38C6F0] transition-colors"
+            >
+              <span>عرض المزيد</span>
+              {notifications.length > previewNotifications.length && (
+                <span className="rounded-full bg-[#E6F7FC] dark:bg-[#00B2E3]/20 px-1.5 py-0.5 text-[10px]">
+                  {notifications.length}
+                </span>
+              )}
+              <ArrowLeft className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       )}
     </div>

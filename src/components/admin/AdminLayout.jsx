@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Wallet,
   ShoppingBag,
+  Bell,
   Package,
   FolderTree,
   Truck,
@@ -34,6 +35,7 @@ const NAV_GROUPS = [
     items: [
       { id: 'overview', label: 'الماليات', subtitle: 'الأرباح والتكاليف', icon: Wallet },
       { id: 'orders', label: 'الطلبات', subtitle: 'مراجعة ومتابعة الطلبات', icon: ShoppingBag },
+      { id: 'notifications', label: 'الإشعارات', subtitle: 'تنبيهات الطلبات والهاتف', icon: Bell },
       { id: 'activity', label: 'النشاط', subtitle: 'آخر العمليات', icon: History },
     ],
   },
@@ -69,6 +71,7 @@ function SidebarPanel({
   activeTab,
   onSelectTab,
   pendingOrdersCount,
+  unreadNotificationsCount = 0,
   onLogout,
   onOpenChangePassword,
   adminUser,
@@ -178,7 +181,13 @@ function SidebarPanel({
             {group.items.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
-              const showBadge = item.id === 'orders' && pendingOrdersCount > 0;
+              const badgeCount =
+                item.id === 'orders'
+                  ? pendingOrdersCount
+                  : item.id === 'notifications'
+                    ? unreadNotificationsCount
+                    : 0;
+              const showBadge = badgeCount > 0;
 
               return (
                 <button
@@ -220,7 +229,7 @@ function SidebarPanel({
                       <Icon className="w-[18px] h-[18px]" />
                       {showBadge && collapsed && !isMobileDrawer && (
                         <span className="absolute -top-2 -left-2 min-w-[17px] h-[17px] px-1 rounded-full bg-[#0B1622] dark:bg-[#00B2E3] text-[#38C6F0] dark:text-white border border-white dark:border-[#0B1622] text-[9px] font-extrabold inline-flex items-center justify-center">
-                          {pendingOrdersCount}
+                          {badgeCount > 9 ? '9+' : badgeCount}
                         </span>
                       )}
                     </span>
@@ -238,7 +247,7 @@ function SidebarPanel({
                           : 'bg-[#E6F7FC] dark:bg-[#00B2E3]/20 text-[#007CA3] dark:text-[#38C6F0] border border-[#B6E6F6] dark:border-[#00B2E3]/35'
                       }`}
                     >
-                      {pendingOrdersCount}
+                      {badgeCount > 99 ? '99+' : badgeCount}
                     </span>
                   )}
                 </button>
@@ -431,6 +440,7 @@ export default function AdminLayout({
   activeTab,
   onSelectTab,
   pendingOrdersCount = 0,
+  unreadNotificationsCount = 0,
   adminUser = null,
   onOpenOrder,
   onOpenChangePassword,
@@ -520,6 +530,7 @@ export default function AdminLayout({
           activeTab={activeTab}
           onSelectTab={onSelectTab}
           pendingOrdersCount={pendingOrdersCount}
+          unreadNotificationsCount={unreadNotificationsCount}
           adminUser={adminUser}
           onLogout={onLogout}
           onOpenChangePassword={onOpenChangePassword}
@@ -563,6 +574,7 @@ export default function AdminLayout({
                 activeTab={activeTab}
                 onSelectTab={onSelectTab}
                 pendingOrdersCount={pendingOrdersCount}
+                unreadNotificationsCount={unreadNotificationsCount}
                 adminUser={adminUser}
                 onLogout={onLogout}
                 onOpenChangePassword={onOpenChangePassword}
@@ -632,7 +644,10 @@ export default function AdminLayout({
 
             {/* Left Side: Notifications Center + Change Password + Dark Mode Toggle + Store Link */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <NotificationsMenu onOpenOrder={onOpenOrder} />
+              <NotificationsMenu
+                onOpenOrder={onOpenOrder}
+                onOpenAllNotifications={() => onSelectTab('notifications')}
+              />
 
               <button
                 type="button"
@@ -718,7 +733,7 @@ export default function AdminLayout({
                   <Icon className="w-5 h-5" />
                   {tab.id === 'orders' && pendingOrdersCount > 0 && (
                     <span className="absolute -top-1.5 -left-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#00B2E3] text-white text-[10px] font-extrabold flex items-center justify-center">
-                      {pendingOrdersCount}
+                      {badgeCount > 99 ? '99+' : badgeCount}
                     </span>
                   )}
                 </div>

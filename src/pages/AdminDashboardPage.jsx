@@ -10,6 +10,7 @@ import CategoriesManager from '../components/admin/CategoriesManager';
 import ShippingAndCoupons from '../components/admin/ShippingAndCoupons';
 import PaymentSettings from '../components/admin/PaymentSettings';
 import ActivityLog from '../components/admin/ActivityLog';
+import NotificationsPage from '../components/admin/NotificationsPage';
 import ChangePasswordModal from '../components/admin/ChangePasswordModal';
 import { useStore } from '../context/StoreContext';
 import { IS_ADMIN_ONLY } from '../utils/appMode';
@@ -21,6 +22,7 @@ export default function AdminDashboardPage() {
     logoutAdmin,
     refreshAdminData,
     orders,
+    unreadNotificationsCount,
     approveOrder,
     markOrderShipped,
     confirmOrderDelivery,
@@ -116,6 +118,7 @@ export default function AdminDashboardPage() {
       activeTab={activeTab}
       onSelectTab={setActiveTab}
       pendingOrdersCount={pendingOrdersCount}
+      unreadNotificationsCount={unreadNotificationsCount}
       adminUser={adminUser}
       onOpenOrder={openOrderByCode}
       onOpenChangePassword={() => setChangePasswordOpen(true)}
@@ -136,6 +139,7 @@ export default function AdminDashboardPage() {
       {activeTab === 'categories' && <CategoriesManager />}
       {activeTab === 'shipping' && <ShippingAndCoupons />}
       {activeTab === 'payments' && <PaymentSettings />}
+      {activeTab === 'notifications' && <NotificationsPage onOpenOrder={openOrderByCode} />}
       {activeTab === 'activity' && <ActivityLog />}
 
       <OrderReviewModal
