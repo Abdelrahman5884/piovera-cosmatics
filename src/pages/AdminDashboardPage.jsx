@@ -8,10 +8,9 @@ import OrderInvoiceModal from '../components/admin/OrderInvoiceModal';
 import ProductsManager from '../components/admin/ProductsManager';
 import CategoriesManager from '../components/admin/CategoriesManager';
 import ShippingAndCoupons from '../components/admin/ShippingAndCoupons';
-import PaymentSettings from '../components/admin/PaymentSettings';
+import SettingsPage from '../components/admin/SettingsPage';
 import ActivityLog from '../components/admin/ActivityLog';
 import NotificationsPage from '../components/admin/NotificationsPage';
-import ChangePasswordModal from '../components/admin/ChangePasswordModal';
 import { useStore } from '../context/StoreContext';
 import { IS_ADMIN_ONLY } from '../utils/appMode';
 
@@ -35,7 +34,6 @@ export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState('overview');
   const [reviewingOrderId, setReviewingOrderId] = useState(null);
   const [invoiceOrderId, setInvoiceOrderId] = useState(null);
-  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [pendingOpenOrderCode, setPendingOpenOrderCode] = useState(() => searchParams.get('order') || '');
 
   useEffect(() => {
@@ -121,7 +119,6 @@ export default function AdminDashboardPage() {
       unreadNotificationsCount={unreadNotificationsCount}
       adminUser={adminUser}
       onOpenOrder={openOrderByCode}
-      onOpenChangePassword={() => setChangePasswordOpen(true)}
       onLogout={handleLogout}
     >
       {activeTab === 'overview' && (
@@ -138,7 +135,7 @@ export default function AdminDashboardPage() {
       {activeTab === 'products' && <ProductsManager />}
       {activeTab === 'categories' && <CategoriesManager />}
       {activeTab === 'shipping' && <ShippingAndCoupons />}
-      {activeTab === 'payments' && <PaymentSettings />}
+      {activeTab === 'settings' && <SettingsPage />}
       {activeTab === 'notifications' && <NotificationsPage onOpenOrder={openOrderByCode} />}
       {activeTab === 'activity' && <ActivityLog />}
 
@@ -185,10 +182,6 @@ export default function AdminDashboardPage() {
       <OrderInvoiceModal
         order={invoiceOrder}
         onClose={() => setInvoiceOrderId(null)}
-      />
-      <ChangePasswordModal
-        isOpen={changePasswordOpen}
-        onClose={() => setChangePasswordOpen(false)}
       />
     </AdminLayout>
   );
