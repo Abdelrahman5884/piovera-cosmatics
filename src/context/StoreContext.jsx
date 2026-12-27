@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   SEED_BUNDLES,
   SEED_FAQS,
@@ -13,7 +13,13 @@ import { orderService } from '../services/orderService';
 import { settingsService } from '../services/settingsService';
 import { couponService } from '../services/couponService';
 import { costService } from '../services/costService';
+import {
+  notificationService,
+  registerPushServiceWorker,
+  showSystemNotification,
+} from '../services/notificationService';
 import { activityLogService } from '../services/activityLogService';
+import { playOrderAlertSound, unlockAlertAudio } from '../utils/notificationSound';
 
 const StoreContext = createContext(null);
 
@@ -29,7 +35,12 @@ export function StoreProvider({ children }) {
   const [settings, setSettings] = useState(() => settingsService.get());
   const [coupons, setCoupons] = useState(() => couponService.getAll());
   const [costs, setCosts] = useState(() => costService.getAll());
+  const [notifications, setNotifications] = useState(() => notificationService.getAllLocal());
+  const [vapidPublicKey, setVapidPublicKey] = useState('');
+  const [subscribedPushDevices, setSubscribedPushDevices] = useState(0);
   const [activityLogs, setActivityLogs] = useState(() => activityLogService.getAll());
+  const knownNotificationIdsRef = useRef(new Set());
+  const notificationsHydratedRef = useRef(false);
   const [toasts, setToasts] = useState([]);
   const [isAdmin, setIsAdmin] = useState(() => authService.hasSession());
   const [adminUser, setAdminUser] = useState(null);
@@ -71,6 +82,36 @@ export function StoreProvider({ children }) {
     }
   }, []);
 
+  const refreshNotifications = useCallback(async ({ ringOnNew = false } = {}) => {
+    if (isApiEnabled() && !authService.hasSession()) return;
+    try {
+      const data = await notificationService.fetchAdmin();
+      const incoming = data.items || [];
+
+      if (notificationsHydratedRef.current && ringOnNew) {
+        const brandNew = incoming.filter(
+          (item) => !item.isRead && !knownNotificationIdsRef.current.has(item.id)
+        );
+        if (brandNew.length > 0) {
+          const latest = brandNew[0];
+          playOrderAlertSound(latest.type === 'order_approved' ? 'order_approved' : 'new_order');
+          if (isApiEnabled()) {
+            orderService.fetchAdmin().then(setOrders).catch(() => {});
+          }
+        }
+      }
+
+      knownNotificationIdsRef.current = new Set(incoming.map((item) => item.id));
+      notificationsHydratedRef.current = true;
+
+      setNotifications(incoming);
+      if (data.vapidPublicKey) setVapidPublicKey(data.vapidPublicKey);
+      setSubscribedPushDevices(data.subscribedDevices || 0);
+    } catch {
+      // Ignore background notification polling errors
+    }
+  }, []);
+
   const refreshAdminData = useCallback(async () => {
     if (!isApiEnabled()) {
       setProducts(productService.getAll());
@@ -80,6 +121,7 @@ export function StoreProvider({ children }) {
       setCoupons(couponService.getAll());
       setCosts(costService.getAll());
       setActivityLogs(activityLogService.getAll());
+      await refreshNotifications({ ringOnNew: false });
       return;
     }
 
@@ -110,7 +152,53 @@ export function StoreProvider({ children }) {
     setCoupons(adminCoupons);
     setCosts(adminCosts);
     setActivityLogs(adminLogs);
-  }, []);
+    await refreshNotifications({ ringOnNew: false });
+  }, [refreshNotifications]);
+
+  // Live Super Admin notification polling + Service Worker push listener
+  useEffect(() => {
+    if (!isAdmin) return undefined;
+
+    registerPushServiceWorker().catch(() => {});
+
+    const onGesture = () => unlockAlertAudio();
+    window.addEventListener('pointerdown', onGesture, { once: true, passive: true });
+
+    const onSwMessage = (event) => {
+      const msg = event?.data;
+      if (!msg) return;
+      if (msg.type === 'PIOVERA_PUSH_RECEIVED') {
+        const kind = msg.payload?.type === 'order_approved' ? 'order_approved' : 'new_order';
+        playOrderAlertSound(kind);
+        refreshNotifications({ ringOnNew: false }).catch(() => {});
+        if (isApiEnabled()) {
+          orderService.fetchAdmin().then(setOrders).catch(() => {});
+        }
+      } else if (msg.type === 'PIOVERA_OPEN_ORDER' && msg.orderCode) {
+        window.dispatchEvent(
+          new CustomEvent('piovera:open-order', { detail: { orderCode: msg.orderCode } })
+        );
+      }
+    };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', onSwMessage);
+    }
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        refreshNotifications({ ringOnNew: true });
+      }
+    }, 12000);
+
+    return () => {
+      window.removeEventListener('pointerdown', onGesture);
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('message', onSwMessage);
+      }
+      window.clearInterval(intervalId);
+    };
+  }, [isAdmin, refreshNotifications]);
 
   // Bootstrap public storefront & verify existing Sanctum admin session
   useEffect(() => {
@@ -296,6 +384,24 @@ export function StoreProvider({ children }) {
     } else {
       setOrders(orderService.getAll());
       setCoupons(couponService.getAll());
+      const methodLabel = order.payment?.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash';
+      const totalLabel = (Number(order.total) || 0).toLocaleString('ar-EG');
+      const localNtf = notificationService.addLocal({
+        type: 'new_order',
+        title: `طلب جديد ${order.orderCode}`,
+        body: `${order.customer?.fullName || ''} • ${totalLabel} ج.م • ${methodLabel}`,
+        orderCode: order.orderCode,
+      });
+      setNotifications(notificationService.getAllLocal());
+      knownNotificationIdsRef.current.add(localNtf.id);
+      playOrderAlertSound('new_order');
+      showSystemNotification({
+        title: localNtf.title,
+        body: localNtf.body,
+        orderCode: order.orderCode,
+        tag: `piovera-order-${order.orderCode}-new`,
+        type: 'new_order',
+      });
     }
     return order;
   }, []);
@@ -307,14 +413,35 @@ export function StoreProvider({ children }) {
         setOrders((prev) => prev.map((o) => (o.id === id || o.id === updated.id ? updated : o)));
         const freshProducts = await productService.fetchAdmin();
         setProducts(freshProducts);
+        playOrderAlertSound('order_approved');
+        await refreshNotifications({ ringOnNew: false });
       } else {
         setOrders(orderService.getAll());
         setProducts(productService.getAll());
+        if (updated) {
+          const totalLabel = (Number(updated.total) || 0).toLocaleString('ar-EG');
+          const localNtf = notificationService.addLocal({
+            type: 'order_approved',
+            title: `تم تأكيد الطلب ${updated.orderCode}`,
+            body: `${updated.customer?.fullName || ''} • ${totalLabel} ج.م — ${updated.customer?.governorate || ''}`,
+            orderCode: updated.orderCode,
+          });
+          setNotifications(notificationService.getAllLocal());
+          knownNotificationIdsRef.current.add(localNtf.id);
+          playOrderAlertSound('order_approved');
+          showSystemNotification({
+            title: localNtf.title,
+            body: localNtf.body,
+            orderCode: updated.orderCode,
+            tag: `piovera-order-${updated.orderCode}-approved`,
+            type: 'order_approved',
+          });
+        }
       }
       await refreshLogs();
       return updated;
     },
-    [refreshLogs]
+    [refreshLogs, refreshNotifications]
   );
 
   const markOrderShipped = useCallback(
@@ -491,6 +618,30 @@ export function StoreProvider({ children }) {
     [refreshLogs]
   );
 
+  // Notifications
+  const markNotificationRead = useCallback(async (id) => {
+    await notificationService.markRead(id);
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, isRead: true, readAt: new Date().toISOString() } : n))
+    );
+  }, []);
+
+  const markAllNotificationsRead = useCallback(async () => {
+    await notificationService.markAllRead();
+    const now = new Date().toISOString();
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true, readAt: n.readAt || now })));
+  }, []);
+
+  const deleteNotification = useCallback(async (id) => {
+    await notificationService.remove(id);
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  }, []);
+
+  const unreadNotificationsCount = useMemo(
+    () => notifications.filter((n) => !n.isRead).length,
+    [notifications]
+  );
+
   const approvedProducts = useMemo(
     () => products.filter((p) => p.status === 'approved'),
     [products]
@@ -514,6 +665,10 @@ export function StoreProvider({ children }) {
       settings,
       coupons,
       costs,
+      notifications,
+      unreadNotificationsCount,
+      vapidPublicKey,
+      subscribedPushDevices,
       activityLogs,
       toasts,
       isAdmin,
@@ -524,6 +679,7 @@ export function StoreProvider({ children }) {
       loginAdmin,
       logoutAdmin,
       refreshAdminData,
+      refreshNotifications,
       refreshTrackOrders,
       createProduct,
       updateProduct,
@@ -547,6 +703,9 @@ export function StoreProvider({ children }) {
       createCost,
       updateCost,
       deleteCost,
+      markNotificationRead,
+      markAllNotificationsRead,
+      deleteNotification,
     }),
     [
       products,
@@ -560,6 +719,10 @@ export function StoreProvider({ children }) {
       settings,
       coupons,
       costs,
+      notifications,
+      unreadNotificationsCount,
+      vapidPublicKey,
+      subscribedPushDevices,
       activityLogs,
       toasts,
       isAdmin,
@@ -570,6 +733,7 @@ export function StoreProvider({ children }) {
       loginAdmin,
       logoutAdmin,
       refreshAdminData,
+      refreshNotifications,
       refreshTrackOrders,
       createProduct,
       updateProduct,
@@ -593,6 +757,9 @@ export function StoreProvider({ children }) {
       createCost,
       updateCost,
       deleteCost,
+      markNotificationRead,
+      markAllNotificationsRead,
+      deleteNotification,
     ]
   );
 

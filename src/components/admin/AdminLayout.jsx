@@ -13,7 +13,6 @@ import {
   ExternalLink,
   Menu,
   X,
-  Bell,
   PackageSearch,
   PanelRightClose,
   PanelRightOpen,
@@ -21,6 +20,7 @@ import {
   Moon,
 } from 'lucide-react';
 import BrandLogo from '../common/BrandLogo';
+import NotificationsMenu from './NotificationsMenu';
 import { LUXURY_EASE } from '../../utils/formatters';
 
 const SIDEBAR_STORAGE_KEY = 'piovera_admin_sidebar_collapsed';
@@ -337,6 +337,7 @@ export default function AdminLayout({
   onSelectTab,
   pendingOrdersCount = 0,
   adminUser = null,
+  onOpenOrder,
   onLogout,
   children,
 }) {
@@ -531,8 +532,10 @@ export default function AdminLayout({
               </div>
             </div>
 
-            {/* Left Side: Dark Mode Toggle + Pending Orders + Store Link */}
+            {/* Left Side: Notifications Center + Dark Mode Toggle + Store Link */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <NotificationsMenu onOpenOrder={onOpenOrder} />
+
               {/* Sleek Dark / Light Mode Toggle */}
               <button
                 type="button"
@@ -543,18 +546,6 @@ export default function AdminLayout({
               >
                 {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
-
-              {pendingOrdersCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('orders')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#E6F7FC] dark:bg-[#00B2E3]/18 border border-[#B6E6F6] dark:border-[#00B2E3]/35 px-2.5 sm:px-3.5 h-9 sm:h-10 text-xs font-extrabold text-[#007CA3] dark:text-[#38C6F0] hover:bg-[#D4F0FA] dark:hover:bg-[#00B2E3]/28 transition-colors"
-                >
-                  <Bell className="w-3.5 h-3.5 text-[#00B2E3] dark:text-[#38C6F0] shrink-0" />
-                  <span>{pendingOrdersCount}</span>
-                  <span className="hidden md:inline">معلّق</span>
-                </button>
-              )}
 
               <Link
                 to="/"

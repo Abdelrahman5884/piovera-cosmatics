@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import AdminLayout from '../components/admin/AdminLayout';
 import StatsOverview from '../components/admin/StatsOverview';
 import OrdersTable from '../components/admin/OrdersTable';
@@ -25,15 +25,59 @@ export default function AdminDashboardPage() {
     addToast,
   } = useStore();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [activeTab, setActiveTab] = useState('overview');
   const [reviewingOrderId, setReviewingOrderId] = useState(null);
+  const [pendingOpenOrderCode, setPendingOpenOrderCode] = useState(() => searchParams.get('order') || '');
 
   useEffect(() => {
     if (isAdmin) {
       refreshAdminData().catch(() => {});
     }
   }, [isAdmin, refreshAdminData]);
+
+  const openOrderByCode = useCallback(
+    (orderCode) => {
+      if (!orderCode) return;
+      const match = orders.find(
+        (o) => String(o.orderCode).toLowerCase() === String(orderCode).toLowerCase()
+      );
+      setActiveTab('orders');
+      if (match) {
+        setReviewingOrderId(match.id);
+        setPendingOpenOrderCode('');
+      } else {
+        setPendingOpenOrderCode(orderCode);
+      }
+    },
+    [orders]
+  );
+
+  useEffect(() => {
+    if (!pendingOpenOrderCode || orders.length === 0) return;
+    const match = orders.find(
+      (o) => String(o.orderCode).toLowerCase() === String(pendingOpenOrderCode).toLowerCase()
+    );
+    if (match) {
+      setActiveTab('orders');
+      setReviewingOrderId(match.id);
+      setPendingOpenOrderCode('');
+      if (searchParams.has('order')) {
+        searchParams.delete('order');
+        setSearchParams(searchParams, { replace: true });
+      }
+    }
+  }, [pendingOpenOrderCode, orders, searchParams, setSearchParams]);
+
+  useEffect(() => {
+    const onOpenOrderEvent = (e) => {
+      const code = e?.detail?.orderCode;
+      if (code) openOrderByCode(code);
+    };
+    window.addEventListener('piovera:open-order', onOpenOrderEvent);
+    return () => window.removeEventListener('piovera:open-order', onOpenOrderEvent);
+  }, [openOrderByCode]);
 
   const pendingOrdersCount = useMemo(
     () => orders.filter((o) => o.status === 'pending').length,
@@ -61,6 +105,7 @@ export default function AdminDashboardPage() {
       onSelectTab={setActiveTab}
       pendingOrdersCount={pendingOrdersCount}
       adminUser={adminUser}
+      onOpenOrder={openOrderByCode}
       onLogout={handleLogout}
     >
       {activeTab === 'overview' && (
