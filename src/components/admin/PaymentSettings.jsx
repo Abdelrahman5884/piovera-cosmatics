@@ -31,10 +31,10 @@ export default function PaymentSettings() {
         <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#E6F4FA]">
           <div>
             <h2 className="text-sm sm:text-lg font-extrabold text-[#0B1622]">
-              إعدادات التحويل اليدوي (Vodafone Cash & InstaPay)
+              بيانات الدفع
             </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-1 leading-relaxed">
-              أي تعديل هنا ينعكس لحظياً في صندوق الدفع للعميلات ويُسجّل تلقائياً في سجل النشاط.
+            <p className="text-xs sm:text-sm text-[#64748B] mt-1">
+              Vodafone Cash و InstaPay
             </p>
           </div>
           <ShieldCheck className="w-6 h-6 text-[#00B2E3] shrink-0" />
@@ -46,7 +46,7 @@ export default function PaymentSettings() {
             <span className="w-8 h-8 rounded-xl bg-[#FEE2E2] text-[#C81E1E] flex items-center justify-center shrink-0">
               <Smartphone className="w-4 h-4" />
             </span>
-            <span>بيانات محفظة Vodafone Cash</span>
+            <span>Vodafone Cash</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -83,7 +83,7 @@ export default function PaymentSettings() {
             <span className="w-8 h-8 rounded-xl bg-[#F0EBF8] text-[#5E3B8C] flex items-center justify-center shrink-0">
               <Landmark className="w-4 h-4" />
             </span>
-            <span>بيانات حساب InstaPay</span>
+            <span>InstaPay</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -141,9 +141,9 @@ export default function PaymentSettings() {
         </div>
 
         <div className="flex justify-end">
-          <Button type="submit" variant="primary" size="lg" className="w-full sm:w-auto min-h-[46px]">
-            <Save className="w-4 h-4 text-[#38C6F0]" />
-            <span>حفظ إعدادات الدفع</span>
+          <Button type="submit" variant="gold" size="lg" className="w-full sm:w-auto min-h-[46px]">
+            <Save className="w-4 h-4" />
+            <span>حفظ</span>
           </Button>
         </div>
       </div>

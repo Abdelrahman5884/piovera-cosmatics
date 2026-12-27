@@ -13,8 +13,6 @@ import {
   Trash2,
   Check,
   X,
-  Search,
-  Calendar,
   Repeat,
   AlertCircle,
   Smartphone,
@@ -35,21 +33,12 @@ import { useStore } from '../../context/StoreContext';
 import { COST_CATEGORIES, COST_CATEGORY_MAP, costService } from '../../services/costService';
 import { formatCurrency, formatNumber, formatShortDate } from '../../utils/formatters';
 
-const PERIOD_OPTIONS = [
-  { id: 'all', label: 'كل الفترات' },
-  { id: 'today', label: 'اليوم' },
-  { id: '7d', label: 'آخر 7 أيام' },
-  { id: 'month', label: 'هذا الشهر' },
-  { id: '90d', label: 'آخر 90 يوم' },
-  { id: 'custom', label: 'فترة مخصصة' },
-];
-
 const COST_PRESETS = [
-  { title: 'حملة إعلانات ممولة (Meta / TikTok)', category: 'ads' },
-  { title: 'عبوات وتغليف وصناديق شحن', category: 'packaging' },
-  { title: 'دعم وفرق مصاريف الشحن', category: 'shipping' },
-  { title: 'دفعة تصنيع / شراء خامات', category: 'inventory' },
-  { title: 'رواتب وتشغيل وإدارة', category: 'operations' },
+  { title: 'إعلانات ممولة', category: 'ads' },
+  { title: 'تغليف وصناديق', category: 'packaging' },
+  { title: 'مصاريف شحن', category: 'shipping' },
+  { title: 'شراء خامات', category: 'inventory' },
+  { title: 'مصاريف تشغيل', category: 'operations' },
 ];
 
 const CATEGORY_ICONS = {
@@ -79,44 +68,6 @@ function toDayKey(input) {
   return d.toISOString().slice(0, 10);
 }
 
-function getDateBounds(period, customFrom, customTo) {
-  const now = new Date();
-  const todayStr = now.toISOString().slice(0, 10);
-
-  if (period === 'today') {
-    return { from: todayStr, to: todayStr, label: 'اليوم' };
-  }
-  if (period === '7d') {
-    const start = new Date(now);
-    start.setDate(start.getDate() - 6);
-    return { from: start.toISOString().slice(0, 10), to: todayStr, label: 'آخر 7 أيام' };
-  }
-  if (period === 'month') {
-    const first = `${todayStr.slice(0, 8)}01`;
-    return { from: first, to: todayStr, label: 'هذا الشهر' };
-  }
-  if (period === '90d') {
-    const start = new Date(now);
-    start.setDate(start.getDate() - 89);
-    return { from: start.toISOString().slice(0, 10), to: todayStr, label: 'آخر 90 يوم' };
-  }
-  if (period === 'custom') {
-    return {
-      from: customFrom || '',
-      to: customTo || '',
-      label: customFrom || customTo ? `${customFrom || 'البداية'} ← ${customTo || 'الآن'}` : 'فترة مخصصة',
-    };
-  }
-  return { from: '', to: '', label: 'كل الفترات' };
-}
-
-function isWithinRange(dayKey, from, to) {
-  if (!dayKey) return true;
-  if (from && dayKey < from) return false;
-  if (to && dayKey > to) return false;
-  return true;
-}
-
 function formatAxisLabel(dayKey) {
   try {
     const [y, m, d] = dayKey.split('-').map(Number);
@@ -139,52 +90,27 @@ export default function StatsOverview({ onGoToOrders }) {
     addToast,
   } = useStore();
 
-  // Period filter state
-  const [period, setPeriod] = useState('all');
-  const [customFrom, setCustomFrom] = useState('');
-  const [customTo, setCustomTo] = useState('');
-
   // Control Hub tab: 'costs' | 'products' | 'statement'
   const [controlTab, setControlTab] = useState('costs');
-
-  // Cost ledger filters & delete confirmation
-  const [costCategoryFilter, setCostCategoryFilter] = useState('all');
-  const [costSearch, setCostSearch] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
-  // Add / Edit Cost Modal state
+  // Add / Edit Cost Modal
   const [costModalOpen, setCostModalOpen] = useState(false);
   const [editingCostId, setEditingCostId] = useState(null);
   const [costForm, setCostForm] = useState(EMPTY_COST_FORM);
   const [savingCost, setSavingCost] = useState(false);
 
-  // Inline product unit cost editing state
+  // Inline product unit cost editing
   const [editingUnitCostId, setEditingUnitCostId] = useState(null);
   const [editingUnitCostVal, setEditingUnitCostVal] = useState('');
   const [savingUnitCost, setSavingUnitCost] = useState(false);
 
-  // Timeline active day (supports both mobile tap & desktop hover)
+  // Timeline active day (tap on mobile / hover on desktop)
   const [selectedDayKey, setSelectedDayKey] = useState(null);
 
-  const bounds = useMemo(
-    () => getDateBounds(period, customFrom, customTo),
-    [period, customFrom, customTo]
-  );
-
-  // Product lookup map for O(1) cost calculations
   const productMap = useMemo(
     () => new Map(products.map((p) => [p.id, p])),
     [products]
-  );
-
-  const periodOrders = useMemo(
-    () => orders.filter((o) => isWithinRange(toDayKey(o.createdAt), bounds.from, bounds.to)),
-    [orders, bounds.from, bounds.to]
-  );
-
-  const periodCosts = useMemo(
-    () => costs.filter((c) => isWithinRange(toDayKey(c.date), bounds.from, bounds.to)),
-    [costs, bounds.from, bounds.to]
   );
 
   const finance = useMemo(() => {
@@ -214,7 +140,7 @@ export default function StatsOverview({ onGoToOrders }) {
       return dailyMap.get(dayKey);
     };
 
-    periodOrders.forEach((order) => {
+    orders.forEach((order) => {
       const orderTotal = Number(order.total) || 0;
 
       if (order.status === 'pending') {
@@ -250,8 +176,13 @@ export default function StatsOverview({ onGoToOrders }) {
 
         if (item.isBundle && Array.isArray(item.bundleProductIds) && item.bundleProductIds.length > 0) {
           let bundleUnitCost = 0;
-          const componentProducts = item.bundleProductIds.map((pid) => productMap.get(pid)).filter(Boolean);
-          const componentRetailSum = componentProducts.reduce((s, p) => s + (Number(p.price) || 0), 0);
+          const componentProducts = item.bundleProductIds
+            .map((pid) => productMap.get(pid))
+            .filter(Boolean);
+          const componentRetailSum = componentProducts.reduce(
+            (s, p) => s + (Number(p.price) || 0),
+            0
+          );
 
           item.bundleProductIds.forEach((pid) => {
             const prod = productMap.get(pid);
@@ -296,7 +227,7 @@ export default function StatsOverview({ onGoToOrders }) {
       categoryTotals[c.id] = 0;
     });
 
-    periodCosts.forEach((cost) => {
+    costs.forEach((cost) => {
       const amt = Number(cost.amount) || 0;
       totalOperatingCosts += amt;
       if (cost.isRecurring) recurringMonthlyCosts += amt;
@@ -312,9 +243,12 @@ export default function StatsOverview({ onGoToOrders }) {
     const totalAllCosts = totalCogs + totalOperatingCosts;
     const grossProfit = totalRevenue - totalCogs;
     const netProfit = totalRevenue - totalAllCosts;
-    const grossMarginPct = totalRevenue > 0 ? Math.round((grossProfit / totalRevenue) * 1000) / 10 : 0;
-    const netMarginPct = totalRevenue > 0 ? Math.round((netProfit / totalRevenue) * 1000) / 10 : 0;
-    const roiPct = totalAllCosts > 0 ? Math.round((netProfit / totalAllCosts) * 1000) / 10 : 0;
+    const grossMarginPct =
+      totalRevenue > 0 ? Math.round((grossProfit / totalRevenue) * 1000) / 10 : 0;
+    const netMarginPct =
+      totalRevenue > 0 ? Math.round((netProfit / totalRevenue) * 1000) / 10 : 0;
+    const roiPct =
+      totalAllCosts > 0 ? Math.round((netProfit / totalAllCosts) * 1000) / 10 : 0;
     const avgOrderValue = confirmedCount > 0 ? Math.round(totalRevenue / confirmedCount) : 0;
     const avgOrderProfit = confirmedCount > 0 ? Math.round(netProfit / confirmedCount) : 0;
 
@@ -361,7 +295,7 @@ export default function StatsOverview({ onGoToOrders }) {
         ? [
             {
               id: 'cogs',
-              label: 'تكلفة البضاعة المباعة (COGS)',
+              label: 'تكلفة البضاعة',
               amount: Math.round(totalCogs),
               color: '#007CA3',
             },
@@ -422,7 +356,7 @@ export default function StatsOverview({ onGoToOrders }) {
       productBreakdown,
       timeline,
     };
-  }, [periodOrders, periodCosts, products, productMap]);
+  }, [orders, costs, products, productMap]);
 
   const activeDay = useMemo(() => {
     if (finance.timeline.length === 0) return null;
@@ -432,23 +366,6 @@ export default function StatsOverview({ onGoToOrders }) {
     }
     return finance.timeline[finance.timeline.length - 1];
   }, [finance.timeline, selectedDayKey]);
-
-  const visibleCosts = useMemo(() => {
-    const q = costSearch.trim().toLowerCase();
-    return periodCosts.filter((c) => {
-      if (costCategoryFilter !== 'all' && c.category !== costCategoryFilter) return false;
-      if (q) {
-        const hay = `${c.title} ${c.notes || ''} ${COST_CATEGORY_MAP[c.category]?.label || ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [periodCosts, costCategoryFilter, costSearch]);
-
-  const visibleCostsTotal = useMemo(
-    () => visibleCosts.reduce((sum, c) => sum + (Number(c.amount) || 0), 0),
-    [visibleCosts]
-  );
 
   const openAddCost = (preset = null) => {
     setEditingCostId(null);
@@ -477,7 +394,7 @@ export default function StatsOverview({ onGoToOrders }) {
     e.preventDefault();
     const amountNum = Number(costForm.amount);
     if (!costForm.title.trim() || !amountNum || amountNum <= 0) {
-      addToast('يرجى إدخال عنوان التكلفة ومبلغ أكبر من صفر', 'error');
+      addToast('أدخل اسم التكلفة ومبلغاً أكبر من صفر', 'error');
       return;
     }
 
@@ -494,10 +411,10 @@ export default function StatsOverview({ onGoToOrders }) {
 
       if (editingCostId) {
         await updateCost(editingCostId, payload);
-        addToast('تم تحديث بند التكلفة وإعادة حساب صافي الربح');
+        addToast('تم تحديث التكلفة');
       } else {
         await createCost(payload);
-        addToast('تمت إضافة التكلفة وتحديث الحسابات المالية فوراً');
+        addToast('تمت إضافة التكلفة');
       }
       setCostModalOpen(false);
     } catch (err) {
@@ -511,7 +428,7 @@ export default function StatsOverview({ onGoToOrders }) {
     try {
       await deleteCost(id);
       setConfirmDeleteId(null);
-      addToast('تم حذف بند التكلفة وتحديث الماليات');
+      addToast('تم حذف التكلفة');
     } catch (err) {
       addToast(err?.message || 'تعذر حذف التكلفة', 'error');
     }
@@ -528,9 +445,9 @@ export default function StatsOverview({ onGoToOrders }) {
     try {
       await updateProduct(id, { costPrice: val });
       setEditingUnitCostId(null);
-      addToast('تم تحديث تكلفة المنتج وإعادة حساب هوامش الربح');
+      addToast('تم تحديث تكلفة المنتج');
     } catch (err) {
-      addToast(err?.message || 'تعذر تحديث تكلفة المنتج', 'error');
+      addToast(err?.message || 'تعذر تحديث التكلفة', 'error');
     } finally {
       setSavingUnitCost(false);
     }
@@ -538,12 +455,12 @@ export default function StatsOverview({ onGoToOrders }) {
 
   const handleExportReport = () => {
     costService.exportFinancialReportCSV({
-      periodLabel: bounds.label,
+      periodLabel: 'التقرير المالي',
       summary: finance,
-      costs: periodCosts,
+      costs,
       productBreakdown: finance.productBreakdown,
     });
-    addToast('تم تصدير التقرير المالي الكامل بصيغة CSV');
+    addToast('تم تصدير التقرير المالي');
   };
 
   const modalPreviewNetProfit = useMemo(() => {
@@ -585,95 +502,53 @@ export default function StatsOverview({ onGoToOrders }) {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Top Financial Command Bar: Period Filters + Add Cost + Export */}
-      <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#DCEBF2] p-3.5 sm:p-5 shadow-[0_12px_30px_-24px_rgba(0,139,184,0.22)] space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          {/* Period Filter Pills — Horizontally Scrollable on Phone */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-0.5 px-0.5 pb-0.5">
-            {PERIOD_OPTIONS.map((opt) => {
-              const active = period === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setPeriod(opt.id)}
-                  className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 sm:px-3.5 py-2 text-[11.5px] sm:text-xs font-extrabold transition-all ${
-                    active
-                      ? 'bg-gradient-to-l from-[#00B2E3] to-[#008BB8] text-white shadow-[0_8px_18px_-8px_rgba(0,178,227,0.75)]'
-                      : 'bg-[#F4FAFD] text-[#475569] hover:bg-[#E6F7FC] hover:text-[#007CA3] border border-[#DCEBF2]'
-                  }`}
-                >
-                  {opt.id === 'custom' && <Calendar className="w-3.5 h-3.5" />}
-                  <span>{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Primary Financial Action Buttons — Clean Mobile Grid (No Awkward Wrapping) */}
-          <div className="grid grid-cols-[1fr_auto] sm:flex items-center gap-2 shrink-0">
-            <Button
-              variant="gold"
-              size="sm"
-              onClick={() => openAddCost()}
-              className="min-h-[42px] bg-gradient-to-l from-[#00B2E3] to-[#008BB8] hover:from-[#009FC9] hover:to-[#007CA3] whitespace-nowrap"
-            >
-              <Plus className="w-4 h-4 shrink-0" />
-              <span>إضافة تكلفة</span>
-              <span className="hidden sm:inline">/ مصروف</span>
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleExportReport}
-              className="min-h-[42px] !border-[#CBE8F5] !text-[#0B1622] hover:!bg-[#E6F7FC] hover:!text-[#007CA3] whitespace-nowrap"
-            >
-              <Download className="w-4 h-4 text-[#00B2E3] shrink-0" />
-              <span className="sm:hidden">CSV</span>
-              <span className="hidden sm:inline">تصدير التقرير</span>
-            </Button>
-          </div>
+      {/* Clean Action Bar (No Cluttered Period Filters) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div>
+          <h2 className="text-sm sm:text-base font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">
+            ملخص الماليات
+          </h2>
+          <p className="text-xs text-[#64748B] dark:text-[#87A3BC]">
+            الأرباح والتكاليف من البيانات الحقيقية
+          </p>
         </div>
 
-        {/* Custom Date Range Inputs */}
-        {period === 'custom' && (
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-3 border-t border-[#E6F4FA]">
-            <div>
-              <label className="block text-[11px] font-bold text-[#64748B] mb-1">من تاريخ</label>
-              <input
-                type="date"
-                value={customFrom}
-                onChange={(e) => setCustomFrom(e.target.value)}
-                className="w-full rounded-xl border border-[#CBE8F5] bg-[#F6FAFD] px-2.5 sm:px-3.5 py-2 text-xs font-bold text-[#0B1622] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-bold text-[#64748B] mb-1">إلى تاريخ</label>
-              <input
-                type="date"
-                value={customTo}
-                onChange={(e) => setCustomTo(e.target.value)}
-                className="w-full rounded-xl border border-[#CBE8F5] bg-[#F6FAFD] px-2.5 sm:px-3.5 py-2 text-xs font-bold text-[#0B1622] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40"
-              />
-            </div>
-          </div>
-        )}
+        <div className="grid grid-cols-[1fr_auto] sm:flex items-center gap-2 shrink-0">
+          <Button
+            variant="gold"
+            size="sm"
+            onClick={() => openAddCost()}
+            className="min-h-[42px] bg-gradient-to-l from-[#00B2E3] to-[#008BB8] hover:from-[#009FC9] hover:to-[#007CA3] whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>إضافة تكلفة</span>
+          </Button>
+
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={handleExportReport}
+            className="min-h-[42px] whitespace-nowrap"
+          >
+            <Download className="w-4 h-4 text-[#00B2E3] dark:text-[#38C6F0] shrink-0" />
+            <span>تصدير CSV</span>
+          </Button>
+        </div>
       </div>
 
-      {/* Zero-Cost Product Smart Reminder */}
+      {/* Zero-Cost Product Quick Reminder */}
       {finance.zeroCostProductsCount > 0 && (
-        <div className="rounded-2xl bg-[#E6F7FC] border border-[#9ADDF2] px-3.5 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-start sm:items-center gap-2 text-xs sm:text-sm font-bold text-[#0B1622]">
-            <AlertCircle className="w-4 h-4 text-[#008BB8] shrink-0 mt-0.5 sm:mt-0" />
-            <span>
-              يوجد {finance.zeroCostProductsCount} منتج بدون تكلفة قطعة — أضف تكلفتها لصافي ربح دقيق 100%.
+        <div className="rounded-2xl bg-[#E6F7FC] dark:bg-[#00B2E3]/14 border border-[#9ADDF2] dark:border-[#00B2E3]/35 px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#0B1622] dark:text-[#EAF5FC] min-w-0">
+            <AlertCircle className="w-4 h-4 text-[#008BB8] dark:text-[#38C6F0] shrink-0" />
+            <span className="truncate">
+              {finance.zeroCostProductsCount} منتجات بدون تكلفة قطعة
             </span>
           </div>
           <button
             type="button"
             onClick={() => setControlTab('products')}
-            className="inline-flex items-center gap-1 text-xs font-extrabold text-[#007CA3] hover:text-[#00B2E3] shrink-0 self-end sm:self-auto"
+            className="inline-flex items-center gap-1 text-xs font-extrabold text-[#007CA3] dark:text-[#38C6F0] hover:underline shrink-0"
           >
             <span>تحديد التكلفة</span>
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -681,9 +556,9 @@ export default function StatsOverview({ onGoToOrders }) {
         </div>
       )}
 
-      {/* Row 1: Platform Signature Net Profit Hero + 2x2 Financial KPI Grid */}
+      {/* Row 1: Net Profit Hero + 2x2 KPI Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
-        {/* Executive Net Profit Hero Card */}
+        {/* Net Profit Hero Card */}
         <div className="relative overflow-hidden lg:col-span-5 rounded-2xl sm:rounded-3xl bg-gradient-to-bl from-[#0B1622] via-[#0F2A42] to-[#006B8F] text-white border border-[#00B2E3]/35 p-4 sm:p-6 shadow-[0_22px_50px_-24px_rgba(0,115,153,0.55)] flex flex-col justify-between gap-4 sm:gap-5">
           <div
             aria-hidden="true"
@@ -706,7 +581,7 @@ export default function StatsOverview({ onGoToOrders }) {
                   ) : (
                     <TrendingDown className="w-3 h-3" />
                   )}
-                  <span>هامش {finance.netMarginPct}%</span>
+                  <span>{finance.netMarginPct}%</span>
                 </span>
               </div>
 
@@ -716,8 +591,7 @@ export default function StatsOverview({ onGoToOrders }) {
 
               <p className="mt-1 text-[11.5px] sm:text-xs text-[#B6E6F6]">
                 مجمل الربح:{' '}
-                <strong className="text-white">{formatCurrency(finance.grossProfit)}</strong>{' '}
-                <span>({finance.grossMarginPct}%)</span>
+                <strong className="text-white">{formatCurrency(finance.grossProfit)}</strong>
               </p>
             </div>
 
@@ -726,7 +600,6 @@ export default function StatsOverview({ onGoToOrders }) {
             </div>
           </div>
 
-          {/* Live Transparent P&L Equation Strip — Sized cleanly for 360px phones */}
           <div className="relative z-10 grid grid-cols-3 gap-1 sm:gap-2 rounded-2xl bg-white/8 border border-white/12 p-2.5 sm:p-3 text-center">
             <div className="min-w-0 px-0.5">
               <span className="block text-[9.5px] sm:text-[10.5px] font-bold text-[#9BDDF5] truncate">
@@ -738,7 +611,7 @@ export default function StatsOverview({ onGoToOrders }) {
             </div>
             <div className="min-w-0 border-x border-white/12 px-1">
               <span className="block text-[9.5px] sm:text-[10.5px] font-bold text-[#9BDDF5] truncate">
-                تكلفة البضاعة
+                البضاعة
               </span>
               <span className="mt-0.5 block text-[11px] sm:text-sm font-extrabold text-[#7DDDF9] whitespace-nowrap">
                 − {formatCurrency(finance.totalCogs)}
@@ -769,174 +642,182 @@ export default function StatsOverview({ onGoToOrders }) {
           </div>
         </div>
 
-        {/* 2x2 Compact Platform KPI Grid (2 columns even on phones!) */}
+        {/* 2x2 Compact KPI Cards */}
         <div className="lg:col-span-7 grid grid-cols-2 gap-2.5 sm:gap-3.5">
-          {/* Card 1: Total Confirmed Revenue */}
-          <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#DCEBF2] p-3.5 sm:p-5 shadow-[0_10px_28px_-22px_rgba(0,139,184,0.22)] flex flex-col justify-between gap-2.5">
+          {/* Card 1: Revenue */}
+          <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0F1E2E] border border-[#DCEBF2] dark:border-[#1E3852] p-3.5 sm:p-5 shadow-[0_10px_28px_-22px_rgba(0,139,184,0.22)] flex flex-col justify-between gap-2.5">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <span className="block text-[11px] sm:text-xs font-bold text-[#64748B] leading-snug">
-                  الإيرادات المؤكدة
+                <span className="block text-[11px] sm:text-xs font-bold text-[#64748B] dark:text-[#87A3BC]">
+                  الإيرادات
                 </span>
-                <p className="mt-1 text-lg sm:text-[26px] font-extrabold text-[#0B1622] leading-tight">
+                <p className="mt-1 text-lg sm:text-[26px] font-extrabold text-[#0B1622] dark:text-[#F2F9FD] leading-tight">
                   {formatCurrency(finance.totalRevenue)}
                 </p>
               </div>
-              <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#E6F7FC] text-[#008BB8] border border-[#CBE8F5] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#E6F7FC] dark:bg-[#00B2E3]/15 text-[#008BB8] dark:text-[#38C6F0] border border-[#CBE8F5] dark:border-[#00B2E3]/30 flex items-center justify-center shrink-0">
                 <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
               </span>
             </div>
-            <div className="pt-2 border-t border-[#EEF7FB] flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 text-[10.5px] sm:text-[11.5px] font-semibold text-[#64748B]">
+            <div className="pt-2 border-t border-[#EEF7FB] dark:border-[#1A3147] flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 text-[10.5px] sm:text-[11.5px] font-semibold text-[#64748B] dark:text-[#87A3BC]">
               <span>
-                <strong className="text-[#0B1622]">{formatNumber(finance.confirmedCount)}</strong> طلب مؤكد
+                <strong className="text-[#0B1622] dark:text-[#F2F9FD]">
+                  {formatNumber(finance.confirmedCount)}
+                </strong>{' '}
+                طلب مؤكد
               </span>
               <span>
-                متوسط: <strong className="text-[#008BB8]">{formatCurrency(finance.avgOrderValue)}</strong>
+                متوسط: <strong className="text-[#008BB8] dark:text-[#38C6F0]">{formatCurrency(finance.avgOrderValue)}</strong>
               </span>
             </div>
           </div>
 
           {/* Card 2: Product COGS */}
-          <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#DCEBF2] p-3.5 sm:p-5 shadow-[0_10px_28px_-22px_rgba(0,139,184,0.22)] flex flex-col justify-between gap-2.5">
+          <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0F1E2E] border border-[#DCEBF2] dark:border-[#1E3852] p-3.5 sm:p-5 shadow-[0_10px_28px_-22px_rgba(0,139,184,0.22)] flex flex-col justify-between gap-2.5">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <span className="block text-[11px] sm:text-xs font-bold text-[#64748B] leading-snug">
+                <span className="block text-[11px] sm:text-xs font-bold text-[#64748B] dark:text-[#87A3BC]">
                   تكلفة البضاعة
                 </span>
-                <p className="mt-1 text-lg sm:text-[26px] font-extrabold text-[#0B1622] leading-tight">
+                <p className="mt-1 text-lg sm:text-[26px] font-extrabold text-[#0B1622] dark:text-[#F2F9FD] leading-tight">
                   {formatCurrency(finance.totalCogs)}
                 </p>
               </div>
-              <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#EEF7FB] text-[#0F3D5E] border border-[#DCEBF2] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#EEF7FB] dark:bg-[#132538] text-[#0F3D5E] dark:text-[#7DDDF9] border border-[#DCEBF2] dark:border-[#213D58] flex items-center justify-center shrink-0">
                 <Package className="w-4 h-4 sm:w-5 sm:h-5" />
               </span>
             </div>
-            <div className="pt-2 border-t border-[#EEF7FB] flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 text-[10.5px] sm:text-[11.5px] font-semibold text-[#64748B]">
+            <div className="pt-2 border-t border-[#EEF7FB] dark:border-[#1A3147] flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 text-[10.5px] sm:text-[11.5px] font-semibold text-[#64748B] dark:text-[#87A3BC]">
               <span>
-                الخصومات: <strong className="text-[#0B1622]">{formatCurrency(finance.totalDiscounts)}</strong>
+                خصومات: <strong className="text-[#0B1622] dark:text-[#F2F9FD]">{formatCurrency(finance.totalDiscounts)}</strong>
               </span>
               <button
                 type="button"
                 onClick={() => setControlTab('products')}
-                className="font-extrabold text-[#008BB8] hover:text-[#00B2E3] text-right"
+                className="font-extrabold text-[#008BB8] dark:text-[#38C6F0] hover:underline text-right"
               >
-                تعديل التكاليف ←
+                تعديل ←
               </button>
             </div>
           </div>
 
-          {/* Card 3: Added Operating Costs */}
-          <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#DCEBF2] p-3.5 sm:p-5 shadow-[0_10px_28px_-22px_rgba(0,139,184,0.22)] flex flex-col justify-between gap-2.5">
+          {/* Card 3: Expenses */}
+          <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0F1E2E] border border-[#DCEBF2] dark:border-[#1E3852] p-3.5 sm:p-5 shadow-[0_10px_28px_-22px_rgba(0,139,184,0.22)] flex flex-col justify-between gap-2.5">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <span className="block text-[11px] sm:text-xs font-bold text-[#64748B] leading-snug">
-                  المصروفات المضافة
+                <span className="block text-[11px] sm:text-xs font-bold text-[#64748B] dark:text-[#87A3BC]">
+                  المصروفات
                 </span>
-                <p className="mt-1 text-lg sm:text-[26px] font-extrabold text-[#0B1622] leading-tight">
+                <p className="mt-1 text-lg sm:text-[26px] font-extrabold text-[#0B1622] dark:text-[#F2F9FD] leading-tight">
                   {formatCurrency(finance.totalOperatingCosts)}
                 </p>
               </div>
-              <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#E6F7FC] text-[#00B2E3] border border-[#CBE8F5] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#E6F7FC] dark:bg-[#00B2E3]/15 text-[#00B2E3] dark:text-[#38C6F0] border border-[#CBE8F5] dark:border-[#00B2E3]/30 flex items-center justify-center shrink-0">
                 <Receipt className="w-4 h-4 sm:w-5 sm:h-5" />
               </span>
             </div>
-            <div className="pt-2 border-t border-[#EEF7FB] flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 text-[10.5px] sm:text-[11.5px] font-semibold text-[#64748B]">
+            <div className="pt-2 border-t border-[#EEF7FB] dark:border-[#1A3147] flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 text-[10.5px] sm:text-[11.5px] font-semibold text-[#64748B] dark:text-[#87A3BC]">
               <span>
-                <strong className="text-[#0B1622]">{formatNumber(periodCosts.length)}</strong> بنود مسجلة
+                <strong className="text-[#0B1622] dark:text-[#F2F9FD]">{formatNumber(costs.length)}</strong> بنود
               </span>
               <span>
-                شهرياً:{' '}
-                <strong className="text-[#008BB8]">{formatCurrency(finance.recurringMonthlyCosts)}</strong>
+                ثابت شهرياً:{' '}
+                <strong className="text-[#008BB8] dark:text-[#38C6F0]">
+                  {formatCurrency(finance.recurringMonthlyCosts)}
+                </strong>
               </span>
             </div>
           </div>
 
-          {/* Card 4: Inventory Capital & Pending Value */}
-          <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#DCEBF2] p-3.5 sm:p-5 shadow-[0_10px_28px_-22px_rgba(0,139,184,0.22)] flex flex-col justify-between gap-2.5">
+          {/* Card 4: Inventory */}
+          <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0F1E2E] border border-[#DCEBF2] dark:border-[#1E3852] p-3.5 sm:p-5 shadow-[0_10px_28px_-22px_rgba(0,139,184,0.22)] flex flex-col justify-between gap-2.5">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <span className="block text-[11px] sm:text-xs font-bold text-[#64748B] leading-snug">
-                  رأس مال المخزون
+                <span className="block text-[11px] sm:text-xs font-bold text-[#64748B] dark:text-[#87A3BC]">
+                  المخزون
                 </span>
-                <p className="mt-1 text-lg sm:text-[26px] font-extrabold text-[#0B1622] leading-tight">
+                <p className="mt-1 text-lg sm:text-[26px] font-extrabold text-[#0B1622] dark:text-[#F2F9FD] leading-tight">
                   {formatCurrency(finance.inventoryCostValue)}
                 </p>
               </div>
-              <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#EEF7FB] text-[#007CA3] border border-[#DCEBF2] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#EEF7FB] dark:bg-[#132538] text-[#007CA3] dark:text-[#38C6F0] border border-[#DCEBF2] dark:border-[#213D58] flex items-center justify-center shrink-0">
                 <Calculator className="w-4 h-4 sm:w-5 sm:h-5" />
               </span>
             </div>
-            <div className="pt-2 border-t border-[#EEF7FB] flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 text-[10.5px] sm:text-[11.5px] font-semibold text-[#64748B]">
+            <div className="pt-2 border-t border-[#EEF7FB] dark:border-[#1A3147] flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 text-[10.5px] sm:text-[11.5px] font-semibold text-[#64748B] dark:text-[#87A3BC]">
               <span>
-                بالبيع: <strong className="text-[#0B1622]">{formatCurrency(finance.inventoryRetailValue)}</strong>
+                بالبيع: <strong className="text-[#0B1622] dark:text-[#F2F9FD]">{formatCurrency(finance.inventoryRetailValue)}</strong>
               </span>
               {finance.pendingValue > 0 ? (
                 <button
                   type="button"
                   onClick={onGoToOrders}
-                  className="font-bold text-[#008BB8] hover:underline text-right"
+                  className="font-bold text-[#008BB8] dark:text-[#38C6F0] hover:underline text-right"
                 >
                   معلّق: {formatCurrency(finance.pendingValue)}
                 </button>
               ) : (
-                <span className="text-[#008BB8] font-bold">لا يوجد معلّق</span>
+                <span className="text-[#008BB8] dark:text-[#38C6F0] font-bold">معلّق: 0 ج.م</span>
               )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Row 2: Visual Financial Analytics */}
+      {/* Row 2: Visual Analytics */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-        {/* Cash Flow Timeline Comparison */}
-        <div className="lg:col-span-7 rounded-2xl sm:rounded-3xl bg-white border border-[#DCEBF2] p-4 sm:p-6 shadow-[0_12px_30px_-24px_rgba(0,139,184,0.2)] flex flex-col justify-between">
-          <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3.5 sm:pb-4 border-b border-[#EEF7FB]">
+        {/* Cash Flow Chart */}
+        <div className="lg:col-span-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0F1E2E] border border-[#DCEBF2] dark:border-[#1E3852] p-4 sm:p-6 shadow-[0_12px_30px_-24px_rgba(0,139,184,0.2)] flex flex-col justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3.5 border-b border-[#EEF7FB] dark:border-[#1A3147]">
             <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-[#E6F7FC] text-[#008BB8] flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-[#E6F7FC] dark:bg-[#00B2E3]/15 text-[#008BB8] dark:text-[#38C6F0] flex items-center justify-center shrink-0">
                 <BarChart3 className="w-4 h-4" />
               </span>
-              <div>
-                <h2 className="text-sm sm:text-base font-extrabold text-[#0B1622]">
-                  التدفق المالي اليومي
-                </h2>
-                <p className="text-[11px] font-semibold text-[#64748B]">
-                  اضغط أو مرّر على أي يوم لعرض الإيراد والتكلفة ({bounds.label})
-                </p>
-              </div>
+              <h2 className="text-sm sm:text-base font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">
+                التدفق المالي
+              </h2>
             </div>
 
-            <div className="flex items-center gap-3 text-[11px] font-bold text-[#475569]">
+            <div className="flex items-center gap-3 text-[11px] font-bold text-[#475569] dark:text-[#9BB5CA]">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#00B2E3]" />
                 الإيرادات
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#0F3D5E]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0F3D5E] dark:bg-[#7DDDF9]" />
                 التكاليف
               </span>
             </div>
           </div>
 
           {finance.timeline.length === 0 ? (
-            <div className="py-12 text-center text-sm font-semibold text-[#64748B]">
-              لا توجد حركات مالية مسجلة في هذه الفترة حتى الآن.
+            <div className="py-12 text-center space-y-2">
+              <p className="text-sm font-bold text-[#64748B] dark:text-[#87A3BC]">
+                لا توجد بيانات مالية بعد
+              </p>
+              <p className="text-xs text-[#94A3B8] dark:text-[#66829B]">
+                سيظهر الرسم البياني فور تأكيد الطلبات أو إضافة تكاليف
+              </p>
             </div>
           ) : (
             <div className="mt-4 space-y-3.5">
-              {/* Interactive Selected/Hovered Day Breakdown Strip */}
               {activeDay && (
-                <div className="rounded-2xl bg-[#F4FAFD] border border-[#DCEBF2] px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                  <span className="font-extrabold text-[#0B1622]">{activeDay.label}</span>
+                <div className="rounded-2xl bg-[#F4FAFD] dark:bg-[#132538] border border-[#DCEBF2] dark:border-[#1E3852] px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <span className="font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">
+                    {activeDay.label}
+                  </span>
                   <div className="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-4 text-[11px] sm:text-xs">
-                    <span className="font-bold text-[#008BB8] whitespace-nowrap">
+                    <span className="font-bold text-[#008BB8] dark:text-[#38C6F0] whitespace-nowrap">
                       إيراد: {formatCurrency(activeDay.revenue)}
                     </span>
-                    <span className="font-bold text-[#0F3D5E] whitespace-nowrap">
+                    <span className="font-bold text-[#0F3D5E] dark:text-[#9FDDF5] whitespace-nowrap">
                       تكلفة: {formatCurrency(activeDay.totalCost)}
                     </span>
                     <span
                       className={`font-extrabold whitespace-nowrap ${
-                        activeDay.net >= 0 ? 'text-[#0D9488]' : 'text-[#BE123C]'
+                        activeDay.net >= 0
+                          ? 'text-[#0D9488] dark:text-[#34D399]'
+                          : 'text-[#BE123C] dark:text-[#FDA4AF]'
                       }`}
                     >
                       صافي: {formatCurrency(activeDay.net)}
@@ -945,9 +826,8 @@ export default function StatsOverview({ onGoToOrders }) {
                 </div>
               )}
 
-              {/* Scroll-Safe Column Chart (Never overlaps on phones) */}
               <div className="overflow-x-auto no-scrollbar -mx-1 px-1">
-                <div className="h-[195px] sm:h-[220px] min-w-full w-max flex items-end justify-around gap-2 sm:gap-3 pt-3 border-b border-[#DCEBF2]">
+                <div className="h-[190px] sm:h-[215px] min-w-full w-max flex items-end justify-around gap-2 sm:gap-3 pt-3 border-b border-[#DCEBF2] dark:border-[#1E3852]">
                   {finance.timeline.map((item) => {
                     const revH = Math.max(
                       item.revenue > 0 ? 10 : 3,
@@ -966,7 +846,9 @@ export default function StatsOverview({ onGoToOrders }) {
                         onClick={() => setSelectedDayKey(item.day)}
                         onMouseEnter={() => setSelectedDayKey(item.day)}
                         className={`min-w-[54px] flex-1 max-w-[78px] h-full flex flex-col justify-end items-center gap-1.5 rounded-t-2xl px-1.5 pt-2 transition-colors focus:outline-none ${
-                          isFocused ? 'bg-[#E6F7FC]/85' : 'hover:bg-[#F4FAFD]'
+                          isFocused
+                            ? 'bg-[#E6F7FC]/85 dark:bg-[#00B2E3]/15'
+                            : 'hover:bg-[#F4FAFD] dark:hover:bg-[#132538]'
                         }`}
                       >
                         <div className="w-full flex-1 flex items-end justify-center gap-1 sm:gap-1.5">
@@ -976,12 +858,14 @@ export default function StatsOverview({ onGoToOrders }) {
                           />
                           <div
                             style={{ height: `${costH}%` }}
-                            className="w-3.5 sm:w-5 rounded-t-lg bg-gradient-to-t from-[#0B1622] to-[#1E4E6E] transition-all duration-500"
+                            className="w-3.5 sm:w-5 rounded-t-lg bg-gradient-to-t from-[#0B1622] to-[#1E4E6E] dark:from-[#2C5B7D] dark:to-[#7DDDF9] transition-all duration-500"
                           />
                         </div>
                         <span
                           className={`text-[10px] sm:text-[11px] font-bold pb-1.5 whitespace-nowrap ${
-                            isFocused ? 'text-[#007CA3]' : 'text-[#475569]'
+                            isFocused
+                              ? 'text-[#007CA3] dark:text-[#38C6F0]'
+                              : 'text-[#475569] dark:text-[#9BB5CA]'
                           }`}
                         >
                           {item.label}
@@ -995,26 +879,21 @@ export default function StatsOverview({ onGoToOrders }) {
           )}
         </div>
 
-        {/* Cost Distribution Donut + Payment Channels Split */}
-        <div className="lg:col-span-5 rounded-2xl sm:rounded-3xl bg-white border border-[#DCEBF2] p-4 sm:p-6 shadow-[0_12px_30px_-24px_rgba(0,139,184,0.2)] flex flex-col justify-between gap-5">
+        {/* Cost Distribution Donut + Payment Channels */}
+        <div className="lg:col-span-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0F1E2E] border border-[#DCEBF2] dark:border-[#1E3852] p-4 sm:p-6 shadow-[0_12px_30px_-24px_rgba(0,139,184,0.2)] flex flex-col justify-between gap-5">
           <div>
-            <div className="flex items-center gap-2.5 pb-3.5 sm:pb-4 border-b border-[#EEF7FB]">
-              <span className="w-9 h-9 rounded-xl bg-[#E6F7FC] text-[#008BB8] flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-2.5 pb-3.5 border-b border-[#EEF7FB] dark:border-[#1A3147]">
+              <span className="w-9 h-9 rounded-xl bg-[#E6F7FC] dark:bg-[#00B2E3]/15 text-[#008BB8] dark:text-[#38C6F0] flex items-center justify-center shrink-0">
                 <PieChart className="w-4 h-4" />
               </span>
-              <div>
-                <h2 className="text-sm sm:text-base font-extrabold text-[#0B1622]">
-                  توزيع إجمالي التكاليف
-                </h2>
-                <p className="text-[11px] font-semibold text-[#64748B]">
-                  البضاعة المباعة (COGS) + المصروفات التشغيلية
-                </p>
-              </div>
+              <h2 className="text-sm sm:text-base font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">
+                توزيع التكاليف
+              </h2>
             </div>
 
             {donutData.total === 0 ? (
-              <div className="py-8 text-center text-xs font-semibold text-[#64748B]">
-                لا توجد تكاليف مسجلة في هذه الفترة.
+              <div className="py-8 text-center text-xs font-semibold text-[#64748B] dark:text-[#87A3BC]">
+                لا توجد تكاليف مسجلة بعد
               </div>
             ) : (
               <div className="mt-4 flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
@@ -1025,7 +904,7 @@ export default function StatsOverview({ onGoToOrders }) {
                       cy="70"
                       r={donutData.radius}
                       fill="none"
-                      stroke="#EEF7FB"
+                      className="stroke-[#EEF7FB] dark:stroke-[#183047]"
                       strokeWidth="16"
                     />
                     {donutData.slices.map((slice) => (
@@ -1044,8 +923,10 @@ export default function StatsOverview({ onGoToOrders }) {
                     ))}
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
-                    <span className="text-[10px] font-bold text-[#64748B]">إجمالي التكلفة</span>
-                    <span className="text-xs sm:text-sm font-extrabold text-[#0B1622]">
+                    <span className="text-[10px] font-bold text-[#64748B] dark:text-[#87A3BC]">
+                      الإجمالي
+                    </span>
+                    <span className="text-xs sm:text-sm font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">
                       {formatCurrency(donutData.total)}
                     </span>
                   </div>
@@ -1062,11 +943,15 @@ export default function StatsOverview({ onGoToOrders }) {
                           className="w-2.5 h-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: slice.color }}
                         />
-                        <span className="font-bold text-[#334155] truncate">{slice.label}</span>
+                        <span className="font-bold text-[#334155] dark:text-[#C5D8E8] truncate">
+                          {slice.label}
+                        </span>
                       </span>
-                      <span className="shrink-0 font-extrabold text-[#0B1622] whitespace-nowrap">
+                      <span className="shrink-0 font-extrabold text-[#0B1622] dark:text-[#F2F9FD] whitespace-nowrap">
                         {formatCurrency(slice.amount)}{' '}
-                        <span className="text-[10.5px] font-bold text-[#64748B]">({slice.pct}%)</span>
+                        <span className="text-[10.5px] font-bold text-[#64748B] dark:text-[#87A3BC]">
+                          ({slice.pct}%)
+                        </span>
                       </span>
                     </div>
                   ))}
@@ -1075,8 +960,8 @@ export default function StatsOverview({ onGoToOrders }) {
             )}
           </div>
 
-          <div className="pt-4 border-t border-[#EEF7FB] space-y-3">
-            <h3 className="text-xs font-extrabold text-[#0B1622]">التحصيل حسب وسيلة الدفع</h3>
+          <div className="pt-4 border-t border-[#EEF7FB] dark:border-[#1A3147] space-y-3">
+            <h3 className="text-xs font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">وسائل الدفع</h3>
             {(['instapay', 'vodafone_cash']).map((key) => {
               const ch = finance.paymentChannels[key];
               const pct =
@@ -1088,25 +973,25 @@ export default function StatsOverview({ onGoToOrders }) {
               return (
                 <div key={key} className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-bold text-[#0B1622] min-w-0">
-                      <Icon className="w-3.5 h-3.5 text-[#00B2E3] shrink-0" />
+                    <span className="inline-flex items-center gap-1.5 font-bold text-[#0B1622] dark:text-[#EAF5FC] min-w-0">
+                      <Icon className="w-3.5 h-3.5 text-[#00B2E3] dark:text-[#38C6F0] shrink-0" />
                       <span className="truncate">{ch.label}</span>
-                      <span className="text-[11px] font-semibold text-[#64748B] shrink-0">
+                      <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#87A3BC] shrink-0">
                         ({ch.count})
                       </span>
                     </span>
-                    <span className="font-extrabold text-[#008BB8] shrink-0 whitespace-nowrap">
+                    <span className="font-extrabold text-[#008BB8] dark:text-[#38C6F0] shrink-0 whitespace-nowrap">
                       {formatCurrency(ch.amount)}{' '}
-                      <span className="text-[#64748B] font-bold">({pct}%)</span>
+                      <span className="text-[#64748B] dark:text-[#87A3BC] font-bold">({pct}%)</span>
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-[#EEF7FB] overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-[#EEF7FB] dark:bg-[#172C42] overflow-hidden">
                     <div
                       style={{ width: `${pct}%` }}
                       className={`h-full rounded-full transition-all duration-500 ${
                         key === 'instapay'
                           ? 'bg-gradient-to-l from-[#00B2E3] to-[#38C6F0]'
-                          : 'bg-gradient-to-l from-[#0B1622] to-[#007CA3]'
+                          : 'bg-gradient-to-l from-[#0B1622] to-[#007CA3] dark:from-[#1D4F72] dark:to-[#38C6F0]'
                       }`}
                     />
                   </div>
@@ -1117,10 +1002,9 @@ export default function StatsOverview({ onGoToOrders }) {
         </div>
       </div>
 
-      {/* Row 3: Financial Control Hub */}
-      <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#DCEBF2] shadow-[0_14px_34px_-24px_rgba(0,139,184,0.22)] overflow-hidden">
-        {/* Control Hub Tabs — Full 3-column visible grid on phones, inline on desktop */}
-        <div className="p-3 sm:px-6 sm:pt-4 sm:pb-3.5 border-b border-[#DCEBF2] bg-[#F8FCFE] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Row 3: Financial Control Hub (Clean, Zero Excessive Filtering) */}
+      <div className="rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0F1E2E] border border-[#DCEBF2] dark:border-[#1E3852] shadow-[0_14px_34px_-24px_rgba(0,139,184,0.22)] overflow-hidden">
+        <div className="p-3 sm:px-6 sm:pt-4 sm:pb-3.5 border-b border-[#DCEBF2] dark:border-[#1E3852] bg-[#F8FCFE] dark:bg-[#122436] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="grid grid-cols-3 sm:inline-flex items-center gap-1.5 w-full sm:w-auto">
             <button
               type="button"
@@ -1128,20 +1012,19 @@ export default function StatsOverview({ onGoToOrders }) {
               className={`inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-2xl px-2 sm:px-4 py-2.5 text-[11.5px] sm:text-sm font-extrabold transition-all ${
                 controlTab === 'costs'
                   ? 'bg-gradient-to-l from-[#00B2E3] to-[#008BB8] text-white shadow-xs'
-                  : 'bg-white text-[#475569] hover:text-[#0B1622] border border-[#DCEBF2]'
+                  : 'bg-white dark:bg-[#0F1E2E] text-[#475569] dark:text-[#BDD3E4] hover:text-[#0B1622] dark:hover:text-white border border-[#DCEBF2] dark:border-[#1E3852]'
               }`}
             >
               <Receipt className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="sm:hidden truncate">التكاليف</span>
-              <span className="hidden sm:inline">سجل التكاليف والمصروفات</span>
+              <span className="truncate">التكاليف</span>
               <span
-                className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] shrink-0 ${
+                className={`px-1.5 py-0.5 rounded-full text-[10px] sm:text-[11px] shrink-0 ${
                   controlTab === 'costs'
                     ? 'bg-white/20 text-white'
-                    : 'bg-[#E6F7FC] text-[#007CA3]'
+                    : 'bg-[#E6F7FC] dark:bg-[#00B2E3]/18 text-[#007CA3] dark:text-[#38C6F0]'
                 }`}
               >
-                {periodCosts.length}
+                {costs.length}
               </span>
             </button>
 
@@ -1151,17 +1034,16 @@ export default function StatsOverview({ onGoToOrders }) {
               className={`inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-2xl px-2 sm:px-4 py-2.5 text-[11.5px] sm:text-sm font-extrabold transition-all ${
                 controlTab === 'products'
                   ? 'bg-gradient-to-l from-[#00B2E3] to-[#008BB8] text-white shadow-xs'
-                  : 'bg-white text-[#475569] hover:text-[#0B1622] border border-[#DCEBF2]'
+                  : 'bg-white dark:bg-[#0F1E2E] text-[#475569] dark:text-[#BDD3E4] hover:text-[#0B1622] dark:hover:text-white border border-[#DCEBF2] dark:border-[#1E3852]'
               }`}
             >
               <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="sm:hidden truncate">المنتجات</span>
-              <span className="hidden sm:inline">تكلفة المنتجات والربحية</span>
+              <span className="truncate">المنتجات</span>
               <span
-                className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] shrink-0 ${
+                className={`px-1.5 py-0.5 rounded-full text-[10px] sm:text-[11px] shrink-0 ${
                   controlTab === 'products'
                     ? 'bg-white/20 text-white'
-                    : 'bg-[#E6F7FC] text-[#007CA3]'
+                    : 'bg-[#E6F7FC] dark:bg-[#00B2E3]/18 text-[#007CA3] dark:text-[#38C6F0]'
                 }`}
               >
                 {products.length}
@@ -1174,12 +1056,11 @@ export default function StatsOverview({ onGoToOrders }) {
               className={`inline-flex items-center justify-center gap-1.5 rounded-xl sm:rounded-2xl px-2 sm:px-4 py-2.5 text-[11.5px] sm:text-sm font-extrabold transition-all ${
                 controlTab === 'statement'
                   ? 'bg-gradient-to-l from-[#00B2E3] to-[#008BB8] text-white shadow-xs'
-                  : 'bg-white text-[#475569] hover:text-[#0B1622] border border-[#DCEBF2]'
+                  : 'bg-white dark:bg-[#0F1E2E] text-[#475569] dark:text-[#BDD3E4] hover:text-[#0B1622] dark:hover:text-white border border-[#DCEBF2] dark:border-[#1E3852]'
               }`}
             >
               <Calculator className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="sm:hidden truncate">قائمة الدخل</span>
-              <span className="hidden sm:inline">قائمة الدخل (P&L)</span>
+              <span className="truncate">قائمة الدخل</span>
             </button>
           </div>
 
@@ -1191,74 +1072,29 @@ export default function StatsOverview({ onGoToOrders }) {
               className="w-full sm:w-auto min-h-[42px] bg-gradient-to-l from-[#00B2E3] to-[#008BB8]"
             >
               <Plus className="w-4 h-4" />
-              <span>إضافة تكلفة جديدة</span>
+              <span>إضافة تكلفة</span>
             </Button>
           )}
         </div>
 
-        {/* TAB 1: Operating Costs & Expenses Ledger */}
+        {/* TAB 1: Costs Ledger (Direct & Clean — No Cluttered Filter Pills) */}
         {controlTab === 'costs' && (
           <div className="p-3.5 sm:p-6 space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                <button
-                  type="button"
-                  onClick={() => setCostCategoryFilter('all')}
-                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-                    costCategoryFilter === 'all'
-                      ? 'bg-[#0B1622] text-white'
-                      : 'bg-[#F4FAFD] text-[#475569] hover:bg-[#E6F7FC] border border-[#DCEBF2]'
-                  }`}
-                >
-                  الكل ({periodCosts.length})
-                </button>
-                {COST_CATEGORIES.map((cat) => {
-                  const active = costCategoryFilter === cat.id;
-                  const count = periodCosts.filter((c) => c.category === cat.id).length;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setCostCategoryFilter(cat.id)}
-                      className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-                        active
-                          ? 'bg-[#008BB8] text-white'
-                          : 'bg-[#F4FAFD] text-[#475569] hover:bg-[#E6F7FC] border border-[#DCEBF2]'
-                      }`}
-                    >
-                      {cat.label} ({count})
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="relative w-full md:w-64 shrink-0">
-                <Search className="w-4 h-4 text-[#64748B] absolute right-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={costSearch}
-                  onChange={(e) => setCostSearch(e.target.value)}
-                  placeholder="بحث في بنود التكاليف..."
-                  className="w-full rounded-xl border border-[#CBE8F5] bg-[#F6FAFD] pr-9 pl-3 py-2.5 sm:py-2 text-sm sm:text-xs font-semibold text-[#0B1622] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40"
-                />
-              </div>
-            </div>
-
-            {visibleCosts.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#CBE8F5] bg-[#F6FAFD] py-10 px-4 text-center space-y-3">
-                <p className="text-sm font-bold text-[#475569]">
-                  لا توجد مصروفات أو تكاليف مطابقة حالياً.
+            {costs.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[#CBE8F5] dark:border-[#213E59] bg-[#F6FAFD] dark:bg-[#132538] py-12 px-4 text-center space-y-3">
+                <p className="text-sm font-bold text-[#475569] dark:text-[#BDD3E4]">
+                  لا توجد تكاليف مسجلة حتى الآن
                 </p>
                 <Button variant="gold" size="sm" onClick={() => openAddCost()}>
                   <Plus className="w-4 h-4" />
-                  <span>أضف أول بند تكلفة الآن</span>
+                  <span>إضافة أول تكلفة</span>
                 </Button>
               </div>
             ) : (
               <>
                 {/* Mobile Cost Cards */}
                 <div className="md:hidden space-y-2.5">
-                  {visibleCosts.map((cost) => {
+                  {costs.map((cost) => {
                     const cat = COST_CATEGORY_MAP[cost.category] || COST_CATEGORY_MAP.other;
                     const CatIcon = CATEGORY_ICONS[cost.category] || MoreHorizontal;
                     const confirming = confirmDeleteId === cost.id;
@@ -1266,41 +1102,38 @@ export default function StatsOverview({ onGoToOrders }) {
                     return (
                       <div
                         key={cost.id}
-                        className="rounded-2xl border border-[#DCEBF2] bg-[#F8FCFE] p-3.5 space-y-2.5"
+                        className="rounded-2xl border border-[#DCEBF2] dark:border-[#1E3852] bg-[#F8FCFE] dark:bg-[#132538] p-3.5 space-y-2.5"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap mb-1">
-                              <span
-                                style={{ backgroundColor: cat.bg, color: cat.text }}
-                                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
-                              >
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F7FC] dark:bg-[#00B2E3]/18 text-[#007CA3] dark:text-[#38C6F0] px-2.5 py-0.5 text-[10.5px] font-bold">
                                 <CatIcon className="w-3 h-3" />
                                 <span>{cat.label}</span>
                               </span>
                               {cost.isRecurring && (
                                 <Badge tone="info" className="!text-[10.5px]">
                                   <Repeat className="w-3 h-3" />
-                                  متكرر
+                                  شهري
                                 </Badge>
                               )}
                             </div>
-                            <p className="text-[13.5px] font-extrabold text-[#0B1622] leading-snug">
+                            <p className="text-[13.5px] font-extrabold text-[#0B1622] dark:text-[#F2F9FD] leading-snug">
                               {cost.title}
                             </p>
                             {cost.notes && (
-                              <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">
+                              <p className="text-xs text-[#64748B] dark:text-[#87A3BC] mt-0.5 leading-relaxed">
                                 {cost.notes}
                               </p>
                             )}
                           </div>
-                          <span className="text-[15px] font-extrabold text-[#008BB8] shrink-0 whitespace-nowrap">
+                          <span className="text-[15px] font-extrabold text-[#008BB8] dark:text-[#38C6F0] shrink-0 whitespace-nowrap">
                             {formatCurrency(cost.amount)}
                           </span>
                         </div>
 
-                        <div className="pt-2 border-t border-[#DCEBF2] flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold text-[#64748B]">
+                        <div className="pt-2 border-t border-[#DCEBF2] dark:border-[#1E3852] flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#87A3BC]">
                             {formatShortDate(cost.date)}
                           </span>
 
@@ -1311,12 +1144,12 @@ export default function StatsOverview({ onGoToOrders }) {
                                 onClick={() => handleDeleteCost(cost.id)}
                                 className="rounded-xl bg-[#BE123C] text-white px-3 py-1.5 text-xs font-bold"
                               >
-                                تأكيد الحذف
+                                حذف
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="rounded-xl bg-white border border-[#DCEBF2] text-[#475569] px-3 py-1.5 text-xs font-bold"
+                                className="rounded-xl bg-white dark:bg-[#0F1E2E] border border-[#DCEBF2] dark:border-[#1E3852] text-[#475569] dark:text-[#BDD3E4] px-3 py-1.5 text-xs font-bold"
                               >
                                 إلغاء
                               </button>
@@ -1326,7 +1159,7 @@ export default function StatsOverview({ onGoToOrders }) {
                               <button
                                 type="button"
                                 onClick={() => openEditCost(cost)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-[#DCEBF2] text-xs font-bold text-[#008BB8] hover:bg-[#E6F7FC]"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#0F1E2E] border border-[#DCEBF2] dark:border-[#1E3852] text-xs font-bold text-[#008BB8] dark:text-[#38C6F0]"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
                                 <span>تعديل</span>
@@ -1334,7 +1167,7 @@ export default function StatsOverview({ onGoToOrders }) {
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(cost.id)}
-                                className="p-2 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C]"
+                                className="p-2 rounded-xl bg-[#FFF1F2] dark:bg-[#BE123C]/18 border border-[#FECDD3] dark:border-[#FB7185]/35 text-[#BE123C] dark:text-[#FDA4AF]"
                                 aria-label="حذف"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1348,39 +1181,41 @@ export default function StatsOverview({ onGoToOrders }) {
                 </div>
 
                 {/* Desktop Cost Table */}
-                <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#DCEBF2]">
+                <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#DCEBF2] dark:border-[#1E3852]">
                   <table className="w-full text-right border-collapse">
                     <thead>
-                      <tr className="bg-[#F4FAFD] text-xs font-extrabold text-[#64748B] border-b border-[#DCEBF2]">
-                        <th className="py-3 px-4">البند والتفاصيل</th>
+                      <tr className="bg-[#F4FAFD] dark:bg-[#132538] text-xs font-extrabold text-[#64748B] dark:text-[#87A3BC] border-b border-[#DCEBF2] dark:border-[#1E3852]">
+                        <th className="py-3 px-4">البند</th>
                         <th className="py-3 px-4">التصنيف</th>
-                        <th className="py-3 px-4">التكرار</th>
+                        <th className="py-3 px-4">النوع</th>
                         <th className="py-3 px-4">التاريخ</th>
                         <th className="py-3 px-4">القيمة</th>
                         <th className="py-3 px-4 text-center">إجراءات</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EEF7FB] text-sm">
-                      {visibleCosts.map((cost) => {
+                    <tbody className="divide-y divide-[#EEF7FB] dark:divide-[#1A3147] text-sm">
+                      {costs.map((cost) => {
                         const cat = COST_CATEGORY_MAP[cost.category] || COST_CATEGORY_MAP.other;
                         const CatIcon = CATEGORY_ICONS[cost.category] || MoreHorizontal;
                         const confirming = confirmDeleteId === cost.id;
 
                         return (
-                          <tr key={cost.id} className="hover:bg-[#F8FCFE] transition-colors">
+                          <tr
+                            key={cost.id}
+                            className="hover:bg-[#F8FCFE] dark:hover:bg-[#14283D] transition-colors"
+                          >
                             <td className="py-3.5 px-4">
-                              <p className="font-bold text-[#0B1622]">{cost.title}</p>
+                              <p className="font-bold text-[#0B1622] dark:text-[#F2F9FD]">
+                                {cost.title}
+                              </p>
                               {cost.notes && (
-                                <p className="text-xs text-[#64748B] mt-0.5 line-clamp-1">
+                                <p className="text-xs text-[#64748B] dark:text-[#87A3BC] mt-0.5 line-clamp-1">
                                   {cost.notes}
                                 </p>
                               )}
                             </td>
                             <td className="py-3.5 px-4">
-                              <span
-                                style={{ backgroundColor: cat.bg, color: cat.text }}
-                                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap"
-                              >
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F7FC] dark:bg-[#00B2E3]/18 text-[#007CA3] dark:text-[#38C6F0] px-3 py-1 text-xs font-bold whitespace-nowrap">
                                 <CatIcon className="w-3.5 h-3.5" />
                                 <span>{cat.label}</span>
                               </span>
@@ -1389,16 +1224,16 @@ export default function StatsOverview({ onGoToOrders }) {
                               {cost.isRecurring ? (
                                 <Badge tone="info">
                                   <Repeat className="w-3 h-3" />
-                                  متكرر شهرياً
+                                  شهري
                                 </Badge>
                               ) : (
                                 <Badge tone="neutral">مرة واحدة</Badge>
                               )}
                             </td>
-                            <td className="py-3.5 px-4 text-xs font-semibold text-[#64748B] whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-xs font-semibold text-[#64748B] dark:text-[#87A3BC] whitespace-nowrap">
                               {formatShortDate(cost.date)}
                             </td>
-                            <td className="py-3.5 px-4 font-extrabold text-[#008BB8] whitespace-nowrap">
+                            <td className="py-3.5 px-4 font-extrabold text-[#008BB8] dark:text-[#38C6F0] whitespace-nowrap">
                               {formatCurrency(cost.amount)}
                             </td>
                             <td className="py-3.5 px-4">
@@ -1414,7 +1249,7 @@ export default function StatsOverview({ onGoToOrders }) {
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteId(null)}
-                                    className="rounded-lg bg-[#F1F5F9] text-[#475569] px-2.5 py-1 text-xs font-bold"
+                                    className="rounded-lg bg-[#F1F5F9] dark:bg-[#1A3147] text-[#475569] dark:text-[#BDD3E4] px-2.5 py-1 text-xs font-bold"
                                   >
                                     إلغاء
                                   </button>
@@ -1424,16 +1259,16 @@ export default function StatsOverview({ onGoToOrders }) {
                                   <button
                                     type="button"
                                     onClick={() => openEditCost(cost)}
-                                    className="p-2 rounded-xl text-[#008BB8] hover:bg-[#E6F7FC] transition-colors"
-                                    title="تعديل التكلفة"
+                                    className="p-2 rounded-xl text-[#008BB8] dark:text-[#38C6F0] hover:bg-[#E6F7FC] dark:hover:bg-[#00B2E3]/18 transition-colors"
+                                    title="تعديل"
                                   >
                                     <Edit3 className="w-4 h-4" />
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setConfirmDeleteId(cost.id)}
-                                    className="p-2 rounded-xl text-[#BE123C] hover:bg-[#FFF1F2] transition-colors"
-                                    title="حذف التكلفة"
+                                    className="p-2 rounded-xl text-[#BE123C] dark:text-[#FDA4AF] hover:bg-[#FFF1F2] dark:hover:bg-[#BE123C]/18 transition-colors"
+                                    title="حذف"
                                   >
                                     <Trash2 className="w-4 h-4" />
                                   </button>
@@ -1448,12 +1283,12 @@ export default function StatsOverview({ onGoToOrders }) {
                 </div>
 
                 {/* Ledger Total Footer */}
-                <div className="rounded-2xl bg-[#F4FAFD] border border-[#DCEBF2] px-4 py-3 flex items-center justify-between gap-2 text-xs sm:text-sm">
-                  <span className="font-bold text-[#475569]">
-                    إجمالي البنود ({visibleCosts.length})
+                <div className="rounded-2xl bg-[#F4FAFD] dark:bg-[#132538] border border-[#DCEBF2] dark:border-[#1E3852] px-4 py-3 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                  <span className="font-bold text-[#475569] dark:text-[#BDD3E4]">
+                    إجمالي المصروفات ({costs.length})
                   </span>
-                  <span className="font-extrabold text-[#0B1622] text-base whitespace-nowrap">
-                    {formatCurrency(visibleCostsTotal)}
+                  <span className="font-extrabold text-[#0B1622] dark:text-[#F2F9FD] text-base whitespace-nowrap">
+                    {formatCurrency(finance.totalOperatingCosts)}
                   </span>
                 </div>
               </>
@@ -1461,79 +1296,90 @@ export default function StatsOverview({ onGoToOrders }) {
           </div>
         )}
 
-        {/* TAB 2: Product Unit Cost (COGS) & Margin Control — Dedicated Mobile Cards + Desktop Table */}
+        {/* TAB 2: Product Unit Cost & Margin Control */}
         {controlTab === 'products' && (
           <div className="p-3.5 sm:p-6 space-y-4">
-            <div className="rounded-2xl bg-[#F4FAFD] border border-[#DCEBF2] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="rounded-2xl bg-[#F4FAFD] dark:bg-[#132538] border border-[#DCEBF2] dark:border-[#1E3852] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-extrabold text-[#0B1622]">
-                  تكلفة كل منتج (COGS) وهامش الربح
+                <h3 className="text-sm font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">
+                  تكلفة المنتجات
                 </h3>
-                <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">
-                  اضغط على «تكلفة القطعة» لتعديلها فوراً وينعكس التغيير مباشرة على صافي الربح.
+                <p className="text-xs text-[#64748B] dark:text-[#87A3BC] mt-0.5">
+                  اضغط على التكلفة لتعديلها مباشرة
                 </p>
               </div>
-              <div className="grid grid-cols-2 sm:flex items-center gap-3 sm:gap-4 shrink-0 text-xs pt-2 sm:pt-0 border-t sm:border-0 border-[#DCEBF2]">
+              <div className="grid grid-cols-2 sm:flex items-center gap-3 sm:gap-4 shrink-0 text-xs pt-2 sm:pt-0 border-t sm:border-0 border-[#DCEBF2] dark:border-[#1E3852]">
                 <div>
-                  <span className="block text-[#64748B] font-semibold">المخزون بالتكلفة</span>
-                  <strong className="text-sm font-extrabold text-[#0B1622]">
+                  <span className="block text-[#64748B] dark:text-[#87A3BC] font-semibold">
+                    المخزون بالتكلفة
+                  </span>
+                  <strong className="text-sm font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">
                     {formatCurrency(finance.inventoryCostValue)}
                   </strong>
                 </div>
-                <div className="hidden sm:block h-7 w-[1px] bg-[#CBE8F5]" />
+                <div className="hidden sm:block h-7 w-[1px] bg-[#CBE8F5] dark:bg-[#1E3852]" />
                 <div>
-                  <span className="block text-[#64748B] font-semibold">ربح المخزون المتوقع</span>
-                  <strong className="text-sm font-extrabold text-[#008BB8]">
+                  <span className="block text-[#64748B] dark:text-[#87A3BC] font-semibold">
+                    الربح المتوقع
+                  </span>
+                  <strong className="text-sm font-extrabold text-[#008BB8] dark:text-[#38C6F0]">
                     {formatCurrency(finance.inventoryRetailValue - finance.inventoryCostValue)}
                   </strong>
                 </div>
               </div>
             </div>
 
-            {/* MOBILE VIEW: Clean Touch-Friendly Product Profitability Cards */}
+            {/* Mobile Product Cards */}
             <div className="md:hidden space-y-3">
               {finance.productBreakdown.map((prod) => {
                 const isEditing = editingUnitCostId === prod.id;
                 return (
                   <div
                     key={prod.id}
-                    className="rounded-2xl border border-[#DCEBF2] bg-[#F8FCFE] p-3.5 space-y-3"
+                    className="rounded-2xl border border-[#DCEBF2] dark:border-[#1E3852] bg-[#F8FCFE] dark:bg-[#132538] p-3.5 space-y-3"
                   >
                     <div className="flex items-center gap-3">
                       <img
                         src={prod.image}
                         alt={prod.name}
-                        className="w-12 h-14 rounded-xl object-cover bg-white border border-[#DCEBF2] shrink-0"
+                        className="w-12 h-14 rounded-xl object-cover bg-white border border-[#DCEBF2] dark:border-[#1E3852] shrink-0"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-extrabold text-[#0B1622] leading-snug">
+                        <p className="text-sm font-extrabold text-[#0B1622] dark:text-[#F2F9FD] leading-snug">
                           {prod.name}
                         </p>
-                        <p className="text-[11px] font-semibold text-[#64748B] mt-0.5">
-                          المخزون: {prod.stock} قطعة • {prod.size}
+                        <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#87A3BC] mt-0.5">
+                          المخزون: {prod.stock} • {prod.size}
                         </p>
                       </div>
                     </div>
 
-                    {/* Price / Cost / Margin Strip */}
-                    <div className="grid grid-cols-3 gap-2 rounded-xl bg-white border border-[#DCEBF2] p-2.5 text-center">
+                    <div className="grid grid-cols-3 gap-2 rounded-xl bg-white dark:bg-[#0F1E2E] border border-[#DCEBF2] dark:border-[#1E3852] p-2.5 text-center">
                       <div>
-                        <span className="block text-[10px] font-bold text-[#64748B]">سعر البيع</span>
-                        <span className="mt-0.5 block text-xs font-extrabold text-[#0B1622]">
+                        <span className="block text-[10px] font-bold text-[#64748B] dark:text-[#87A3BC]">
+                          البيع
+                        </span>
+                        <span className="mt-0.5 block text-xs font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">
                           {formatCurrency(prod.price)}
                         </span>
                       </div>
-                      <div className="border-x border-[#EEF7FB] px-1">
-                        <span className="block text-[10px] font-bold text-[#64748B]">التكلفة</span>
-                        <span className="mt-0.5 block text-xs font-extrabold text-[#0F3D5E]">
+                      <div className="border-x border-[#EEF7FB] dark:border-[#1A3147] px-1">
+                        <span className="block text-[10px] font-bold text-[#64748B] dark:text-[#87A3BC]">
+                          التكلفة
+                        </span>
+                        <span className="mt-0.5 block text-xs font-extrabold text-[#0F3D5E] dark:text-[#7DDDF9]">
                           {formatCurrency(prod.costPrice)}
                         </span>
                       </div>
                       <div>
-                        <span className="block text-[10px] font-bold text-[#64748B]">ربح القطعة</span>
+                        <span className="block text-[10px] font-bold text-[#64748B] dark:text-[#87A3BC]">
+                          الربح
+                        </span>
                         <span
                           className={`mt-0.5 block text-xs font-extrabold ${
-                            prod.unitProfit >= 0 ? 'text-[#008BB8]' : 'text-[#BE123C]'
+                            prod.unitProfit >= 0
+                              ? 'text-[#008BB8] dark:text-[#38C6F0]'
+                              : 'text-[#BE123C] dark:text-[#FDA4AF]'
                           }`}
                         >
                           {formatCurrency(prod.unitProfit)}
@@ -1541,13 +1387,12 @@ export default function StatsOverview({ onGoToOrders }) {
                       </div>
                     </div>
 
-                    {/* Margin Bar */}
                     <div className="space-y-1">
                       <div className="flex items-center justify-between text-[11px] font-bold">
-                        <span className="text-[#64748B]">هامش الربح</span>
-                        <span className="text-[#008BB8]">{prod.marginPct}%</span>
+                        <span className="text-[#64748B] dark:text-[#87A3BC]">الهامش</span>
+                        <span className="text-[#008BB8] dark:text-[#38C6F0]">{prod.marginPct}%</span>
                       </div>
-                      <div className="h-1.5 w-full rounded-full bg-[#E6F4FA] overflow-hidden">
+                      <div className="h-1.5 w-full rounded-full bg-[#E6F4FA] dark:bg-[#19324A] overflow-hidden">
                         <div
                           style={{ width: `${Math.max(0, Math.min(100, prod.marginPct))}%` }}
                           className={`h-full rounded-full ${
@@ -1561,11 +1406,10 @@ export default function StatsOverview({ onGoToOrders }) {
                       </div>
                     </div>
 
-                    {/* Inline Cost Editor on Mobile */}
                     {isEditing ? (
-                      <div className="rounded-xl bg-white border border-[#00B2E3] p-2.5 space-y-2">
-                        <label className="block text-[11px] font-bold text-[#007CA3]">
-                          تكلفة القطعة الجديدة (ج.م)
+                      <div className="rounded-xl bg-white dark:bg-[#0F1E2E] border border-[#00B2E3] p-2.5 space-y-2">
+                        <label className="block text-[11px] font-bold text-[#007CA3] dark:text-[#38C6F0]">
+                          تكلفة القطعة (ج.م)
                         </label>
                         <div className="flex items-center gap-2">
                           <input
@@ -1574,7 +1418,7 @@ export default function StatsOverview({ onGoToOrders }) {
                             step="0.5"
                             value={editingUnitCostVal}
                             onChange={(e) => setEditingUnitCostVal(e.target.value)}
-                            className="flex-1 min-w-0 rounded-xl border border-[#CBE8F5] bg-[#F6FAFD] px-3 py-2 text-base font-extrabold text-[#0B1622] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40"
+                            className="flex-1 min-w-0 rounded-xl border border-[#CBE8F5] dark:border-[#213E59] bg-[#F6FAFD] dark:bg-[#0A1521] px-3 py-2 text-base font-extrabold text-[#0B1622] dark:text-[#F2F9FD] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40"
                             autoFocus
                           />
                           <button
@@ -1589,7 +1433,7 @@ export default function StatsOverview({ onGoToOrders }) {
                           <button
                             type="button"
                             onClick={() => setEditingUnitCostId(null)}
-                            className="min-h-[42px] px-2.5 rounded-xl bg-[#EEF7FB] text-[#475569]"
+                            className="min-h-[42px] px-2.5 rounded-xl bg-[#EEF7FB] dark:bg-[#1A3147] text-[#475569] dark:text-[#BDD3E4]"
                             aria-label="إلغاء"
                           >
                             <X className="w-4 h-4" />
@@ -1597,18 +1441,20 @@ export default function StatsOverview({ onGoToOrders }) {
                         </div>
                       </div>
                     ) : (
-                      <div className="pt-2 border-t border-[#DCEBF2] flex items-center justify-between gap-2 text-xs">
-                        <div className="text-[11px] font-semibold text-[#64748B]">
-                          مباع: <strong className="text-[#0B1622]">{prod.unitsSold}</strong> • صافي:{' '}
-                          <strong className="text-[#008BB8]">{formatCurrency(prod.profit)}</strong>
+                      <div className="pt-2 border-t border-[#DCEBF2] dark:border-[#1E3852] flex items-center justify-between gap-2 text-xs">
+                        <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#87A3BC]">
+                          مباع: <strong className="text-[#0B1622] dark:text-[#F2F9FD]">{prod.unitsSold}</strong> • صافي:{' '}
+                          <strong className="text-[#008BB8] dark:text-[#38C6F0]">
+                            {formatCurrency(prod.profit)}
+                          </strong>
                         </div>
                         <button
                           type="button"
                           onClick={() => startEditUnitCost(prod)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-[#CBE8F5] hover:border-[#00B2E3] px-3 py-1.5 text-xs font-extrabold text-[#008BB8]"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-white dark:bg-[#0F1E2E] border border-[#CBE8F5] dark:border-[#213E59] hover:border-[#00B2E3] px-3 py-1.5 text-xs font-extrabold text-[#008BB8] dark:text-[#38C6F0]"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
-                          <span>تعديل التكلفة</span>
+                          <span>تعديل</span>
                         </button>
                       </div>
                     )}
@@ -1617,43 +1463,46 @@ export default function StatsOverview({ onGoToOrders }) {
               })}
             </div>
 
-            {/* DESKTOP VIEW: Structured Table */}
-            <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#DCEBF2]">
+            {/* Desktop Product Table */}
+            <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#DCEBF2] dark:border-[#1E3852]">
               <table className="w-full text-right border-collapse">
                 <thead>
-                  <tr className="bg-[#F4FAFD] text-xs font-extrabold text-[#64748B] border-b border-[#DCEBF2]">
+                  <tr className="bg-[#F4FAFD] dark:bg-[#132538] text-xs font-extrabold text-[#64748B] dark:text-[#87A3BC] border-b border-[#DCEBF2] dark:border-[#1E3852]">
                     <th className="py-3 px-4">المنتج</th>
-                    <th className="py-3 px-4">سعر البيع</th>
-                    <th className="py-3 px-4">تكلفة القطعة (تعديل مباشر)</th>
-                    <th className="py-3 px-4">ربح القطعة والهامش</th>
-                    <th className="py-3 px-4">المباع ({bounds.label})</th>
-                    <th className="py-3 px-4">صافي ربح المبيعات</th>
+                    <th className="py-3 px-4">البيع</th>
+                    <th className="py-3 px-4">التكلفة</th>
+                    <th className="py-3 px-4">ربح القطعة</th>
+                    <th className="py-3 px-4">المباع</th>
+                    <th className="py-3 px-4">صافي الربح</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EEF7FB] text-sm">
+                <tbody className="divide-y divide-[#EEF7FB] dark:divide-[#1A3147] text-sm">
                   {finance.productBreakdown.map((prod) => {
                     const isEditing = editingUnitCostId === prod.id;
                     return (
-                      <tr key={prod.id} className="hover:bg-[#F8FCFE] transition-colors">
+                      <tr
+                        key={prod.id}
+                        className="hover:bg-[#F8FCFE] dark:hover:bg-[#14283D] transition-colors"
+                      >
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-3">
                             <img
                               src={prod.image}
                               alt={prod.name}
-                              className="w-11 h-12 rounded-xl object-cover bg-[#F4FAFD] border border-[#DCEBF2] shrink-0"
+                              className="w-11 h-12 rounded-xl object-cover bg-[#F4FAFD] border border-[#DCEBF2] dark:border-[#1E3852] shrink-0"
                             />
                             <div className="min-w-0">
-                              <p className="font-bold text-[#0B1622] truncate max-w-[220px]">
+                              <p className="font-bold text-[#0B1622] dark:text-[#F2F9FD] truncate max-w-[220px]">
                                 {prod.name}
                               </p>
-                              <p className="text-[11px] font-semibold text-[#64748B]">
-                                المخزون: {prod.stock} قطعة • {prod.size}
+                              <p className="text-[11px] font-semibold text-[#64748B] dark:text-[#87A3BC]">
+                                المخزون: {prod.stock} • {prod.size}
                               </p>
                             </div>
                           </div>
                         </td>
 
-                        <td className="py-3.5 px-4 font-extrabold text-[#0B1622] whitespace-nowrap">
+                        <td className="py-3.5 px-4 font-extrabold text-[#0B1622] dark:text-[#F2F9FD] whitespace-nowrap">
                           {formatCurrency(prod.price)}
                         </td>
 
@@ -1666,7 +1515,7 @@ export default function StatsOverview({ onGoToOrders }) {
                                 step="0.5"
                                 value={editingUnitCostVal}
                                 onChange={(e) => setEditingUnitCostVal(e.target.value)}
-                                className="w-24 rounded-xl border border-[#00B2E3] bg-white px-2.5 py-1.5 text-xs font-extrabold text-[#0B1622] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40"
+                                className="w-24 rounded-xl border border-[#00B2E3] bg-white dark:bg-[#0A1521] px-2.5 py-1.5 text-xs font-extrabold text-[#0B1622] dark:text-[#F2F9FD] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40"
                                 autoFocus
                               />
                               <button
@@ -1674,14 +1523,14 @@ export default function StatsOverview({ onGoToOrders }) {
                                 disabled={savingUnitCost}
                                 onClick={() => saveUnitCost(prod.id)}
                                 className="p-1.5 rounded-xl bg-[#00B2E3] hover:bg-[#008BB8] text-white"
-                                title="حفظ التكلفة"
+                                title="حفظ"
                               >
                                 <Check className="w-4 h-4" />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setEditingUnitCostId(null)}
-                                className="p-1.5 rounded-xl bg-[#EEF7FB] text-[#475569]"
+                                className="p-1.5 rounded-xl bg-[#EEF7FB] dark:bg-[#1A3147] text-[#475569] dark:text-[#BDD3E4]"
                                 title="إلغاء"
                               >
                                 <X className="w-4 h-4" />
@@ -1691,27 +1540,31 @@ export default function StatsOverview({ onGoToOrders }) {
                             <button
                               type="button"
                               onClick={() => startEditUnitCost(prod)}
-                              className="inline-flex items-center gap-2 rounded-xl bg-[#F4FAFD] hover:bg-[#E6F7FC] border border-[#DCEBF2] hover:border-[#00B2E3] px-3 py-1.5 text-xs font-extrabold text-[#0B1622] transition-all"
-                              title="اضغط لتعديل تكلفة القطعة"
+                              className="inline-flex items-center gap-2 rounded-xl bg-[#F4FAFD] dark:bg-[#132538] hover:bg-[#E6F7FC] dark:hover:bg-[#1A334B] border border-[#DCEBF2] dark:border-[#213E59] hover:border-[#00B2E3] px-3 py-1.5 text-xs font-extrabold text-[#0B1622] dark:text-[#F2F9FD] transition-all"
+                              title="تعديل التكلفة"
                             >
                               <span>{formatCurrency(prod.costPrice)}</span>
-                              <Edit3 className="w-3.5 h-3.5 text-[#00B2E3]" />
+                              <Edit3 className="w-3.5 h-3.5 text-[#00B2E3] dark:text-[#38C6F0]" />
                             </button>
                           )}
                         </td>
 
-                        <td className="py-3.5 px-4 min-w-[160px]">
+                        <td className="py-3.5 px-4 min-w-[150px]">
                           <div className="flex items-center justify-between text-xs mb-1">
                             <span
                               className={`font-extrabold ${
-                                prod.unitProfit >= 0 ? 'text-[#008BB8]' : 'text-[#BE123C]'
+                                prod.unitProfit >= 0
+                                  ? 'text-[#008BB8] dark:text-[#38C6F0]'
+                                  : 'text-[#BE123C] dark:text-[#FDA4AF]'
                               }`}
                             >
                               {formatCurrency(prod.unitProfit)}
                             </span>
-                            <span className="font-bold text-[#64748B]">{prod.marginPct}%</span>
+                            <span className="font-bold text-[#64748B] dark:text-[#87A3BC]">
+                              {prod.marginPct}%
+                            </span>
                           </div>
-                          <div className="h-1.5 w-full rounded-full bg-[#EEF7FB] overflow-hidden">
+                          <div className="h-1.5 w-full rounded-full bg-[#EEF7FB] dark:bg-[#183047] overflow-hidden">
                             <div
                               style={{ width: `${Math.max(0, Math.min(100, prod.marginPct))}%` }}
                               className={`h-full rounded-full ${
@@ -1726,18 +1579,20 @@ export default function StatsOverview({ onGoToOrders }) {
                         </td>
 
                         <td className="py-3.5 px-4 text-xs whitespace-nowrap">
-                          <span className="font-extrabold text-[#0B1622]">
+                          <span className="font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">
                             {formatNumber(prod.unitsSold)} وحدة
                           </span>
-                          <span className="block text-[11px] font-semibold text-[#64748B]">
-                            إيراد: {formatCurrency(prod.revenue)}
+                          <span className="block text-[11px] font-semibold text-[#64748B] dark:text-[#87A3BC]">
+                            {formatCurrency(prod.revenue)}
                           </span>
                         </td>
 
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <span
                             className={`font-extrabold ${
-                              prod.profit >= 0 ? 'text-[#008BB8]' : 'text-[#BE123C]'
+                              prod.profit >= 0
+                                ? 'text-[#008BB8] dark:text-[#38C6F0]'
+                                : 'text-[#BE123C] dark:text-[#FDA4AF]'
                             }`}
                           >
                             {formatCurrency(prod.profit)}
@@ -1752,55 +1607,53 @@ export default function StatsOverview({ onGoToOrders }) {
           </div>
         )}
 
-        {/* TAB 3: Structured P&L Income Statement */}
+        {/* TAB 3: P&L Income Statement */}
         {controlTab === 'statement' && (
           <div className="p-3.5 sm:p-6 grid lg:grid-cols-12 gap-4 sm:gap-5">
-            <div className="lg:col-span-8 rounded-2xl border border-[#DCEBF2] overflow-hidden">
-              <div className="bg-[#F4FAFD] px-3.5 sm:px-5 py-3.5 border-b border-[#DCEBF2] flex items-center justify-between gap-2">
-                <h3 className="text-xs sm:text-sm font-extrabold text-[#0B1622] truncate">
-                  قائمة الدخل — {bounds.label}
+            <div className="lg:col-span-8 rounded-2xl border border-[#DCEBF2] dark:border-[#1E3852] overflow-hidden">
+              <div className="bg-[#F4FAFD] dark:bg-[#132538] px-3.5 sm:px-5 py-3.5 border-b border-[#DCEBF2] dark:border-[#1E3852] flex items-center justify-between gap-2">
+                <h3 className="text-xs sm:text-sm font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">
+                  قائمة الدخل
                 </h3>
-                <Badge tone="gold" className="shrink-0">
-                  P&L
-                </Badge>
+                <Badge tone="gold">P&L</Badge>
               </div>
 
-              <div className="divide-y divide-[#EEF7FB] text-xs sm:text-sm">
+              <div className="divide-y divide-[#EEF7FB] dark:divide-[#1A3147] text-xs sm:text-sm">
                 <div className="px-3.5 sm:px-5 py-3 flex items-center justify-between gap-3">
-                  <span className="font-semibold text-[#334155]">مبيعات المنتجات (قبل الخصم)</span>
-                  <span className="font-bold text-[#0B1622] shrink-0 whitespace-nowrap">
+                  <span className="font-semibold text-[#334155] dark:text-[#BDD3E4]">مبيعات المنتجات</span>
+                  <span className="font-bold text-[#0B1622] dark:text-[#F2F9FD] shrink-0 whitespace-nowrap">
                     {formatCurrency(finance.grossProductSales)}
                   </span>
                 </div>
                 <div className="px-3.5 sm:px-5 py-3 flex items-center justify-between gap-3">
-                  <span className="font-semibold text-[#64748B]">(−) الخصومات والكوبونات</span>
-                  <span className="font-bold text-[#64748B] shrink-0 whitespace-nowrap">
+                  <span className="font-semibold text-[#64748B] dark:text-[#87A3BC]">(−) الخصومات</span>
+                  <span className="font-bold text-[#64748B] dark:text-[#87A3BC] shrink-0 whitespace-nowrap">
                     − {formatCurrency(finance.totalDiscounts)}
                   </span>
                 </div>
                 <div className="px-3.5 sm:px-5 py-3 flex items-center justify-between gap-3">
-                  <span className="font-semibold text-[#334155]">(+) رسوم الشحن المحصّلة</span>
-                  <span className="font-bold text-[#0B1622] shrink-0 whitespace-nowrap">
+                  <span className="font-semibold text-[#334155] dark:text-[#BDD3E4]">(+) الشحن المحصّل</span>
+                  <span className="font-bold text-[#0B1622] dark:text-[#F2F9FD] shrink-0 whitespace-nowrap">
                     {formatCurrency(finance.collectedShipping)}
                   </span>
                 </div>
-                <div className="px-3.5 sm:px-5 py-3.5 bg-[#F4FAFD] flex items-center justify-between gap-3">
-                  <span className="font-extrabold text-[#0B1622]">(=) صافي الإيرادات المؤكدة</span>
-                  <span className="font-extrabold text-[#008BB8] text-sm sm:text-base shrink-0 whitespace-nowrap">
+                <div className="px-3.5 sm:px-5 py-3.5 bg-[#F4FAFD] dark:bg-[#132538] flex items-center justify-between gap-3">
+                  <span className="font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">(=) صافي الإيرادات</span>
+                  <span className="font-extrabold text-[#008BB8] dark:text-[#38C6F0] text-sm sm:text-base shrink-0 whitespace-nowrap">
                     {formatCurrency(finance.totalRevenue)}
                   </span>
                 </div>
                 <div className="px-3.5 sm:px-5 py-3 flex items-center justify-between gap-3">
-                  <span className="font-semibold text-[#334155]">(−) تكلفة البضاعة المباعة</span>
-                  <span className="font-bold text-[#0F3D5E] shrink-0 whitespace-nowrap">
+                  <span className="font-semibold text-[#334155] dark:text-[#BDD3E4]">(−) تكلفة البضاعة</span>
+                  <span className="font-bold text-[#0F3D5E] dark:text-[#7DDDF9] shrink-0 whitespace-nowrap">
                     − {formatCurrency(finance.totalCogs)}
                   </span>
                 </div>
-                <div className="px-3.5 sm:px-5 py-3.5 bg-[#F8FCFE] flex items-center justify-between gap-3">
-                  <span className="font-extrabold text-[#0B1622]">
+                <div className="px-3.5 sm:px-5 py-3.5 bg-[#F8FCFE] dark:bg-[#112236] flex items-center justify-between gap-3">
+                  <span className="font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">
                     (=) مجمل الربح ({finance.grossMarginPct}%)
                   </span>
-                  <span className="font-extrabold text-[#0B1622] shrink-0 whitespace-nowrap">
+                  <span className="font-extrabold text-[#0B1622] dark:text-[#F2F9FD] shrink-0 whitespace-nowrap">
                     {formatCurrency(finance.grossProfit)}
                   </span>
                 </div>
@@ -1813,8 +1666,8 @@ export default function StatsOverview({ onGoToOrders }) {
                       key={cat.id}
                       className="px-3.5 sm:px-5 py-2.5 pr-6 sm:pr-9 flex items-center justify-between gap-3 text-[11.5px] sm:text-xs"
                     >
-                      <span className="font-semibold text-[#64748B]">• {cat.label}</span>
-                      <span className="font-bold text-[#475569] shrink-0 whitespace-nowrap">
+                      <span className="font-semibold text-[#64748B] dark:text-[#87A3BC]">• {cat.label}</span>
+                      <span className="font-bold text-[#475569] dark:text-[#BDD3E4] shrink-0 whitespace-nowrap">
                         − {formatCurrency(val)}
                       </span>
                     </div>
@@ -1822,8 +1675,8 @@ export default function StatsOverview({ onGoToOrders }) {
                 })}
 
                 <div className="px-3.5 sm:px-5 py-3 flex items-center justify-between gap-3">
-                  <span className="font-semibold text-[#334155]">(−) المصروفات التشغيلية المضافة</span>
-                  <span className="font-bold text-[#0F3D5E] shrink-0 whitespace-nowrap">
+                  <span className="font-semibold text-[#334155] dark:text-[#BDD3E4]">(−) إجمالي المصروفات</span>
+                  <span className="font-bold text-[#0F3D5E] dark:text-[#7DDDF9] shrink-0 whitespace-nowrap">
                     − {formatCurrency(finance.totalOperatingCosts)}
                   </span>
                 </div>
@@ -1831,21 +1684,23 @@ export default function StatsOverview({ onGoToOrders }) {
                 <div
                   className={`px-3.5 sm:px-5 py-4 flex items-center justify-between gap-3 ${
                     isProfitPositive
-                      ? 'bg-gradient-to-l from-[#E6F7FC] to-[#F4FAFD]'
-                      : 'bg-[#FFF1F2]'
+                      ? 'bg-[#E6F7FC] dark:bg-[#00B2E3]/15'
+                      : 'bg-[#FFF1F2] dark:bg-[#BE123C]/18'
                   }`}
                 >
                   <div>
-                    <span className="block font-extrabold text-[#0B1622] text-sm sm:text-base">
-                      (=) صافي الربح النهائي
+                    <span className="block font-extrabold text-[#0B1622] dark:text-[#F2F9FD] text-sm sm:text-base">
+                      (=) صافي الربح
                     </span>
-                    <span className="text-[11px] sm:text-xs font-bold text-[#64748B]">
-                      هامش صافي الربح: {finance.netMarginPct}%
+                    <span className="text-[11px] sm:text-xs font-bold text-[#64748B] dark:text-[#87A3BC]">
+                      الهامش: {finance.netMarginPct}%
                     </span>
                   </div>
                   <span
                     className={`text-lg sm:text-xl font-extrabold shrink-0 whitespace-nowrap ${
-                      isProfitPositive ? 'text-[#007CA3]' : 'text-[#BE123C]'
+                      isProfitPositive
+                        ? 'text-[#007CA3] dark:text-[#38C6F0]'
+                        : 'text-[#BE123C] dark:text-[#FDA4AF]'
                     }`}
                   >
                     {formatCurrency(finance.netProfit)}
@@ -1855,37 +1710,39 @@ export default function StatsOverview({ onGoToOrders }) {
             </div>
 
             <div className="lg:col-span-4 space-y-3.5">
-              <div className="rounded-2xl bg-[#F4FAFD] border border-[#DCEBF2] p-4 sm:p-5 space-y-3">
-                <h3 className="text-sm font-extrabold text-[#0B1622]">مؤشرات الأداء المالي</h3>
+              <div className="rounded-2xl bg-[#F4FAFD] dark:bg-[#132538] border border-[#DCEBF2] dark:border-[#1E3852] p-4 sm:p-5 space-y-3">
+                <h3 className="text-sm font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">
+                  مؤشرات الأداء
+                </h3>
 
                 <div className="space-y-2 text-xs">
-                  <div className="flex items-center justify-between gap-2 py-2 border-b border-[#DCEBF2]">
-                    <span className="font-semibold text-[#64748B]">متوسط قيمة الطلب (AOV)</span>
-                    <strong className="text-sm font-extrabold text-[#0B1622] whitespace-nowrap">
+                  <div className="flex items-center justify-between gap-2 py-2 border-b border-[#DCEBF2] dark:border-[#1E3852]">
+                    <span className="font-semibold text-[#64748B] dark:text-[#87A3BC]">متوسط الطلب</span>
+                    <strong className="text-sm font-extrabold text-[#0B1622] dark:text-[#F2F9FD] whitespace-nowrap">
                       {formatCurrency(finance.avgOrderValue)}
                     </strong>
                   </div>
-                  <div className="flex items-center justify-between gap-2 py-2 border-b border-[#DCEBF2]">
-                    <span className="font-semibold text-[#64748B]">متوسط صافي ربح الطلب</span>
-                    <strong className="text-sm font-extrabold text-[#008BB8] whitespace-nowrap">
+                  <div className="flex items-center justify-between gap-2 py-2 border-b border-[#DCEBF2] dark:border-[#1E3852]">
+                    <span className="font-semibold text-[#64748B] dark:text-[#87A3BC]">ربح الطلب</span>
+                    <strong className="text-sm font-extrabold text-[#008BB8] dark:text-[#38C6F0] whitespace-nowrap">
                       {formatCurrency(finance.avgOrderProfit)}
                     </strong>
                   </div>
-                  <div className="flex items-center justify-between gap-2 py-2 border-b border-[#DCEBF2]">
-                    <span className="font-semibold text-[#64748B]">العائد على الإنفاق (ROI)</span>
-                    <strong className="text-sm font-extrabold text-[#0B1622] whitespace-nowrap">
+                  <div className="flex items-center justify-between gap-2 py-2 border-b border-[#DCEBF2] dark:border-[#1E3852]">
+                    <span className="font-semibold text-[#64748B] dark:text-[#87A3BC]">العائد (ROI)</span>
+                    <strong className="text-sm font-extrabold text-[#0B1622] dark:text-[#F2F9FD] whitespace-nowrap">
                       {finance.roiPct}%
                     </strong>
                   </div>
-                  <div className="flex items-center justify-between gap-2 py-2 border-b border-[#DCEBF2]">
-                    <span className="font-semibold text-[#64748B]">طلبات قيد المراجعة</span>
-                    <strong className="font-bold text-[#008BB8] whitespace-nowrap">
+                  <div className="flex items-center justify-between gap-2 py-2 border-b border-[#DCEBF2] dark:border-[#1E3852]">
+                    <span className="font-semibold text-[#64748B] dark:text-[#87A3BC]">معلّق</span>
+                    <strong className="font-bold text-[#008BB8] dark:text-[#38C6F0] whitespace-nowrap">
                       {finance.pendingCount} ({formatCurrency(finance.pendingValue)})
                     </strong>
                   </div>
                   <div className="flex items-center justify-between gap-2 py-2">
-                    <span className="font-semibold text-[#64748B]">طلبات مرفوضة</span>
-                    <strong className="font-bold text-[#64748B] whitespace-nowrap">
+                    <span className="font-semibold text-[#64748B] dark:text-[#87A3BC]">مرفوض</span>
+                    <strong className="font-bold text-[#64748B] dark:text-[#87A3BC] whitespace-nowrap">
                       {finance.rejectedCount} ({formatCurrency(finance.rejectedValue)})
                     </strong>
                   </div>
@@ -1893,9 +1750,9 @@ export default function StatsOverview({ onGoToOrders }) {
               </div>
 
               <div className="rounded-2xl bg-gradient-to-bl from-[#0B1622] to-[#006B8F] text-white p-4 sm:p-5 space-y-2.5">
-                <span className="text-xs font-bold text-[#7DDDF9]">تصدير محاسبي جاهز لـ Excel</span>
+                <span className="text-xs font-bold text-[#7DDDF9]">تصدير Excel</span>
                 <p className="text-xs text-[#CBE8F5] leading-relaxed">
-                  يشمل قائمة الدخل كاملة، سجل التكاليف المضافة، وتفاصيل ربحية كل منتج في ملف واحد.
+                  قائمة الدخل + سجل التكاليف + ربحية المنتجات في ملف واحد.
                 </p>
                 <button
                   type="button"
@@ -1903,7 +1760,7 @@ export default function StatsOverview({ onGoToOrders }) {
                   className="w-full mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#00B2E3] hover:bg-[#38C6F0] text-white py-2.5 text-xs font-extrabold transition-colors"
                 >
                   <Download className="w-4 h-4" />
-                  <span>تحميل التقرير المالي (CSV)</span>
+                  <span>تحميل التقرير</span>
                 </button>
               </div>
             </div>
@@ -1911,60 +1768,54 @@ export default function StatsOverview({ onGoToOrders }) {
         )}
       </div>
 
-      {/* Add / Edit Financial Cost Modal */}
+      {/* Add / Edit Cost Modal */}
       <Modal
         isOpen={costModalOpen}
         onClose={() => setCostModalOpen(false)}
-        title={editingCostId ? 'تعديل بند التكلفة' : 'إضافة تكلفة / مصروف جديد'}
-        subtitle="ينعكس المبلغ فوراً على صافي الربح والتقارير المالية"
+        title={editingCostId ? 'تعديل تكلفة' : 'إضافة تكلفة'}
         maxWidth="max-w-xl"
       >
         <form onSubmit={handleSaveCost} className="p-4 sm:p-6 space-y-4">
           {!editingCostId && (
-            <div className="space-y-1.5">
-              <span className="block text-[11px] font-bold text-[#64748B]">
-                اختصارات سريعة لملء البند:
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {COST_PRESETS.map((preset) => (
-                  <button
-                    key={preset.title}
-                    type="button"
-                    onClick={() =>
-                      setCostForm((prev) => ({
-                        ...prev,
-                        title: preset.title,
-                        category: preset.category,
-                      }))
-                    }
-                    className="rounded-full bg-white hover:bg-[#E6F7FC] border border-[#CBE8F5] px-2.5 sm:px-3 py-1 text-[11px] font-bold text-[#007CA3] transition-colors"
-                  >
-                    + {preset.title}
-                  </button>
-                ))}
-              </div>
+            <div className="flex flex-wrap gap-1.5">
+              {COST_PRESETS.map((preset) => (
+                <button
+                  key={preset.title}
+                  type="button"
+                  onClick={() =>
+                    setCostForm((prev) => ({
+                      ...prev,
+                      title: preset.title,
+                      category: preset.category,
+                    }))
+                  }
+                  className="rounded-full bg-white dark:bg-[#132538] hover:bg-[#E6F7FC] dark:hover:bg-[#1B354F] border border-[#CBE8F5] dark:border-[#213E59] px-3 py-1 text-[11px] font-bold text-[#007CA3] dark:text-[#38C6F0] transition-colors"
+                >
+                  + {preset.title}
+                </button>
+              ))}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-extrabold text-[#0B1622] mb-1.5">
-              عنوان التكلفة / البند *
+            <label className="block text-xs font-extrabold text-[#0B1622] dark:text-[#F2F9FD] mb-1.5">
+              اسم البند *
             </label>
             <input
               type="text"
               required
               value={costForm.title}
               onChange={(e) => setCostForm({ ...costForm, title: e.target.value })}
-              placeholder="مثال: حملة إعلانات إنستجرام - أسبوع أول"
-              className="w-full rounded-xl border border-[#CBE8F5] bg-white px-3.5 py-2.5 text-base sm:text-sm font-semibold text-[#0B1622] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/45"
+              placeholder="مثال: إعلانات إنستجرام"
+              className="w-full rounded-xl border border-[#CBE8F5] dark:border-[#213E59] bg-white dark:bg-[#0A1521] px-3.5 py-2.5 text-base sm:text-sm font-semibold text-[#0B1622] dark:text-[#F2F9FD] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/45"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-extrabold text-[#0B1622] mb-1.5">
-              تصنيف المصروف *
+            <label className="block text-xs font-extrabold text-[#0B1622] dark:text-[#F2F9FD] mb-1.5">
+              التصنيف *
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {COST_CATEGORIES.map((cat) => {
                 const Icon = CATEGORY_ICONS[cat.id] || MoreHorizontal;
                 const active = costForm.category === cat.id;
@@ -1973,15 +1824,15 @@ export default function StatsOverview({ onGoToOrders }) {
                     key={cat.id}
                     type="button"
                     onClick={() => setCostForm({ ...costForm, category: cat.id })}
-                    className={`flex items-center gap-2 rounded-xl px-2.5 sm:px-3 py-2.5 text-xs font-bold border transition-all text-right ${
+                    className={`flex items-center justify-center sm:justify-start gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-bold border transition-all ${
                       active
-                        ? 'bg-[#E6F7FC] border-[#00B2E3] text-[#007CA3] shadow-2xs'
-                        : 'bg-white border-[#DCEBF2] text-[#475569] hover:border-[#9ADDF2]'
+                        ? 'bg-[#E6F7FC] dark:bg-[#00B2E3]/20 border-[#00B2E3] text-[#007CA3] dark:text-[#38C6F0]'
+                        : 'bg-white dark:bg-[#132538] border-[#DCEBF2] dark:border-[#213E59] text-[#475569] dark:text-[#BDD3E4]'
                     }`}
                   >
                     <Icon
                       className={`w-4 h-4 shrink-0 ${
-                        active ? 'text-[#00B2E3]' : 'text-[#64748B]'
+                        active ? 'text-[#00B2E3] dark:text-[#38C6F0]' : 'text-[#64748B] dark:text-[#87A3BC]'
                       }`}
                     />
                     <span className="truncate">{cat.label}</span>
@@ -1993,7 +1844,7 @@ export default function StatsOverview({ onGoToOrders }) {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-extrabold text-[#0B1622] mb-1.5">
+              <label className="block text-xs font-extrabold text-[#0B1622] dark:text-[#F2F9FD] mb-1.5">
                 المبلغ (ج.م) *
               </label>
               <input
@@ -2004,12 +1855,12 @@ export default function StatsOverview({ onGoToOrders }) {
                 value={costForm.amount}
                 onChange={(e) => setCostForm({ ...costForm, amount: e.target.value })}
                 placeholder="0"
-                className="w-full rounded-xl border border-[#CBE8F5] bg-white px-3 py-2.5 text-base font-extrabold text-[#0B1622] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/45"
+                className="w-full rounded-xl border border-[#CBE8F5] dark:border-[#213E59] bg-white dark:bg-[#0A1521] px-3 py-2.5 text-base font-extrabold text-[#0B1622] dark:text-[#F2F9FD] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/45"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-[#0B1622] mb-1.5">
+              <label className="block text-xs font-extrabold text-[#0B1622] dark:text-[#F2F9FD] mb-1.5">
                 التاريخ *
               </label>
               <input
@@ -2017,22 +1868,17 @@ export default function StatsOverview({ onGoToOrders }) {
                 required
                 value={costForm.date}
                 onChange={(e) => setCostForm({ ...costForm, date: e.target.value })}
-                className="w-full rounded-xl border border-[#CBE8F5] bg-white px-2.5 sm:px-3.5 py-2.5 text-sm font-bold text-[#0B1622] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/45"
+                className="w-full rounded-xl border border-[#CBE8F5] dark:border-[#213E59] bg-white dark:bg-[#0A1521] px-2.5 sm:px-3.5 py-2.5 text-sm font-bold text-[#0B1622] dark:text-[#F2F9FD] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/45"
               />
             </div>
           </div>
 
-          <label className="flex items-center justify-between gap-3 rounded-2xl bg-white border border-[#DCEBF2] px-3.5 sm:px-4 py-3 cursor-pointer">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Repeat className="w-4 h-4 text-[#00B2E3] shrink-0" />
-              <div className="min-w-0">
-                <span className="block text-xs font-extrabold text-[#0B1622]">
-                  تكلفة متكررة شهرياً
-                </span>
-                <span className="block text-[11px] text-[#64748B]">
-                  مثل ميزانية الإعلانات الشهرية أو الاشتراكات الثابتة
-                </span>
-              </div>
+          <label className="flex items-center justify-between gap-3 rounded-2xl bg-white dark:bg-[#132538] border border-[#DCEBF2] dark:border-[#1E3852] px-3.5 py-3 cursor-pointer">
+            <div className="flex items-center gap-2 min-w-0">
+              <Repeat className="w-4 h-4 text-[#00B2E3] dark:text-[#38C6F0] shrink-0" />
+              <span className="text-xs font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">
+                تكلفة شهرية متكررة
+              </span>
             </div>
             <input
               type="checkbox"
@@ -2043,24 +1889,26 @@ export default function StatsOverview({ onGoToOrders }) {
           </label>
 
           <div>
-            <label className="block text-xs font-extrabold text-[#0B1622] mb-1.5">
-              ملاحظات إضافية (اختياري)
+            <label className="block text-xs font-extrabold text-[#0B1622] dark:text-[#F2F9FD] mb-1.5">
+              ملاحظات (اختياري)
             </label>
             <textarea
               rows={2}
               value={costForm.notes}
               onChange={(e) => setCostForm({ ...costForm, notes: e.target.value })}
-              placeholder="أي تفاصيل عن المورد أو الفاتورة أو الحملة..."
-              className="w-full rounded-xl border border-[#CBE8F5] bg-white px-3.5 py-2 text-base sm:text-xs font-semibold text-[#0B1622] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/45"
+              placeholder="تفاصيل إضافية..."
+              className="w-full rounded-xl border border-[#CBE8F5] dark:border-[#213E59] bg-white dark:bg-[#0A1521] px-3.5 py-2 text-base sm:text-xs font-semibold text-[#0B1622] dark:text-[#F2F9FD] focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/45"
             />
           </div>
 
           {Number(costForm.amount) > 0 && (
-            <div className="rounded-2xl bg-[#E6F7FC] border border-[#9ADDF2] px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-[#007CA3]">صافي الربح بعد الحفظ:</span>
+            <div className="rounded-2xl bg-[#E6F7FC] dark:bg-[#00B2E3]/15 border border-[#9ADDF2] dark:border-[#00B2E3]/35 px-3.5 py-3 flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-[#007CA3] dark:text-[#38C6F0]">صافي الربح بعد الحفظ:</span>
               <strong
                 className={`text-sm font-extrabold whitespace-nowrap ${
-                  modalPreviewNetProfit >= 0 ? 'text-[#0B1622]' : 'text-[#BE123C]'
+                  modalPreviewNetProfit >= 0
+                    ? 'text-[#0B1622] dark:text-[#F2F9FD]'
+                    : 'text-[#BE123C] dark:text-[#FDA4AF]'
                 }`}
               >
                 {formatCurrency(modalPreviewNetProfit)}
@@ -2068,7 +1916,7 @@ export default function StatsOverview({ onGoToOrders }) {
             </div>
           )}
 
-          <div className="pt-3 border-t border-[#DCEBF2] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
+          <div className="pt-3 border-t border-[#DCEBF2] dark:border-[#1E3852] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2">
             <Button
               type="button"
               variant="secondary"
@@ -2083,11 +1931,7 @@ export default function StatsOverview({ onGoToOrders }) {
               disabled={savingCost}
               className="min-h-[44px] bg-gradient-to-l from-[#00B2E3] to-[#008BB8]"
             >
-              {savingCost
-                ? 'جاري الحفظ...'
-                : editingCostId
-                  ? 'حفظ التعديلات'
-                  : 'إضافة التكلفة'}
+              {savingCost ? 'جاري الحفظ...' : editingCostId ? 'حفظ' : 'إضافة'}
             </Button>
           </div>
         </form>

@@ -83,7 +83,7 @@ export default function CategoriesManager() {
         onSubmit={handleCreate}
         className="rounded-3xl bg-white border border-[#DCEBF2] p-4 sm:p-6 shadow-xs space-y-3.5"
       >
-        <h2 className="text-sm sm:text-base font-extrabold text-[#0B1622]">إضافة تصنيف جديد</h2>
+        <h2 className="text-sm sm:text-base font-extrabold text-[#0B1622]">إضافة تصنيف</h2>
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
           <div className="sm:col-span-4">
             <input
@@ -104,8 +104,8 @@ export default function CategoriesManager() {
             />
           </div>
           <div className="sm:col-span-2">
-            <Button type="submit" variant="primary" className="w-full min-h-[44px]">
-              <Plus className="w-4 h-4 text-[#38C6F0]" />
+            <Button type="submit" variant="gold" className="w-full min-h-[44px]">
+              <Plus className="w-4 h-4" />
               <span>إضافة</span>
             </Button>
           </div>

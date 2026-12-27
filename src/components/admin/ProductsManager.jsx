@@ -153,18 +153,18 @@ export default function ProductsManager() {
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-3xl bg-white border border-[#DCEBF2] p-4 sm:p-5 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl sm:rounded-3xl bg-white border border-[#DCEBF2] p-4 sm:p-5 shadow-xs">
         <div>
           <h2 className="text-sm sm:text-base font-extrabold text-[#0B1622]">
-            إدارة المنتجات والاعتماد ({products.length})
+            المنتجات ({products.length})
           </h2>
-          <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">
-            المنتجات بحالة «معروض للعملاء» فقط تظهر في المتجر العام. يمكنك تعديل السعر لحظياً.
+          <p className="text-xs text-[#64748B] mt-0.5">
+            تعديل الأسعار والمخزون وحالة الظهور
           </p>
         </div>
-        <Button variant="primary" onClick={openCreate} className="w-full sm:w-auto min-h-[44px]">
-          <Plus className="w-4 h-4 text-[#38C6F0]" />
-          <span>إضافة منتج جديد</span>
+        <Button variant="gold" onClick={openCreate} className="w-full sm:w-auto min-h-[44px]">
+          <Plus className="w-4 h-4" />
+          <span>إضافة منتج</span>
         </Button>
       </div>
 
@@ -331,9 +331,9 @@ export default function ProductsManager() {
               <tr className="bg-[#F6FAFD] text-xs font-extrabold text-[#64748B] border-b border-[#DCEBF2]">
                 <th className="py-3.5 px-4">المنتج</th>
                 <th className="py-3.5 px-4">التصنيف</th>
-                <th className="py-3.5 px-4">السعر (تعديل سريع)</th>
+                <th className="py-3.5 px-4">السعر</th>
                 <th className="py-3.5 px-4">المخزون</th>
-                <th className="py-3.5 px-4">حالة العرض والاعتماد</th>
+                <th className="py-3.5 px-4">الحالة</th>
                 <th className="py-3.5 px-4 text-center">إجراءات</th>
               </tr>
             </thead>

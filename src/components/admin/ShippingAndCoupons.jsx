@@ -85,16 +85,16 @@ export default function ShippingAndCoupons() {
             <Truck className="w-5 h-5 text-[#00B2E3] shrink-0" />
             <div>
               <h2 className="text-sm sm:text-base font-extrabold text-[#0B1622]">
-                أسعار الشحن لمحافظات مصر
+                أسعار الشحن
               </h2>
               <p className="text-xs text-[#64748B]">
-                تنعكس الأسعار تلقائياً في نموذج إتمام الطلب
+                أسعار التوصيل للمحافظات
               </p>
             </div>
           </div>
-          <Button type="submit" variant="primary" size="sm" className="w-full sm:w-auto min-h-[42px]">
-            <Save className="w-4 h-4 text-[#38C6F0]" />
-            <span>حفظ التعديلات</span>
+          <Button type="submit" variant="gold" size="sm" className="w-full sm:w-auto min-h-[42px]">
+            <Save className="w-4 h-4" />
+            <span>حفظ</span>
           </Button>
         </div>
 
@@ -144,7 +144,7 @@ export default function ShippingAndCoupons() {
         >
           <div className="flex items-center gap-2 pb-3 border-b border-[#E6F4FA]">
             <Tag className="w-5 h-5 text-[#00B2E3]" />
-            <h2 className="text-sm sm:text-base font-extrabold text-[#0B1622]">إنشاء كود خصم جديد</h2>
+            <h2 className="text-sm sm:text-base font-extrabold text-[#0B1622]">إضافة كود خصم</h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -229,7 +229,7 @@ export default function ShippingAndCoupons() {
         {/* Active Coupons List */}
         <div className="rounded-3xl bg-white border border-[#DCEBF2] p-4 sm:p-5 shadow-xs space-y-3">
           <h3 className="text-sm font-extrabold text-[#0B1622]">
-            أكواد الخصم الحالية ({coupons.length})
+            أكواد الخصم ({coupons.length})
           </h3>
           {coupons.map((cpn) => {
             const expired = cpn.expiresAt && new Date(`${cpn.expiresAt}T23:59:59`) < new Date();

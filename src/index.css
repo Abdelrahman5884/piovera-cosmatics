@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.admin-dark, .admin-dark *));
 
 @theme {
   --font-sans: "Cairo", "Tajawal", system-ui, -apple-system, sans-serif;
@@ -124,4 +125,179 @@
   .animate-shimmer-sweep {
     animation: none;
   }
+}
+
+/* =====================================================================
+   PIOVERA SUPER ADMIN DARK MODE (Scoped exclusively to .admin-dark)
+   Palette: Midnight Marine #07111C, Surface #0D1B2A, Card #112236,
+   Borders #1E3852, Signature Cyan #00B2E3 / #38C6F0
+   ===================================================================== */
+.admin-dark,
+.admin-dark body {
+  background-color: #07111C;
+  color: #EAF5FC;
+}
+
+.admin-dark ::-webkit-scrollbar-track {
+  background: #0B1622;
+}
+
+.admin-dark ::-webkit-scrollbar-thumb {
+  background: #1E3A54;
+}
+
+.admin-dark ::-webkit-scrollbar-thumb:hover {
+  background: #00B2E3;
+}
+
+/* Harmonized dark surface overrides for all Super Admin sub-pages & modals */
+.admin-dark .admin-surface .bg-white,
+.admin-dark [role="dialog"] .bg-white {
+  background-color: #0F1E2E;
+}
+
+.admin-dark .admin-surface .bg-\[\#F6FAFD\],
+.admin-dark .admin-surface .bg-\[\#F4FAFD\],
+.admin-dark .admin-surface .bg-\[\#F8FCFE\],
+.admin-dark .admin-surface .bg-\[\#EEF7FB\],
+.admin-dark [role="dialog"] .bg-\[\#F6FAFD\],
+.admin-dark [role="dialog"] .bg-\[\#F4FAFD\],
+.admin-dark [role="dialog"] .bg-\[\#EEF7FB\] {
+  background-color: #132538;
+}
+
+.admin-dark .admin-surface .bg-\[\#E6F7FC\],
+.admin-dark [role="dialog"] .bg-\[\#E6F7FC\] {
+  background-color: rgba(0, 178, 227, 0.14);
+}
+
+.admin-dark .admin-surface .border-\[\#DCEBF2\],
+.admin-dark .admin-surface .border-\[\#E6F4FA\],
+.admin-dark .admin-surface .border-\[\#EEF7FB\],
+.admin-dark .admin-surface .border-\[\#E8F3F8\],
+.admin-dark .admin-surface .border-\[\#CBE8F5\],
+.admin-dark .admin-surface .border-\[\#CEE3EE\],
+.admin-dark .admin-surface .border-\[\#D4E6F0\],
+.admin-dark .admin-surface .border-\[\#D8EAF3\],
+.admin-dark [role="dialog"] .border-\[\#DCEBF2\],
+.admin-dark [role="dialog"] .border-\[\#CBE8F5\],
+.admin-dark [role="dialog"] .border-\[\#D4E6F0\],
+.admin-dark [role="dialog"] .border-\[\#D8EAF3\] {
+  border-color: #1E3852;
+}
+
+.admin-dark .admin-surface .border-\[\#B6E6F6\],
+.admin-dark .admin-surface .border-\[\#9ADDF2\],
+.admin-dark [role="dialog"] .border-\[\#B6E6F6\],
+.admin-dark [role="dialog"] .border-\[\#9ADDF2\] {
+  border-color: rgba(56, 198, 240, 0.35);
+}
+
+.admin-dark .admin-surface .divide-\[\#EEF7FB\] > :not(:last-child),
+.admin-dark .admin-surface .divide-\[\#E6F4FA\] > :not(:last-child),
+.admin-dark .admin-surface .divide-\[\#E8F3F8\] > :not(:last-child) {
+  border-color: #1A3147;
+}
+
+.admin-dark .admin-surface .text-\[\#0B1622\],
+.admin-dark .admin-surface .text-\[\#111111\],
+.admin-dark [role="dialog"] .text-\[\#0B1622\],
+.admin-dark [role="dialog"] .text-\[\#111111\] {
+  color: #F2F9FD;
+}
+
+.admin-dark .admin-surface .text-\[\#334155\],
+.admin-dark .admin-surface .text-\[\#475569\],
+.admin-dark [role="dialog"] .text-\[\#334155\],
+.admin-dark [role="dialog"] .text-\[\#475569\] {
+  color: #BDD3E4;
+}
+
+.admin-dark .admin-surface .text-\[\#64748B\],
+.admin-dark [role="dialog"] .text-\[\#64748B\] {
+  color: #87A3BC;
+}
+
+.admin-dark .admin-surface .text-\[\#008BB8\],
+.admin-dark .admin-surface .text-\[\#007CA3\],
+.admin-dark [role="dialog"] .text-\[\#008BB8\],
+.admin-dark [role="dialog"] .text-\[\#007CA3\] {
+  color: #38C6F0;
+}
+
+.admin-dark .admin-surface .text-\[\#0F3D5E\],
+.admin-dark [role="dialog"] .text-\[\#0F3D5E\] {
+  color: #7DDDF9;
+}
+
+.admin-dark .admin-surface .hover\:bg-\[\#F8FCFE\]:hover,
+.admin-dark .admin-surface .hover\:bg-\[\#F6FAFD\]:hover,
+.admin-dark .admin-surface .hover\:bg-\[\#F4FAFD\]:hover,
+.admin-dark .admin-surface .hover\:bg-\[\#EEF7FB\]:hover {
+  background-color: #162B40;
+}
+
+.admin-dark .admin-surface .hover\:bg-\[\#E6F7FC\]:hover {
+  background-color: rgba(0, 178, 227, 0.2);
+}
+
+.admin-dark .admin-surface input,
+.admin-dark .admin-surface select,
+.admin-dark .admin-surface textarea,
+.admin-dark [role="dialog"] input,
+.admin-dark [role="dialog"] select,
+.admin-dark [role="dialog"] textarea {
+  background-color: #0A1521;
+  border-color: #213D58;
+  color: #F2F9FD;
+}
+
+.admin-dark .admin-surface input::placeholder,
+.admin-dark .admin-surface textarea::placeholder,
+.admin-dark [role="dialog"] input::placeholder,
+.admin-dark [role="dialog"] textarea::placeholder {
+  color: #6B869E;
+}
+
+.admin-dark .admin-surface input[type="date"],
+.admin-dark [role="dialog"] input[type="date"] {
+  color-scheme: dark;
+}
+
+.admin-dark .admin-surface input:focus,
+.admin-dark .admin-surface select:focus,
+.admin-dark .admin-surface textarea:focus,
+.admin-dark [role="dialog"] input:focus,
+.admin-dark [role="dialog"] select:focus,
+.admin-dark [role="dialog"] textarea:focus {
+  background-color: #08121D;
+  border-color: #00B2E3;
+}
+
+.admin-dark .admin-surface .bg-\[\#F0EBF8\] {
+  background-color: rgba(167, 139, 250, 0.16);
+  color: #C4B5FD;
+}
+
+.admin-dark .admin-surface .bg-\[\#FEE2E2\],
+.admin-dark .admin-surface .bg-\[\#FFF1F2\],
+.admin-dark [role="dialog"] .bg-\[\#FEE2E2\],
+.admin-dark [role="dialog"] .bg-\[\#FFF1F2\] {
+  background-color: rgba(190, 18, 60, 0.18);
+  border-color: rgba(251, 113, 133, 0.35);
+  color: #FDA4AF;
+}
+
+.admin-dark .admin-surface .bg-\[\#ECFDF5\],
+.admin-dark [role="dialog"] .bg-\[\#ECFDF5\] {
+  background-color: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6EE7B7;
+}
+
+.admin-dark .admin-surface .bg-\[\#FEF3C7\],
+.admin-dark [role="dialog"] .bg-\[\#FEF3C7\] {
+  background-color: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #FCD34D;
 }

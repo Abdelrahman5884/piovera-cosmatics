@@ -2,21 +2,21 @@ import { motion } from 'framer-motion';
 
 const VARIANTS = {
   primary:
-    'bg-[#111111] text-white hover:bg-[#1E293B] border border-[#111111] shadow-xs',
+    'bg-[#0B1622] dark:bg-[#00B2E3] text-white hover:bg-[#16283B] dark:hover:bg-[#0094BF] border border-[#0B1622] dark:border-[#00B2E3] shadow-xs',
   gold:
     'bg-[#00B2E3] text-white hover:bg-[#0094BF] border border-[#00B2E3] shadow-[0_10px_24px_-10px_rgba(0,178,227,0.65)]',
   sapphire:
     'bg-[#00B2E3] text-white hover:bg-[#0094BF] border border-[#00B2E3] shadow-xs',
   secondary:
-    'bg-white text-[#111111] hover:bg-[#EEF7FB] border border-[#D4E6F0]',
+    'bg-white dark:bg-[#132538] text-[#0B1622] dark:text-[#E6F4FA] hover:bg-[#EEF7FB] dark:hover:bg-[#1A334B] border border-[#D4E6F0] dark:border-[#22405C]',
   outline:
-    'bg-transparent text-[#111111] hover:bg-[#EEF7FB] border border-[#C6DFEC]',
+    'bg-transparent text-[#0B1622] dark:text-[#E6F4FA] hover:bg-[#EEF7FB] dark:hover:bg-[#162B40] border border-[#C6DFEC] dark:border-[#22405C]',
   ghost:
-    'bg-transparent text-[#475569] hover:bg-[#EEF7FB] border border-transparent',
+    'bg-transparent text-[#475569] dark:text-[#9BB5CA] hover:bg-[#EEF7FB] dark:hover:bg-[#162B40] border border-transparent',
   danger:
     'bg-[#B91C1C] text-white hover:bg-[#991B1B] border border-[#B91C1C]',
   sage:
-    'bg-[#166534] text-white hover:bg-[#14532D] border border-[#166534]',
+    'bg-[#0D9488] text-white hover:bg-[#0F766E] border border-[#0D9488]',
 };
 
 const SIZES = {

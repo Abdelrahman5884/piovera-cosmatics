@@ -6,12 +6,12 @@ import { activityLogService } from './activityLogService';
 const KEY = 'financial_costs';
 
 export const COST_CATEGORIES = [
-  { id: 'ads', label: 'إعلانات وتسويق', color: '#00B2E3', bg: '#E6F7FC', text: '#007CA3' },
-  { id: 'packaging', label: 'تغليف وخامات', color: '#008BB8', bg: '#E0F4FA', text: '#006B8F' },
-  { id: 'shipping', label: 'شحن وتوصيل', color: '#38C6F0', bg: '#ECFAFE', text: '#007CA3' },
-  { id: 'inventory', label: 'شراء بضاعة وتصنيع', color: '#0F3D5E', bg: '#E8F1F7', text: '#0F3D5E' },
-  { id: 'operations', label: 'تشغيل ورواتب', color: '#0B1622', bg: '#EDF2F7', text: '#0B1622' },
-  { id: 'other', label: 'مصروفات أخرى', color: '#64748B', bg: '#F1F5F9', text: '#475569' },
+  { id: 'ads', label: 'إعلانات', color: '#00B2E3', bg: '#E6F7FC', text: '#007CA3' },
+  { id: 'packaging', label: 'تغليف', color: '#008BB8', bg: '#E0F4FA', text: '#006B8F' },
+  { id: 'shipping', label: 'شحن', color: '#38C6F0', bg: '#ECFAFE', text: '#007CA3' },
+  { id: 'inventory', label: 'بضاعة', color: '#0F3D5E', bg: '#E8F1F7', text: '#0F3D5E' },
+  { id: 'operations', label: 'تشغيل', color: '#1E4E6E', bg: '#EDF2F7', text: '#0B1622' },
+  { id: 'other', label: 'أخرى', color: '#64748B', bg: '#F1F5F9', text: '#475569' },
 ];
 
 export const COST_CATEGORY_MAP = Object.fromEntries(
