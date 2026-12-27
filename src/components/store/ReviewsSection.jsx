@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Star, ChevronDown, ChevronUp } from 'lucide-react';
 import ScrollReveal from '../common/ScrollReveal';
-import { SEED_REVIEWS } from '../../data/seedData';
+import { useStore } from '../../context/StoreContext';
 
 const MOBILE_INITIAL_COUNT = 2;
 
 export default function ReviewsSection() {
+  const { reviews } = useStore();
   const [showAllMobile, setShowAllMobile] = useState(false);
-  const remainingCount = Math.max(0, SEED_REVIEWS.length - MOBILE_INITIAL_COUNT);
+  const remainingCount = Math.max(0, reviews.length - MOBILE_INITIAL_COUNT);
 
   return (
     <section id="reviews" className="py-8 sm:py-20 bg-white border-y border-[#DCEBF2]">
@@ -17,12 +18,12 @@ export default function ReviewsSection() {
             آراء العميلات
           </h2>
           <span className="text-xs font-bold text-[#008BB8] bg-[#E6F7FC] px-3 py-1 rounded-full">
-            {SEED_REVIEWS.length} تقييمات موثّقة
+            {reviews.length} تقييمات موثّقة
           </span>
         </ScrollReveal>
 
         <div className="mt-5 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
-          {SEED_REVIEWS.map((review, idx) => {
+          {reviews.map((review, idx) => {
             const hiddenOnMobile = !showAllMobile && idx >= MOBILE_INITIAL_COUNT;
             return (
               <ScrollReveal

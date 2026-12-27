@@ -88,7 +88,7 @@ export default function ProductsManager() {
     reader.readAsDataURL(file);
   };
 
-  const handleSaveProduct = (e) => {
+  const handleSaveProduct = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.price) {
       addToast('يرجى إدخال اسم المنتج والسعر', 'error');
@@ -111,14 +111,18 @@ export default function ProductsManager() {
       gallery: [form.image],
     };
 
-    if (editingId) {
-      updateProduct(editingId, payload);
-      addToast('تم تحديث المنتج بنجاح');
-    } else {
-      createProduct(payload);
-      addToast('تمت إضافة المنتج بنجاح');
+    try {
+      if (editingId) {
+        await updateProduct(editingId, payload);
+        addToast('تم تحديث المنتج بنجاح');
+      } else {
+        await createProduct(payload);
+        addToast('تمت إضافة المنتج بنجاح');
+      }
+      setModalOpen(false);
+    } catch (err) {
+      addToast(err?.message || 'تعذر حفظ بيانات المنتج', 'error');
     }
-    setModalOpen(false);
   };
 
   const startInlinePrice = (p) => {
@@ -127,16 +131,20 @@ export default function ProductsManager() {
     setInlineOldPrice(p.oldPrice ? String(p.oldPrice) : '');
   };
 
-  const saveInlinePrice = (id) => {
+  const saveInlinePrice = async (id) => {
     const priceNum = Number(inlinePrice);
     if (!priceNum || priceNum <= 0) {
       addToast('أدخلي سعراً صالحاً أكبر من صفر', 'error');
       return;
     }
     const oldNum = inlineOldPrice ? Number(inlineOldPrice) : null;
-    updateProduct(id, { price: priceNum, oldPrice: oldNum });
-    setInlinePriceId(null);
-    addToast('تم تحديث السعر وانعكس فوراً في المتجر');
+    try {
+      await updateProduct(id, { price: priceNum, oldPrice: oldNum });
+      setInlinePriceId(null);
+      addToast('تم تحديث السعر وانعكس فوراً في المتجر');
+    } catch (err) {
+      addToast(err?.message || 'تعذر تحديث السعر', 'error');
+    }
   };
 
   return (
@@ -266,9 +274,13 @@ export default function ProductsManager() {
               <div className="flex items-center gap-2">
                 <select
                   value={product.status}
-                  onChange={(e) => {
-                    updateProduct(product.id, { status: e.target.value });
-                    addToast('تم تحديث حالة عرض المنتج');
+                  onChange={async (e) => {
+                    try {
+                      await updateProduct(product.id, { status: e.target.value });
+                      addToast('تم تحديث حالة عرض المنتج');
+                    } catch (err) {
+                      addToast(err?.message || 'تعذر تحديث حالة المنتج', 'error');
+                    }
                   }}
                   className="flex-1 min-h-[42px] rounded-xl border border-[#D8CEC0] bg-white px-3 py-2 text-xs font-bold text-[#121212]"
                 >
@@ -287,10 +299,14 @@ export default function ProductsManager() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     if (window.confirm(`هل أنتِ متأكدة من حذف "${product.name}"؟`)) {
-                      deleteProduct(product.id);
-                      addToast('تم حذف المنتج');
+                      try {
+                        await deleteProduct(product.id);
+                        addToast('تم حذف المنتج');
+                      } catch (err) {
+                        addToast(err?.message || 'تعذر حذف المنتج', 'error');
+                      }
                     }
                   }}
                   className="min-h-[42px] px-3 rounded-xl bg-[#FEE2E2] text-[#991B1B] hover:bg-[#FECACA]"
@@ -410,9 +426,13 @@ export default function ProductsManager() {
                       <div className="flex items-center gap-2">
                         <select
                           value={product.status}
-                          onChange={(e) => {
-                            updateProduct(product.id, { status: e.target.value });
-                            addToast('تم تحديث حالة عرض المنتج');
+                          onChange={async (e) => {
+                            try {
+                              await updateProduct(product.id, { status: e.target.value });
+                              addToast('تم تحديث حالة عرض المنتج');
+                            } catch (err) {
+                              addToast(err?.message || 'تعذر تحديث حالة المنتج', 'error');
+                            }
                           }}
                           className="rounded-xl border border-[#D8CEC0] bg-white px-2.5 py-1.5 text-xs font-bold text-[#121212]"
                         >
@@ -436,10 +456,14 @@ export default function ProductsManager() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
                             if (window.confirm(`هل أنتِ متأكدة من حذف "${product.name}"؟`)) {
-                              deleteProduct(product.id);
-                              addToast('تم حذف المنتج');
+                              try {
+                                await deleteProduct(product.id);
+                                addToast('تم حذف المنتج');
+                              } catch (err) {
+                                addToast(err?.message || 'تعذر حذف المنتج', 'error');
+                              }
                             }
                           }}
                           className="p-2 rounded-xl text-[#991B1B] hover:bg-[#FEE2E2] transition-colors"

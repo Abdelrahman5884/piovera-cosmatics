@@ -22,17 +22,36 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
 
   const [promoInput, setPromoInput] = useState(() => activeCouponCode || '');
   const [appliedPromo, setAppliedPromo] = useState(null);
+  const [discount, setDiscount] = useState(0);
   const [promoMessage, setPromoMessage] = useState({ text: '', isError: false });
 
   useEffect(() => {
-    if (!activeCouponCode || subtotal <= 0) return;
-    setPromoInput(activeCouponCode);
-    const res = validateCoupon(activeCouponCode, subtotal);
-    if (res.valid) {
-      setAppliedPromo(res.coupon);
-      setPromoMessage({ text: res.message, isError: false });
+    const codeToCheck = appliedPromo?.code || activeCouponCode;
+    if (!codeToCheck || subtotal <= 0) {
+      setDiscount(0);
+      return;
     }
-  }, [activeCouponCode, subtotal, validateCoupon]);
+
+    let cancelled = false;
+    if (activeCouponCode && !appliedPromo) {
+      setPromoInput(activeCouponCode);
+    }
+
+    Promise.resolve(validateCoupon(codeToCheck, subtotal)).then((res) => {
+      if (cancelled) return;
+      if (res?.valid) {
+        setAppliedPromo(res.coupon);
+        setDiscount(Number(res.discount) || 0);
+        setPromoMessage({ text: res.message, isError: false });
+      } else {
+        setDiscount(0);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeCouponCode, appliedPromo?.code, subtotal, validateCoupon]);
 
   const [paymentMethod, setPaymentMethod] = useState('instapay');
   const [senderIdentifier, setSenderIdentifier] = useState('');
@@ -40,12 +59,6 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
   const [receiptName, setReceiptName] = useState('');
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-
-  const discount = useMemo(() => {
-    if (!appliedPromo) return 0;
-    const res = validateCoupon(appliedPromo.code, subtotal);
-    return res.valid ? res.discount : 0;
-  }, [appliedPromo, subtotal, validateCoupon]);
 
   const qualifiesFreeShipping =
     settings.freeShippingThreshold > 0 && subtotal >= settings.freeShippingThreshold;
@@ -63,14 +76,16 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }));
   };
 
-  const handleApplyPromo = () => {
-    const res = validateCoupon(promoInput, subtotal);
-    if (!res.valid) {
+  const handleApplyPromo = async () => {
+    const res = await validateCoupon(promoInput, subtotal);
+    if (!res?.valid) {
       setAppliedPromo(null);
-      setPromoMessage({ text: res.message, isError: true });
+      setDiscount(0);
+      setPromoMessage({ text: res?.message || 'كود الخصم غير صالح', isError: true });
       return;
     }
     setAppliedPromo(res.coupon);
+    setDiscount(Number(res.discount) || 0);
     applyGiftCoupon(res.coupon.code);
     setPromoMessage({ text: res.message, isError: false });
     addToast(res.message);
@@ -110,7 +125,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!items.length) return;
     if (!validate()) {
@@ -120,7 +135,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
 
     setSubmitting(true);
     try {
-      const created = createOrder({
+      const created = await createOrder({
         customer: {
           fullName: form.fullName.trim(),
           phone: form.phone.trim(),
@@ -154,6 +169,8 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
       clearCart();
       addToast(`تم استلام طلبك بنجاح! كود الطلب: ${created.orderCode}`);
       onOrderSuccess(created);
+    } catch (err) {
+      addToast(err?.message || 'تعذر تسجيل الطلب، يرجى المحاولة مرة أخرى', 'error');
     } finally {
       setSubmitting(false);
     }

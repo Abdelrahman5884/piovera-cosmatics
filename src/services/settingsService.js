@@ -1,4 +1,5 @@
 import { SEED_SETTINGS } from '../data/seedData';
+import { apiClient, isApiEnabled } from './apiClient';
 import { storage } from './storage';
 import { activityLogService } from './activityLogService';
 
@@ -9,7 +10,28 @@ export const settingsService = {
     return storage.get(KEY, SEED_SETTINGS);
   },
 
-  updatePayment(paymentPatch) {
+  async fetchPublic() {
+    if (isApiEnabled()) {
+      const res = await apiClient.get('/store/settings');
+      return res.data;
+    }
+    return this.get();
+  },
+
+  async fetchAdmin() {
+    if (isApiEnabled()) {
+      const res = await apiClient.get('/admin/settings', { auth: true });
+      return res.data;
+    }
+    return this.get();
+  },
+
+  async updatePayment(paymentPatch) {
+    if (isApiEnabled()) {
+      const res = await apiClient.put('/admin/settings/payment', paymentPatch, { auth: true });
+      return res.data;
+    }
+
     const current = this.get();
     const updated = {
       ...current,
@@ -29,7 +51,24 @@ export const settingsService = {
     return updated;
   },
 
-  updateShipping(shippingZones, freeShippingThreshold) {
+  async updateShipping(shippingZones, freeShippingThreshold) {
+    if (isApiEnabled()) {
+      const res = await apiClient.put(
+        '/admin/settings/shipping',
+        {
+          shippingZones: shippingZones.map((z) => ({
+            id: z.id,
+            code: z.code || z.id,
+            name: z.name,
+            fee: Math.max(0, Number(z.fee) || 0),
+          })),
+          freeShippingThreshold: Math.max(0, Number(freeShippingThreshold) || 0),
+        },
+        { auth: true }
+      );
+      return res.data;
+    }
+
     const current = this.get();
     const updated = {
       ...current,

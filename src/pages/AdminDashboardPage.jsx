@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import AdminLayout from '../components/admin/AdminLayout';
 import StatsOverview from '../components/admin/StatsOverview';
@@ -15,6 +15,7 @@ export default function AdminDashboardPage() {
   const {
     isAdmin,
     logoutAdmin,
+    refreshAdminData,
     orders,
     approveOrder,
     markOrderShipped,
@@ -26,6 +27,12 @@ export default function AdminDashboardPage() {
 
   const [activeTab, setActiveTab] = useState('overview');
   const [reviewingOrderId, setReviewingOrderId] = useState(null);
+
+  useEffect(() => {
+    if (isAdmin) {
+      refreshAdminData().catch(() => {});
+    }
+  }, [isAdmin, refreshAdminData]);
 
   const pendingOrdersCount = useMemo(
     () => orders.filter((o) => o.status === 'pending').length,
@@ -41,8 +48,8 @@ export default function AdminDashboardPage() {
     return <Navigate to="/admin/login" replace />;
   }
 
-  const handleLogout = () => {
-    logoutAdmin();
+  const handleLogout = async () => {
+    await logoutAdmin();
     addToast('تم تسجيل الخروج بنجاح', 'info');
     navigate('/admin/login');
   };
@@ -74,21 +81,37 @@ export default function AdminDashboardPage() {
       <OrderReviewModal
         order={reviewingOrder}
         onClose={() => setReviewingOrderId(null)}
-        onApprove={(id) => {
-          approveOrder(id);
-          addToast('تم تأكيد الطلب وخصم المخزون تلقائياً');
+        onApprove={async (id) => {
+          try {
+            await approveOrder(id);
+            addToast('تم تأكيد الطلب وخصم المخزون تلقائياً');
+          } catch (err) {
+            addToast(err?.message || 'تعذر تأكيد الطلب', 'error');
+          }
         }}
-        onMarkShipped={(id) => {
-          markOrderShipped(id);
-          addToast('تم تحديث حالة الطلب إلى تم الشحن');
+        onMarkShipped={async (id) => {
+          try {
+            await markOrderShipped(id);
+            addToast('تم تحديث حالة الطلب إلى تم الشحن');
+          } catch (err) {
+            addToast(err?.message || 'تعذر تحديث حالة الشحن', 'error');
+          }
         }}
-        onConfirmDelivery={(id) => {
-          confirmOrderDelivery(id, { actor: 'Super Admin' });
-          addToast('تم تأكيد استلام الطلب بنجاح');
+        onConfirmDelivery={async (id) => {
+          try {
+            await confirmOrderDelivery(id, { actor: 'Super Admin', isAdmin: true });
+            addToast('تم تأكيد استلام الطلب بنجاح');
+          } catch (err) {
+            addToast(err?.message || 'تعذر تأكيد الاستلام', 'error');
+          }
         }}
-        onReject={(id, reason) => {
-          rejectOrder(id, reason);
-          addToast('تم رفض الطلب وحفظ السبب للعميلة', 'info');
+        onReject={async (id, reason) => {
+          try {
+            await rejectOrder(id, reason);
+            addToast('تم رفض الطلب وحفظ السبب للعميلة', 'info');
+          } catch (err) {
+            addToast(err?.message || 'تعذر رفض الطلب', 'error');
+          }
         }}
       />
     </AdminLayout>

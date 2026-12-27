@@ -57,10 +57,14 @@ function getStepIndex(status) {
 }
 
 export default function TrackOrderPage() {
-  const { orders, confirmOrderDelivery, addToast } = useStore();
+  const { orders, confirmOrderDelivery, refreshTrackOrders, addToast } = useStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState(() => searchParams.get('code') || '');
   const [statusFilter, setStatusFilter] = useState('all');
+
+  useEffect(() => {
+    refreshTrackOrders();
+  }, [refreshTrackOrders]);
 
   const myOrderIds = useMemo(() => new Set(orderService.getMyOrderIds()), [orders]);
 
@@ -111,16 +115,21 @@ export default function TrackOrderPage() {
     }
   };
 
-  const handleConfirmDelivery = (orderId) => {
-    confirmOrderDelivery(orderId, {
-      rating: deliveryRating,
-      note: deliveryNote,
-      actor: 'العميلة (تأكيد استلام)',
-    });
-    setConfirmingOrderId(null);
-    setDeliveryNote('');
-    setDeliveryRating(5);
-    addToast('شكراً لكِ! تم تأكيد استلام الطلب بنجاح');
+  const handleConfirmDelivery = async (orderId) => {
+    try {
+      await confirmOrderDelivery(orderId, {
+        rating: deliveryRating,
+        note: deliveryNote,
+        actor: 'العميلة (تأكيد استلام)',
+        isAdmin: false,
+      });
+      setConfirmingOrderId(null);
+      setDeliveryNote('');
+      setDeliveryRating(5);
+      addToast('شكراً لكِ! تم تأكيد استلام الطلب بنجاح');
+    } catch (err) {
+      addToast(err?.message || 'تعذر تأكيد استلام الطلب', 'error');
+    }
   };
 
   return (
@@ -257,7 +266,7 @@ export default function TrackOrderPage() {
               const statusMeta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.pending;
               const currentStep = getStepIndex(order.status);
               const isExpanded = expandedId === order.id;
-              const isMyRecentOrder = myOrderIds.has(order.id);
+              const isMyRecentOrder = myOrderIds.has(order.id) || myOrderIds.has(order.orderCode);
               const canConfirmDelivery =
                 order.status === 'shipped' || order.status === 'approved';
               const isConfirmOpen = confirmingOrderId === order.id;

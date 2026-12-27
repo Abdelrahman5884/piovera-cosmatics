@@ -1,34 +1,37 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  SEED_BUNDLES,
+  SEED_FAQS,
+  SEED_REVIEWS,
+} from '../data/seedData';
+import { isApiEnabled } from '../services/apiClient';
+import { authService, DEMO_ADMIN_CREDENTIALS } from '../services/authService';
+import { storefrontService } from '../services/storefrontService';
 import { productService } from '../services/productService';
 import { categoryService } from '../services/categoryService';
 import { orderService } from '../services/orderService';
 import { settingsService } from '../services/settingsService';
 import { couponService } from '../services/couponService';
 import { activityLogService } from '../services/activityLogService';
-import { storage } from '../services/storage';
 
 const StoreContext = createContext(null);
 
-const ADMIN_AUTH_KEY = 'admin_session';
-
-export const DEMO_ADMIN_CREDENTIALS = {
-  email: 'admin@piovera.com',
-  password: 'Piovera@2026',
-};
+export { DEMO_ADMIN_CREDENTIALS };
 
 export function StoreProvider({ children }) {
   const [products, setProducts] = useState(() => productService.getAll());
   const [categories, setCategories] = useState(() => categoryService.getAll());
+  const [bundles, setBundles] = useState(() => SEED_BUNDLES);
+  const [reviews, setReviews] = useState(() => SEED_REVIEWS);
+  const [faqs, setFaqs] = useState(() => SEED_FAQS);
   const [orders, setOrders] = useState(() => orderService.getAll());
   const [settings, setSettings] = useState(() => settingsService.get());
   const [coupons, setCoupons] = useState(() => couponService.getAll());
   const [activityLogs, setActivityLogs] = useState(() => activityLogService.getAll());
   const [toasts, setToasts] = useState([]);
-  const [isAdmin, setIsAdmin] = useState(() => Boolean(storage.get(ADMIN_AUTH_KEY, false)));
-
-  const refreshLogs = useCallback(() => {
-    setActivityLogs(activityLogService.getAll());
-  }, []);
+  const [isAdmin, setIsAdmin] = useState(() => authService.hasSession());
+  const [adminUser, setAdminUser] = useState(null);
+  const [isBootstrapping, setIsBootstrapping] = useState(() => isApiEnabled());
 
   const addToast = useCallback((message, type = 'success') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -42,154 +45,394 @@ export function StoreProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Auth (Mock — ready to swap with JWT / Sanctum API)
-  const loginAdmin = useCallback((email, password) => {
-    const ok =
-      email.trim().toLowerCase() === DEMO_ADMIN_CREDENTIALS.email &&
-      password === DEMO_ADMIN_CREDENTIALS.password;
-    if (ok) {
-      storage.set(ADMIN_AUTH_KEY, true);
-      setIsAdmin(true);
-      activityLogService.log({
-        entity: 'auth',
-        action: 'تسجيل دخول',
-        summary: 'تم تسجيل دخول مسؤول النظام إلى لوحة التحكم',
-      });
-      refreshLogs();
+  const refreshLogs = useCallback(async () => {
+    if (!isApiEnabled()) {
+      setActivityLogs(activityLogService.getAll());
+      return;
     }
-    return ok;
-  }, [refreshLogs]);
+    if (!authService.hasSession()) return;
+    try {
+      const logs = await activityLogService.fetchAdmin();
+      setActivityLogs(logs);
+    } catch {
+      // Ignore background log refresh errors
+    }
+  }, []);
 
-  const logoutAdmin = useCallback(() => {
-    storage.set(ADMIN_AUTH_KEY, false);
+  const refreshTrackOrders = useCallback(async (query = '', status = 'all') => {
+    try {
+      const list = await orderService.track(query, status);
+      setOrders(list);
+      return list;
+    } catch {
+      return [];
+    }
+  }, []);
+
+  const refreshAdminData = useCallback(async () => {
+    if (!isApiEnabled()) {
+      setProducts(productService.getAll());
+      setCategories(categoryService.getAll());
+      setOrders(orderService.getAll());
+      setSettings(settingsService.get());
+      setCoupons(couponService.getAll());
+      setActivityLogs(activityLogService.getAll());
+      return;
+    }
+
+    if (!authService.hasSession()) return;
+
+    const [
+      adminProducts,
+      adminCategories,
+      adminOrders,
+      adminSettings,
+      adminCoupons,
+      adminLogs,
+    ] = await Promise.all([
+      productService.fetchAdmin(),
+      categoryService.fetchAdmin(),
+      orderService.fetchAdmin(),
+      settingsService.fetchAdmin(),
+      couponService.fetchAdmin(),
+      activityLogService.fetchAdmin(),
+    ]);
+
+    setProducts(adminProducts);
+    setCategories(adminCategories);
+    setOrders(adminOrders);
+    setSettings(adminSettings);
+    setCoupons(adminCoupons);
+    setActivityLogs(adminLogs);
+  }, []);
+
+  // Bootstrap public storefront & verify existing Sanctum admin session
+  useEffect(() => {
+    if (!isApiEnabled()) return;
+    let active = true;
+
+    async function hydrate() {
+      try {
+        const [boot, trackedOrders] = await Promise.all([
+          storefrontService.bootstrap(),
+          orderService.track(),
+        ]);
+
+        if (!active) return;
+
+        if (boot?.categories) setCategories(boot.categories);
+        if (boot?.products) setProducts(boot.products);
+        if (boot?.bundles) setBundles(boot.bundles);
+        if (boot?.reviews) setReviews(boot.reviews);
+        if (boot?.faqs) setFaqs(boot.faqs);
+        if (boot?.settings) setSettings(boot.settings);
+        if (Array.isArray(trackedOrders)) setOrders(trackedOrders);
+
+        if (authService.hasSession()) {
+          try {
+            const me = await authService.me();
+            if (!active) return;
+            if (me) {
+              setAdminUser(me);
+              setIsAdmin(true);
+              await refreshAdminData();
+            } else {
+              setIsAdmin(false);
+              setAdminUser(null);
+            }
+          } catch {
+            if (!active) return;
+            setIsAdmin(false);
+            setAdminUser(null);
+          }
+        }
+      } catch (err) {
+        console.warn('[Piovera API] Bootstrap failed, using cached fallback:', err?.message);
+      } finally {
+        if (active) setIsBootstrapping(false);
+      }
+    }
+
+    hydrate();
+
+    const handleUnauthorized = () => {
+      setIsAdmin(false);
+      setAdminUser(null);
+    };
+    window.addEventListener('piovera:unauthorized', handleUnauthorized);
+
+    return () => {
+      active = false;
+      window.removeEventListener('piovera:unauthorized', handleUnauthorized);
+    };
+  }, [refreshAdminData]);
+
+  // Auth (Laravel Sanctum Bearer Token)
+  const loginAdmin = useCallback(
+    async (email, password) => {
+      try {
+        const data = await authService.login(email, password);
+        setAdminUser(data.user || null);
+        setIsAdmin(true);
+        await refreshAdminData();
+        return { ok: true, user: data.user };
+      } catch (err) {
+        return { ok: false, message: err?.message || 'البريد الإلكتروني أو كلمة المرور غير صحيحة' };
+      }
+    },
+    [refreshAdminData]
+  );
+
+  const logoutAdmin = useCallback(async () => {
+    await authService.logout();
     setIsAdmin(false);
+    setAdminUser(null);
   }, []);
 
   // Products
-  const createProduct = useCallback((data) => {
-    const item = productService.create(data);
-    setProducts(productService.getAll());
-    refreshLogs();
-    return item;
-  }, [refreshLogs]);
+  const createProduct = useCallback(
+    async (data) => {
+      const item = await productService.create(data);
+      if (isApiEnabled()) {
+        setProducts((prev) => [item, ...prev.filter((p) => p.id !== item.id)]);
+      } else {
+        setProducts(productService.getAll());
+      }
+      await refreshLogs();
+      return item;
+    },
+    [refreshLogs]
+  );
 
-  const updateProduct = useCallback((id, patch) => {
-    const item = productService.update(id, patch);
-    setProducts(productService.getAll());
-    refreshLogs();
-    return item;
-  }, [refreshLogs]);
+  const updateProduct = useCallback(
+    async (id, patch) => {
+      const item = await productService.update(id, patch);
+      if (isApiEnabled() && item) {
+        setProducts((prev) => prev.map((p) => (p.id === id || p.id === item.id ? item : p)));
+      } else {
+        setProducts(productService.getAll());
+      }
+      await refreshLogs();
+      return item;
+    },
+    [refreshLogs]
+  );
 
-  const deleteProduct = useCallback((id) => {
-    productService.delete(id);
-    setProducts(productService.getAll());
-    refreshLogs();
-  }, [refreshLogs]);
+  const deleteProduct = useCallback(
+    async (id) => {
+      await productService.delete(id);
+      if (isApiEnabled()) {
+        setProducts((prev) => prev.filter((p) => p.id !== id));
+      } else {
+        setProducts(productService.getAll());
+      }
+      await refreshLogs();
+    },
+    [refreshLogs]
+  );
 
   // Categories
-  const createCategory = useCallback((data) => {
-    const item = categoryService.create(data);
-    setCategories(categoryService.getAll());
-    refreshLogs();
-    return item;
-  }, [refreshLogs]);
+  const createCategory = useCallback(
+    async (data) => {
+      const item = await categoryService.create(data);
+      if (isApiEnabled()) {
+        setCategories((prev) => [...prev, item].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)));
+      } else {
+        setCategories(categoryService.getAll());
+      }
+      await refreshLogs();
+      return item;
+    },
+    [refreshLogs]
+  );
 
-  const updateCategory = useCallback((id, patch) => {
-    const item = categoryService.update(id, patch);
-    setCategories(categoryService.getAll());
-    refreshLogs();
-    return item;
-  }, [refreshLogs]);
+  const updateCategory = useCallback(
+    async (id, patch) => {
+      const item = await categoryService.update(id, patch);
+      if (isApiEnabled() && item) {
+        setCategories((prev) => prev.map((c) => (c.id === id || c.id === item.id ? item : c)));
+      } else {
+        setCategories(categoryService.getAll());
+      }
+      await refreshLogs();
+      return item;
+    },
+    [refreshLogs]
+  );
 
-  const reorderCategories = useCallback((orderedIds) => {
-    categoryService.reorder(orderedIds);
-    setCategories(categoryService.getAll());
-    refreshLogs();
-  }, [refreshLogs]);
+  const reorderCategories = useCallback(
+    async (orderedIds) => {
+      const reordered = await categoryService.reorder(orderedIds);
+      setCategories(isApiEnabled() ? reordered : categoryService.getAll());
+      await refreshLogs();
+    },
+    [refreshLogs]
+  );
 
-  const deleteCategory = useCallback((id) => {
-    categoryService.delete(id);
-    setCategories(categoryService.getAll());
-    refreshLogs();
-  }, [refreshLogs]);
+  const deleteCategory = useCallback(
+    async (id) => {
+      await categoryService.delete(id);
+      if (isApiEnabled()) {
+        setCategories((prev) => prev.filter((c) => c.id !== id));
+      } else {
+        setCategories(categoryService.getAll());
+      }
+      await refreshLogs();
+    },
+    [refreshLogs]
+  );
 
   // Orders
-  const createOrder = useCallback((payload) => {
-    const order = orderService.create(payload);
-    setOrders(orderService.getAll());
-    setCoupons(couponService.getAll());
+  const createOrder = useCallback(async (payload) => {
+    const order = await orderService.create(payload);
+    if (isApiEnabled()) {
+      setOrders((prev) => [order, ...prev.filter((o) => o.id !== order.id)]);
+    } else {
+      setOrders(orderService.getAll());
+      setCoupons(couponService.getAll());
+    }
     return order;
   }, []);
 
-  const approveOrder = useCallback((id) => {
-    const updated = orderService.approve(id);
-    setOrders(orderService.getAll());
-    setProducts(productService.getAll());
-    refreshLogs();
-    return updated;
-  }, [refreshLogs]);
+  const approveOrder = useCallback(
+    async (id) => {
+      const updated = await orderService.approve(id);
+      if (isApiEnabled() && updated) {
+        setOrders((prev) => prev.map((o) => (o.id === id || o.id === updated.id ? updated : o)));
+        const freshProducts = await productService.fetchAdmin();
+        setProducts(freshProducts);
+      } else {
+        setOrders(orderService.getAll());
+        setProducts(productService.getAll());
+      }
+      await refreshLogs();
+      return updated;
+    },
+    [refreshLogs]
+  );
 
-  const markOrderShipped = useCallback((id) => {
-    const updated = orderService.markShipped(id);
-    setOrders(orderService.getAll());
-    setProducts(productService.getAll());
-    refreshLogs();
-    return updated;
-  }, [refreshLogs]);
+  const markOrderShipped = useCallback(
+    async (id) => {
+      const updated = await orderService.markShipped(id);
+      if (isApiEnabled() && updated) {
+        setOrders((prev) => prev.map((o) => (o.id === id || o.id === updated.id ? updated : o)));
+        const freshProducts = await productService.fetchAdmin();
+        setProducts(freshProducts);
+      } else {
+        setOrders(orderService.getAll());
+        setProducts(productService.getAll());
+      }
+      await refreshLogs();
+      return updated;
+    },
+    [refreshLogs]
+  );
 
-  const confirmOrderDelivery = useCallback((id, options) => {
-    const updated = orderService.confirmDelivery(id, options);
-    setOrders(orderService.getAll());
-    setProducts(productService.getAll());
-    refreshLogs();
-    return updated;
-  }, [refreshLogs]);
+  const confirmOrderDelivery = useCallback(
+    async (id, options = {}) => {
+      const updated = await orderService.confirmDelivery(id, options);
+      if (isApiEnabled() && updated) {
+        setOrders((prev) => prev.map((o) => (o.id === id || o.id === updated.id ? updated : o)));
+        if (options.isAdmin) {
+          const freshProducts = await productService.fetchAdmin();
+          setProducts(freshProducts);
+        }
+      } else {
+        setOrders(orderService.getAll());
+        setProducts(productService.getAll());
+      }
+      await refreshLogs();
+      return updated;
+    },
+    [refreshLogs]
+  );
 
-  const rejectOrder = useCallback((id, reason) => {
-    const updated = orderService.reject(id, reason);
-    setOrders(orderService.getAll());
-    refreshLogs();
-    return updated;
-  }, [refreshLogs]);
+  const rejectOrder = useCallback(
+    async (id, reason) => {
+      const updated = await orderService.reject(id, reason);
+      if (isApiEnabled() && updated) {
+        setOrders((prev) => prev.map((o) => (o.id === id || o.id === updated.id ? updated : o)));
+        const freshProducts = await productService.fetchAdmin();
+        setProducts(freshProducts);
+      } else {
+        setOrders(orderService.getAll());
+        setProducts(productService.getAll());
+      }
+      await refreshLogs();
+      return updated;
+    },
+    [refreshLogs]
+  );
 
   // Settings
-  const updatePaymentSettings = useCallback((patch) => {
-    const updated = settingsService.updatePayment(patch);
-    setSettings(updated);
-    refreshLogs();
-    return updated;
-  }, [refreshLogs]);
+  const updatePaymentSettings = useCallback(
+    async (patch) => {
+      const updated = await settingsService.updatePayment(patch);
+      setSettings(updated);
+      await refreshLogs();
+      return updated;
+    },
+    [refreshLogs]
+  );
 
-  const updateShippingSettings = useCallback((zones, freeThreshold) => {
-    const updated = settingsService.updateShipping(zones, freeThreshold);
-    setSettings(updated);
-    refreshLogs();
-    return updated;
-  }, [refreshLogs]);
+  const updateShippingSettings = useCallback(
+    async (zones, freeThreshold) => {
+      const updated = await settingsService.updateShipping(zones, freeThreshold);
+      setSettings(updated);
+      await refreshLogs();
+      return updated;
+    },
+    [refreshLogs]
+  );
 
   // Coupons
-  const createCoupon = useCallback((data) => {
-    const item = couponService.create(data);
-    setCoupons(couponService.getAll());
-    refreshLogs();
-    return item;
-  }, [refreshLogs]);
+  const createCoupon = useCallback(
+    async (data) => {
+      const item = await couponService.create(data);
+      if (isApiEnabled()) {
+        setCoupons((prev) => [item, ...prev.filter((c) => c.id !== item.id)]);
+      } else {
+        setCoupons(couponService.getAll());
+      }
+      await refreshLogs();
+      return item;
+    },
+    [refreshLogs]
+  );
 
-  const updateCoupon = useCallback((id, patch) => {
-    const item = couponService.update(id, patch);
-    setCoupons(couponService.getAll());
-    refreshLogs();
-    return item;
-  }, [refreshLogs]);
+  const updateCoupon = useCallback(
+    async (id, patch) => {
+      const item = await couponService.update(id, patch);
+      if (isApiEnabled() && item) {
+        setCoupons((prev) => prev.map((c) => (c.id === id || c.id === item.id ? item : c)));
+      } else {
+        setCoupons(couponService.getAll());
+      }
+      await refreshLogs();
+      return item;
+    },
+    [refreshLogs]
+  );
 
-  const deleteCoupon = useCallback((id) => {
-    couponService.delete(id);
-    setCoupons(couponService.getAll());
-    refreshLogs();
-  }, [refreshLogs]);
+  const deleteCoupon = useCallback(
+    async (id) => {
+      await couponService.delete(id);
+      if (isApiEnabled()) {
+        setCoupons((prev) => prev.filter((c) => c.id !== id));
+      } else {
+        setCoupons(couponService.getAll());
+      }
+      await refreshLogs();
+    },
+    [refreshLogs]
+  );
 
-  const validateCoupon = useCallback((code, subtotal) => {
+  const validateCoupon = useCallback(async (code, subtotal) => {
     return couponService.validate(code, subtotal);
+  }, []);
+
+  const unboxGiftCoupon = useCallback(async () => {
+    return couponService.unboxGift();
   }, []);
 
   const approvedProducts = useMemo(
@@ -208,16 +451,23 @@ export function StoreProvider({ children }) {
       approvedProducts,
       categories,
       visibleCategories,
+      bundles,
+      reviews,
+      faqs,
       orders,
       settings,
       coupons,
       activityLogs,
       toasts,
       isAdmin,
+      adminUser,
+      isBootstrapping,
       addToast,
       dismissToast,
       loginAdmin,
       logoutAdmin,
+      refreshAdminData,
+      refreshTrackOrders,
       createProduct,
       updateProduct,
       deleteProduct,
@@ -236,22 +486,30 @@ export function StoreProvider({ children }) {
       updateCoupon,
       deleteCoupon,
       validateCoupon,
+      unboxGiftCoupon,
     }),
     [
       products,
       approvedProducts,
       categories,
       visibleCategories,
+      bundles,
+      reviews,
+      faqs,
       orders,
       settings,
       coupons,
       activityLogs,
       toasts,
       isAdmin,
+      adminUser,
+      isBootstrapping,
       addToast,
       dismissToast,
       loginAdmin,
       logoutAdmin,
+      refreshAdminData,
+      refreshTrackOrders,
       createProduct,
       updateProduct,
       deleteProduct,
@@ -270,6 +528,7 @@ export function StoreProvider({ children }) {
       updateCoupon,
       deleteCoupon,
       validateCoupon,
+      unboxGiftCoupon,
     ]
   );
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Truck, Tag, Save, Plus, Trash2, Power } from 'lucide-react';
 import Badge from '../common/Badge';
 import Button from '../common/Button';
@@ -19,6 +19,11 @@ export default function ShippingAndCoupons() {
   const [zones, setZones] = useState(() => settings.shippingZones.map((z) => ({ ...z })));
   const [freeThreshold, setFreeThreshold] = useState(String(settings.freeShippingThreshold));
 
+  useEffect(() => {
+    setZones(settings.shippingZones.map((z) => ({ ...z })));
+    setFreeThreshold(String(settings.freeShippingThreshold));
+  }, [settings.shippingZones, settings.freeShippingThreshold]);
+
   const [couponForm, setCouponForm] = useState({
     code: '',
     type: 'percent',
@@ -32,20 +37,24 @@ export default function ShippingAndCoupons() {
     setZones((prev) => prev.map((z) => (z.id === id ? { ...z, fee } : z)));
   };
 
-  const handleSaveShipping = (e) => {
+  const handleSaveShipping = async (e) => {
     e.preventDefault();
-    updateShippingSettings(zones, Number(freeThreshold) || 0);
-    addToast('تم حفظ أسعار الشحن والحد الأدنى للشحن المجاني');
+    try {
+      await updateShippingSettings(zones, Number(freeThreshold) || 0);
+      addToast('تم حفظ أسعار الشحن والحد الأدنى للشحن المجاني');
+    } catch (err) {
+      addToast(err?.message || 'تعذر حفظ إعدادات الشحن', 'error');
+    }
   };
 
-  const handleAddCoupon = (e) => {
+  const handleAddCoupon = async (e) => {
     e.preventDefault();
     if (!couponForm.code.trim() || !Number(couponForm.value)) {
       addToast('أدخلي كود الخصم وقيمته', 'error');
       return;
     }
     try {
-      createCoupon({
+      await createCoupon({
         ...couponForm,
         value: Number(couponForm.value),
         minOrder: Number(couponForm.minOrder) || 0,
@@ -249,9 +258,13 @@ export default function ShippingAndCoupons() {
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
-                    onClick={() => {
-                      updateCoupon(cpn.id, { active: !cpn.active });
-                      addToast(cpn.active ? 'تم إيقاف الكود' : 'تم تفعيل الكود');
+                    onClick={async () => {
+                      try {
+                        await updateCoupon(cpn.id, { active: !cpn.active });
+                        addToast(cpn.active ? 'تم إيقاف الكود' : 'تم تفعيل الكود');
+                      } catch (err) {
+                        addToast(err?.message || 'تعذر تحديث الكود', 'error');
+                      }
                     }}
                     className="p-2 rounded-xl bg-white border border-[#E8E1D5] text-[#121212] hover:bg-[#EFE8DE]"
                     title={cpn.active ? 'إيقاف' : 'تفعيل'}
@@ -260,9 +273,13 @@ export default function ShippingAndCoupons() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      deleteCoupon(cpn.id);
-                      addToast('تم حذف كود الخصم');
+                    onClick={async () => {
+                      try {
+                        await deleteCoupon(cpn.id);
+                        addToast('تم حذف كود الخصم');
+                      } catch (err) {
+                        addToast(err?.message || 'تعذر حذف الكود', 'error');
+                      }
                     }}
                     className="p-2 rounded-xl bg-[#FEE2E2] text-[#991B1B] hover:bg-[#FECACA]"
                     title="حذف"

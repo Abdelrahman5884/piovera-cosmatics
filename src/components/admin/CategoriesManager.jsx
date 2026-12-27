@@ -31,25 +31,33 @@ export default function CategoriesManager() {
   const [editName, setEditName] = useState('');
   const [editDesc, setEditDesc] = useState('');
 
-  const handleCreate = (e) => {
+  const handleCreate = async (e) => {
     e.preventDefault();
     if (newName.trim().length < 2) {
       addToast('يرجى كتابة اسم التصنيف', 'error');
       return;
     }
-    createCategory({ name: newName.trim(), description: newDesc.trim(), visible: true });
-    setNewName('');
-    setNewDesc('');
-    addToast('تمت إضافة التصنيف بنجاح');
+    try {
+      await createCategory({ name: newName.trim(), description: newDesc.trim(), visible: true });
+      setNewName('');
+      setNewDesc('');
+      addToast('تمت إضافة التصنيف بنجاح');
+    } catch (err) {
+      addToast(err?.message || 'تعذر إضافة التصنيف', 'error');
+    }
   };
 
-  const handleMove = (index, direction) => {
+  const handleMove = async (index, direction) => {
     const target = index + direction;
     if (target < 0 || target >= categories.length) return;
     const ids = categories.map((c) => c.id);
     [ids[index], ids[target]] = [ids[target], ids[index]];
-    reorderCategories(ids);
-    addToast('تم تحديث ترتيب التصنيفات');
+    try {
+      await reorderCategories(ids);
+      addToast('تم تحديث ترتيب التصنيفات');
+    } catch (err) {
+      addToast(err?.message || 'تعذر إعادة ترتيب التصنيفات', 'error');
+    }
   };
 
   const startEdit = (cat) => {
@@ -58,11 +66,15 @@ export default function CategoriesManager() {
     setEditDesc(cat.description || '');
   };
 
-  const saveEdit = (id) => {
+  const saveEdit = async (id) => {
     if (editName.trim().length < 2) return;
-    updateCategory(id, { name: editName.trim(), description: editDesc.trim() });
-    setEditingId(null);
-    addToast('تم حفظ تعديلات التصنيف');
+    try {
+      await updateCategory(id, { name: editName.trim(), description: editDesc.trim() });
+      setEditingId(null);
+      addToast('تم حفظ تعديلات التصنيف');
+    } catch (err) {
+      addToast(err?.message || 'تعذر تحديث التصنيف', 'error');
+    }
   };
 
   return (
@@ -180,9 +192,13 @@ export default function CategoriesManager() {
                   <>
                     <button
                       type="button"
-                      onClick={() => {
-                        updateCategory(cat.id, { visible: !cat.visible });
-                        addToast(cat.visible ? 'تم إخفاء التصنيف' : 'تم إظهار التصنيف');
+                      onClick={async () => {
+                        try {
+                          await updateCategory(cat.id, { visible: !cat.visible });
+                          addToast(cat.visible ? 'تم إخفاء التصنيف' : 'تم إظهار التصنيف');
+                        } catch (err) {
+                          addToast(err?.message || 'تعذر تحديث حالة التصنيف', 'error');
+                        }
                       }}
                       className="p-2.5 rounded-xl bg-[#F6FAFD] border border-[#E8E1D5] text-[#334155] hover:bg-[#EFE8DE]"
                       title={cat.visible ? 'إخفاء من المتجر' : 'إظهار بالمتجر'}
@@ -199,10 +215,14 @@ export default function CategoriesManager() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={async () => {
                         if (window.confirm(`حذف تصنيف "${cat.name}"؟`)) {
-                          deleteCategory(cat.id);
-                          addToast('تم حذف التصنيف');
+                          try {
+                            await deleteCategory(cat.id);
+                            addToast('تم حذف التصنيف');
+                          } catch (err) {
+                            addToast(err?.message || 'تعذر حذف التصنيف', 'error');
+                          }
                         }
                       }}
                       className="p-2.5 rounded-xl bg-[#FEE2E2] text-[#991B1B] hover:bg-[#FECACA]"

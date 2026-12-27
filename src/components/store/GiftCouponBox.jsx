@@ -625,7 +625,7 @@ function LuxuryGiftBox3D({ phase = 'closed', size = 'lg', onClick }) {
 }
 
 export default function GiftCouponBox() {
-  const { addToast } = useStore();
+  const { addToast, unboxGiftCoupon } = useStore();
   const { itemCount, openCart, applyGiftCoupon, isOpen: isCartOpen } = useCart();
 
   const [reward, setReward] = useState(() => storage.get(GIFT_REWARD_KEY, null));
@@ -699,14 +699,25 @@ export default function GiftCouponBox() {
     setModalOpen(true);
   };
 
-  const handleUnbox = () => {
+  const handleUnbox = async () => {
     if (phase === 'opening') return;
     setPhase('opening');
-    const picked = pickWeightedReward();
-    const won = {
-      ...picked,
-      expiresAt: Date.now() + COUPON_VALIDITY_MS,
-    };
+
+    let won = null;
+    try {
+      won = await unboxGiftCoupon();
+    } catch {
+      won = null;
+    }
+
+    if (!won) {
+      const picked = pickWeightedReward();
+      won = {
+        ...picked,
+        expiresAt: Date.now() + COUPON_VALIDITY_MS,
+      };
+    }
+
     setTimeout(() => {
       setReward(won);
       storage.set(GIFT_REWARD_KEY, won);

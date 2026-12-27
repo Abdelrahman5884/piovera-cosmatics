@@ -18,10 +18,9 @@ import MobileCartBar from '../components/store/MobileCartBar';
 import ScrollReveal from '../components/common/ScrollReveal';
 import { useStore } from '../context/StoreContext';
 import { useCart } from '../context/CartContext';
-import { SEED_BUNDLES } from '../data/seedData';
 
 export default function HomePage() {
-  const { approvedProducts, visibleCategories } = useStore();
+  const { approvedProducts, visibleCategories, bundles } = useStore();
   const { addItem, addBundle, itemCount } = useCart();
 
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -36,7 +35,7 @@ export default function HomePage() {
   };
 
   const handleOrderRoyalRoutine = () => {
-    const royal = SEED_BUNDLES[0];
+    const royal = bundles[0];
     if (royal) addBundle(royal);
   };
 

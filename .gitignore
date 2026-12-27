@@ -22,3 +22,8 @@ Thumbs.db
 
 .vercel
 .env*
+!.env.example
+!.env.development
+
+# Separate Laravel backend repository
+backend/

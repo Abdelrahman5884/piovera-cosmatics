@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import ScrollReveal from '../common/ScrollReveal';
-import { SEED_FAQS } from '../../data/seedData';
+import { useStore } from '../../context/StoreContext';
 import { LUXURY_EASE } from '../../utils/formatters';
 
 export default function FaqSection() {
-  const [openId, setOpenId] = useState(SEED_FAQS[0]?.id || null);
+  const { faqs } = useStore();
+  const [openId, setOpenId] = useState(faqs[0]?.id || null);
 
   return (
     <section id="faq" className="py-8 sm:py-20 bg-[#F6FAFD]">
@@ -18,7 +19,7 @@ export default function FaqSection() {
         </ScrollReveal>
 
         <div className="mt-5 sm:mt-7 space-y-2.5 sm:space-y-3">
-          {SEED_FAQS.map((faq, idx) => {
+          {faqs.map((faq, idx) => {
             const isOpen = openId === faq.id;
             return (
               <ScrollReveal key={faq.id} delay={idx * 0.04}>

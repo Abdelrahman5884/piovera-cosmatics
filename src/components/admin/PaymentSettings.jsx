@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Smartphone, Landmark, Save, ShieldCheck } from 'lucide-react';
 import Button from '../common/Button';
 import { useStore } from '../../context/StoreContext';
@@ -7,14 +7,22 @@ export default function PaymentSettings() {
   const { settings, updatePaymentSettings, addToast } = useStore();
   const [form, setForm] = useState({ ...settings.payment });
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    setForm({ ...settings.payment });
+  }, [settings.payment]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.vodafoneCashNumber.trim() || !form.instaPayHandle.trim()) {
       addToast('يرجى إدخال رقم فودافون كاش وحساب إنستاباي', 'error');
       return;
     }
-    updatePaymentSettings(form);
-    addToast('تم تحديث بيانات التحويل بنجاح — تظهر الآن مباشرة في صفحة الدفع');
+    try {
+      await updatePaymentSettings(form);
+      addToast('تم تحديث بيانات التحويل بنجاح — تظهر الآن مباشرة في صفحة الدفع');
+    } catch (err) {
+      addToast(err?.message || 'تعذر حفظ بيانات الدفع', 'error');
+    }
   };
 
   return (

@@ -2,10 +2,12 @@ import { Check, ShoppingBag } from 'lucide-react';
 import ScrollReveal from '../common/ScrollReveal';
 import Badge from '../common/Badge';
 import Button from '../common/Button';
-import { SEED_BUNDLES } from '../../data/seedData';
+import { useStore } from '../../context/StoreContext';
 import { calcDiscountPercent, formatCurrency } from '../../utils/formatters';
 
 export default function BundlesSection({ onAddBundle }) {
+  const { bundles } = useStore();
+
   return (
     <section id="bundles" className="py-8 sm:py-20 bg-white border-y border-[#DCEBF2]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -16,7 +18,7 @@ export default function BundlesSection({ onAddBundle }) {
         </ScrollReveal>
 
         <div className="mt-5 sm:mt-8 grid lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
-          {SEED_BUNDLES.map((bundle, idx) => {
+          {bundles.map((bundle, idx) => {
             const savings = bundle.oldPrice - bundle.price;
             const discountPct = calcDiscountPercent(bundle.price, bundle.oldPrice);
 

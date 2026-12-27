@@ -1,4 +1,5 @@
 import { SEED_CATEGORIES } from '../data/seedData';
+import { apiClient, isApiEnabled } from './apiClient';
 import { storage, generateId } from './storage';
 import { activityLogService } from './activityLogService';
 
@@ -14,7 +15,28 @@ export const categoryService = {
     return this.getAll().filter((c) => c.visible !== false);
   },
 
-  create(data) {
+  async fetchPublic() {
+    if (isApiEnabled()) {
+      const res = await apiClient.get('/store/categories');
+      return res.data || [];
+    }
+    return this.getVisible();
+  },
+
+  async fetchAdmin() {
+    if (isApiEnabled()) {
+      const res = await apiClient.get('/admin/categories', { auth: true });
+      return res.data || [];
+    }
+    return this.getAll();
+  },
+
+  async create(data) {
+    if (isApiEnabled()) {
+      const res = await apiClient.post('/admin/categories', data, { auth: true });
+      return res.data;
+    }
+
     const list = this.getAll();
     const nextOrder = list.length ? Math.max(...list.map((c) => c.order ?? 0)) + 1 : 1;
     const item = {
@@ -36,7 +58,14 @@ export const categoryService = {
     return item;
   },
 
-  update(id, patch) {
+  async update(id, patch) {
+    if (isApiEnabled()) {
+      const res = await apiClient.patch(`/admin/categories/${encodeURIComponent(id)}`, patch, {
+        auth: true,
+      });
+      return res.data;
+    }
+
     const list = this.getAll();
     const prev = list.find((c) => c.id === id);
     if (!prev) return null;
@@ -52,7 +81,12 @@ export const categoryService = {
     return updated.find((c) => c.id === id);
   },
 
-  reorder(orderedIds) {
+  async reorder(orderedIds) {
+    if (isApiEnabled()) {
+      const res = await apiClient.put('/admin/categories/reorder', { orderedIds }, { auth: true });
+      return res.data || [];
+    }
+
     const list = this.getAll();
     const map = new Map(list.map((c) => [c.id, c]));
     const updated = orderedIds
@@ -70,7 +104,12 @@ export const categoryService = {
     return updated;
   },
 
-  delete(id) {
+  async delete(id) {
+    if (isApiEnabled()) {
+      await apiClient.delete(`/admin/categories/${encodeURIComponent(id)}`, { auth: true });
+      return true;
+    }
+
     const list = this.getAll();
     const target = list.find((c) => c.id === id);
     const updated = list.filter((c) => c.id !== id);

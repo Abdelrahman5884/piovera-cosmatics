@@ -1,4 +1,5 @@
 import { SEED_ORDERS } from '../data/seedData';
+import { apiClient, isApiEnabled } from './apiClient';
 import { storage, generateId } from './storage';
 import { productService } from './productService';
 import { couponService } from './couponService';
@@ -26,6 +27,13 @@ function nextOrderCode(orders) {
   return `PV-${maxNum + 1}`;
 }
 
+function rememberMyOrder(order) {
+  const myIds = storage.get(MY_ORDERS_KEY, []);
+  const keys = [order.id, order.orderCode].filter(Boolean);
+  const merged = [...new Set([...keys, ...myIds])].slice(0, 80);
+  storage.set(MY_ORDERS_KEY, merged);
+}
+
 export const orderService = {
   getAll() {
     const list = storage.get(KEY, SEED_ORDERS);
@@ -36,23 +44,46 @@ export const orderService = {
     return storage.get(MY_ORDERS_KEY, []);
   },
 
-  findByCodeOrPhone(query) {
+  async fetchAdmin(filters = {}) {
+    if (isApiEnabled()) {
+      const res = await apiClient.get('/admin/orders', { auth: true, query: filters });
+      return res.data || [];
+    }
+    return this.getAll();
+  },
+
+  async track(query = '', status = 'all') {
+    if (isApiEnabled()) {
+      const res = await apiClient.get('/store/orders/track', {
+        query: { q: query, status },
+      });
+      return res.data || [];
+    }
+
     const clean = String(query || '').trim().toLowerCase();
-    if (!clean) return this.getAll();
     const digitsOnly = clean.replace(/\D/g, '');
     return this.getAll().filter((o) => {
+      if (status !== 'all' && o.status !== status) return false;
+      if (!clean) return true;
       const codeMatch = o.orderCode.toLowerCase().includes(clean);
       const nameMatch = (o.customer.fullName || '').toLowerCase().includes(clean);
       const govMatch = (o.customer.governorate || '').toLowerCase().includes(clean);
       const phoneMatch =
-        digitsOnly.length >= 4 &&
+        digitsOnly.length >= 3 &&
         (o.customer.phone.replace(/\D/g, '').includes(digitsOnly) ||
           (o.customer.backupPhone || '').replace(/\D/g, '').includes(digitsOnly));
       return codeMatch || nameMatch || govMatch || phoneMatch;
     });
   },
 
-  create(payload) {
+  async create(payload) {
+    if (isApiEnabled()) {
+      const res = await apiClient.post('/store/orders', payload);
+      const created = res.data;
+      rememberMyOrder(created);
+      return created;
+    }
+
     const list = this.getAll();
     const order = {
       id: generateId('ord'),
@@ -67,9 +98,7 @@ export const orderService = {
     };
     const updated = [order, ...list];
     storage.set(KEY, updated);
-
-    const myIds = this.getMyOrderIds();
-    storage.set(MY_ORDERS_KEY, [order.id, ...myIds].slice(0, 50));
+    rememberMyOrder(order);
 
     if (order.couponCode) {
       couponService.incrementUsage(order.couponCode);
@@ -77,7 +106,12 @@ export const orderService = {
     return order;
   },
 
-  approve(id) {
+  async approve(id) {
+    if (isApiEnabled()) {
+      const res = await apiClient.patch(`/admin/orders/${encodeURIComponent(id)}/approve`, {}, { auth: true });
+      return res.data;
+    }
+
     const list = this.getAll();
     const target = list.find((o) => o.id === id);
     if (!target) return null;
@@ -106,7 +140,12 @@ export const orderService = {
     return updated.find((o) => o.id === id);
   },
 
-  markShipped(id) {
+  async markShipped(id) {
+    if (isApiEnabled()) {
+      const res = await apiClient.patch(`/admin/orders/${encodeURIComponent(id)}/ship`, {}, { auth: true });
+      return res.data;
+    }
+
     const list = this.getAll();
     const target = list.find((o) => o.id === id);
     if (!target) return null;
@@ -132,7 +171,24 @@ export const orderService = {
     return updated.find((o) => o.id === id);
   },
 
-  confirmDelivery(id, { rating = 5, note = '', actor = 'العميلة' } = {}) {
+  async confirmDelivery(id, { rating = 5, note = '', actor = 'العميلة', isAdmin = false } = {}) {
+    if (isApiEnabled()) {
+      if (isAdmin) {
+        const res = await apiClient.patch(
+          `/admin/orders/${encodeURIComponent(id)}/deliver`,
+          { rating, note, actor },
+          { auth: true }
+        );
+        return res.data;
+      }
+
+      const res = await apiClient.post(
+        `/store/orders/${encodeURIComponent(id)}/confirm-delivery`,
+        { rating, note, actor }
+      );
+      return res.data;
+    }
+
     const list = this.getAll();
     const target = list.find((o) => o.id === id);
     if (!target) return null;
@@ -173,7 +229,16 @@ export const orderService = {
     return updated.find((o) => o.id === id);
   },
 
-  reject(id, reason) {
+  async reject(id, reason) {
+    if (isApiEnabled()) {
+      const res = await apiClient.patch(
+        `/admin/orders/${encodeURIComponent(id)}/reject`,
+        { reason },
+        { auth: true }
+      );
+      return res.data;
+    }
+
     const list = this.getAll();
     const target = list.find((o) => o.id === id);
     if (!target) return null;
@@ -195,7 +260,15 @@ export const orderService = {
     return updated.find((o) => o.id === id);
   },
 
-  exportApprovedCSV(orders) {
+  async exportApprovedCSV(orders = []) {
+    if (isApiEnabled()) {
+      const result = await apiClient.downloadFile('/admin/orders/export', {
+        auth: true,
+        fallbackFilename: `piovera-approved-orders-${new Date().toISOString().slice(0, 10)}.csv`,
+      });
+      return result.count;
+    }
+
     const exportList = orders.filter(
       (o) => o.status === 'approved' || o.status === 'shipped' || o.status === 'delivered'
     );

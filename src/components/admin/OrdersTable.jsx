@@ -55,12 +55,16 @@ export default function OrdersTable({ onReviewOrder }) {
     });
   }, [orders, search, statusFilter, paymentFilter, govFilter, dateFilter]);
 
-  const handleExportCSV = () => {
-    const count = orderService.exportApprovedCSV(orders);
-    if (count === 0) {
-      addToast('لا توجد طلبات مؤكدة أو مشحونة للتصدير حالياً', 'info');
-    } else {
-      addToast(`تم تصدير ${count} طلب بصيغة CSV متوافقة مع Excel`);
+  const handleExportCSV = async () => {
+    try {
+      const count = await orderService.exportApprovedCSV(orders);
+      if (count === 0) {
+        addToast('لا توجد طلبات مؤكدة أو مشحونة للتصدير حالياً', 'info');
+      } else {
+        addToast(`تم تصدير ${count} طلب بصيغة CSV متوافقة مع Excel`);
+      }
+    } catch (err) {
+      addToast(err?.message || 'تعذر تصدير ملف الطلبات', 'error');
     }
   };
 

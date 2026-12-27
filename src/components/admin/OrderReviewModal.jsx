@@ -35,21 +35,27 @@ export default function OrderReviewModal({
   const [rejectionReason, setRejectionReason] = useState('');
   const [rejectError, setRejectError] = useState('');
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   if (!order) return null;
 
   const statusMeta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.pending;
 
-  const handleConfirmReject = () => {
+  const handleConfirmReject = async () => {
     if (rejectionReason.trim().length < 6) {
       setRejectError('يرجى كتابة سبب واضح للرفض (يظهر للعميلة في صفحة التتبع)');
       return;
     }
-    onReject(order.id, rejectionReason.trim());
-    setRejectMode(false);
-    setRejectionReason('');
-    setRejectError('');
-    onClose();
+    setBusy(true);
+    try {
+      await onReject(order.id, rejectionReason.trim());
+      setRejectMode(false);
+      setRejectionReason('');
+      setRejectError('');
+      onClose();
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -282,9 +288,15 @@ export default function OrderReviewModal({
                 order.status !== 'delivered' && (
                   <Button
                     variant="sage"
-                    onClick={() => {
-                      onApprove(order.id);
-                      onClose();
+                    disabled={busy}
+                    onClick={async () => {
+                      setBusy(true);
+                      try {
+                        await onApprove(order.id);
+                        onClose();
+                      } finally {
+                        setBusy(false);
+                      }
                     }}
                     className="min-h-[44px]"
                   >
@@ -296,9 +308,15 @@ export default function OrderReviewModal({
               {order.status !== 'shipped' && order.status !== 'delivered' && (
                 <Button
                   variant="primary"
-                  onClick={() => {
-                    onMarkShipped(order.id);
-                    onClose();
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    try {
+                      await onMarkShipped(order.id);
+                      onClose();
+                    } finally {
+                      setBusy(false);
+                    }
                   }}
                   className="min-h-[44px]"
                 >
@@ -310,9 +328,15 @@ export default function OrderReviewModal({
               {order.status !== 'delivered' && order.status !== 'rejected' && (
                 <Button
                   variant="gold"
-                  onClick={() => {
-                    onConfirmDelivery?.(order.id);
-                    onClose();
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    try {
+                      await onConfirmDelivery?.(order.id);
+                      onClose();
+                    } finally {
+                      setBusy(false);
+                    }
                   }}
                   className="min-h-[44px]"
                 >

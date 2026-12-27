@@ -1,0 +1,40 @@
+import {
+  SEED_BUNDLES,
+  SEED_CATEGORIES,
+  SEED_FAQS,
+  SEED_PRODUCTS,
+  SEED_REVIEWS,
+  SEED_SETTINGS,
+} from '../data/seedData';
+import { apiClient, isApiEnabled } from './apiClient';
+import { storage } from './storage';
+
+export const storefrontService = {
+  async bootstrap() {
+    if (isApiEnabled()) {
+      const res = await apiClient.get('/store/bootstrap');
+      return res.data;
+    }
+
+    return {
+      categories: storage.get('categories', SEED_CATEGORIES),
+      products: storage.get('products', SEED_PRODUCTS),
+      bundles: SEED_BUNDLES,
+      reviews: SEED_REVIEWS,
+      faqs: SEED_FAQS,
+      settings: storage.get('settings', SEED_SETTINGS),
+    };
+  },
+
+  async fetchDashboardOverview() {
+    if (!isApiEnabled()) return null;
+    const res = await apiClient.get('/admin/dashboard/overview', { auth: true });
+    return res.data;
+  },
+
+  async submitReview(payload) {
+    if (!isApiEnabled()) return null;
+    const res = await apiClient.post('/store/reviews', payload);
+    return res.data;
+  },
+};

@@ -1,4 +1,5 @@
 import { SEED_COUPONS } from '../data/seedData';
+import { ApiError, apiClient, isApiEnabled } from './apiClient';
 import { storage, generateId } from './storage';
 import { activityLogService } from './activityLogService';
 
@@ -23,24 +24,52 @@ export const couponService = {
     return list;
   },
 
-  validate(rawCode, subtotal) {
+  async fetchAdmin() {
+    if (isApiEnabled()) {
+      const res = await apiClient.get('/admin/coupons', { auth: true });
+      return res.data || [];
+    }
+    return this.getAll();
+  },
+
+  async validate(rawCode, subtotal) {
+    if (isApiEnabled()) {
+      try {
+        const res = await apiClient.post('/store/coupons/validate', {
+          code: String(rawCode || '').trim().toUpperCase(),
+          subtotal: Number(subtotal) || 0,
+        });
+        return res.data;
+      } catch (err) {
+        if (err instanceof ApiError && err.payload?.data) {
+          return err.payload.data;
+        }
+        return { valid: false, discount: 0, coupon: null, message: err.message || 'كود الخصم غير صالح' };
+      }
+    }
+
+    return this.validateLocal(rawCode, subtotal);
+  },
+
+  validateLocal(rawCode, subtotal) {
     const code = String(rawCode || '').trim().toUpperCase();
-    if (!code) return { valid: false, message: 'يرجى إدخال كود الخصم' };
+    if (!code) return { valid: false, discount: 0, message: 'يرجى إدخال كود الخصم' };
 
     const coupon = this.getAll().find((c) => c.code.toUpperCase() === code);
-    if (!coupon) return { valid: false, message: 'كود الخصم غير صحيح' };
-    if (!coupon.active) return { valid: false, message: 'هذا الكود غير مفعل حالياً' };
+    if (!coupon) return { valid: false, discount: 0, message: 'كود الخصم غير صحيح' };
+    if (!coupon.active) return { valid: false, discount: 0, message: 'هذا الكود غير مفعل حالياً' };
 
     if (coupon.expiresAt) {
       const expiry = new Date(`${coupon.expiresAt}T23:59:59`);
       if (!Number.isNaN(expiry.getTime()) && expiry < new Date()) {
-        return { valid: false, message: 'انتهت صلاحية كود الخصم' };
+        return { valid: false, discount: 0, message: 'انتهت صلاحية كود الخصم' };
       }
     }
 
     if (coupon.minOrder && subtotal < coupon.minOrder) {
       return {
         valid: false,
+        discount: 0,
         message: `الحد الأدنى لاستخدام هذا الكود هو ${coupon.minOrder} ج.م`,
       };
     }
@@ -61,7 +90,20 @@ export const couponService = {
     };
   },
 
-  create(data) {
+  async unboxGift() {
+    if (isApiEnabled()) {
+      const res = await apiClient.post('/store/gift-box/unbox');
+      return res.data;
+    }
+    return null;
+  },
+
+  async create(data) {
+    if (isApiEnabled()) {
+      const res = await apiClient.post('/admin/coupons', data, { auth: true });
+      return res.data;
+    }
+
     const list = this.getAll();
     const code = String(data.code || '').trim().toUpperCase();
     if (list.some((c) => c.code.toUpperCase() === code)) {
@@ -89,7 +131,14 @@ export const couponService = {
     return item;
   },
 
-  update(id, patch) {
+  async update(id, patch) {
+    if (isApiEnabled()) {
+      const res = await apiClient.patch(`/admin/coupons/${encodeURIComponent(id)}`, patch, {
+        auth: true,
+      });
+      return res.data;
+    }
+
     const list = this.getAll();
     const prev = list.find((c) => c.id === id);
     if (!prev) return null;
@@ -105,7 +154,12 @@ export const couponService = {
     return updated.find((c) => c.id === id);
   },
 
-  delete(id) {
+  async delete(id) {
+    if (isApiEnabled()) {
+      await apiClient.delete(`/admin/coupons/${encodeURIComponent(id)}`, { auth: true });
+      return true;
+    }
+
     const list = this.getAll();
     const target = list.find((c) => c.id === id);
     const updated = list.filter((c) => c.id !== id);

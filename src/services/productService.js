@@ -1,4 +1,5 @@
 import { SEED_PRODUCTS } from '../data/seedData';
+import { apiClient, isApiEnabled } from './apiClient';
 import { storage, generateId } from './storage';
 import { activityLogService } from './activityLogService';
 
@@ -23,7 +24,28 @@ export const productService = {
     return this.getAll().find((p) => p.id === id) || null;
   },
 
-  create(data) {
+  async fetchPublic(filters = {}) {
+    if (isApiEnabled()) {
+      const res = await apiClient.get('/store/products', { query: filters });
+      return res.data || [];
+    }
+    return this.getApproved();
+  },
+
+  async fetchAdmin(filters = {}) {
+    if (isApiEnabled()) {
+      const res = await apiClient.get('/admin/products', { auth: true, query: filters });
+      return res.data || [];
+    }
+    return this.getAll();
+  },
+
+  async create(data) {
+    if (isApiEnabled()) {
+      const res = await apiClient.post('/admin/products', data, { auth: true });
+      return res.data;
+    }
+
     const list = this.getAll();
     const item = {
       id: generateId('prod'),
@@ -68,7 +90,29 @@ export const productService = {
     return item;
   },
 
-  update(id, patch) {
+  async update(id, patch) {
+    if (isApiEnabled()) {
+      const keys = Object.keys(patch);
+      if (keys.length === 1 && keys[0] === 'status') {
+        const res = await apiClient.patch(`/admin/products/${encodeURIComponent(id)}/status`, {
+          status: patch.status,
+        }, { auth: true });
+        return res.data;
+      }
+
+      if (keys.every((k) => k === 'price' || k === 'oldPrice')) {
+        const res = await apiClient.patch(`/admin/products/${encodeURIComponent(id)}/price`, patch, {
+          auth: true,
+        });
+        return res.data;
+      }
+
+      const res = await apiClient.patch(`/admin/products/${encodeURIComponent(id)}`, patch, {
+        auth: true,
+      });
+      return res.data;
+    }
+
     const list = this.getAll();
     const prev = list.find((p) => p.id === id);
     if (!prev) return null;
@@ -112,7 +156,12 @@ export const productService = {
     return updated.find((p) => p.id === id);
   },
 
-  delete(id) {
+  async delete(id) {
+    if (isApiEnabled()) {
+      await apiClient.delete(`/admin/products/${encodeURIComponent(id)}`, { auth: true });
+      return true;
+    }
+
     const list = this.getAll();
     const target = list.find((p) => p.id === id);
     const updated = list.filter((p) => p.id !== id);

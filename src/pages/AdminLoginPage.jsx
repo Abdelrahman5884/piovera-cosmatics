@@ -14,21 +14,27 @@ export default function AdminLoginPage() {
   const [email, setEmail] = useState(DEMO_ADMIN_CREDENTIALS.email);
   const [password, setPassword] = useState(DEMO_ADMIN_CREDENTIALS.password);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   if (isAdmin) {
     return <Navigate to="/admin" replace />;
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    const ok = loginAdmin(email, password);
-    if (!ok) {
-      setError('البريد الإلكتروني أو كلمة المرور غير صحيحة');
-      return;
+    setSubmitting(true);
+    try {
+      const result = await loginAdmin(email, password);
+      if (!result?.ok) {
+        setError(result?.message || 'البريد الإلكتروني أو كلمة المرور غير صحيحة');
+        return;
+      }
+      addToast('مرحباً بك في لوحة تحكم Piovera');
+      navigate('/admin', { replace: true });
+    } finally {
+      setSubmitting(false);
     }
-    addToast('مرحباً بك في لوحة تحكم Piovera');
-    navigate('/admin', { replace: true });
   };
 
   return (
@@ -93,8 +99,8 @@ export default function AdminLoginPage() {
               </div>
             )}
 
-            <Button type="submit" variant="gold" size="lg" className="w-full min-h-[48px]">
-              تسجيل الدخول
+            <Button type="submit" variant="gold" size="lg" disabled={submitting} className="w-full min-h-[48px]">
+              {submitting ? 'جاري التحقق...' : 'تسجيل الدخول'}
             </Button>
           </form>
 
