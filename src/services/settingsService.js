@@ -1,13 +1,39 @@
-import { SEED_SETTINGS } from '../data/seedData';
+import { DEFAULT_GIFT_BOX_SETTINGS, SEED_SETTINGS } from '../data/seedData';
 import { apiClient, isApiEnabled } from './apiClient';
 import { storage } from './storage';
 import { activityLogService } from './activityLogService';
 
 const KEY = 'settings';
 
+export function normalizeGiftBoxSettings(raw = {}) {
+  const minPercent = Math.max(1, Math.min(90, Math.round(Number(raw.minPercent ?? DEFAULT_GIFT_BOX_SETTINGS.minPercent) || 10)));
+  const maxPercent = Math.max(minPercent, Math.min(90, Math.round(Number(raw.maxPercent ?? DEFAULT_GIFT_BOX_SETTINGS.maxPercent) || 25)));
+  const fixedPercent = Math.max(1, Math.min(90, Math.round(Number(raw.fixedPercent ?? DEFAULT_GIFT_BOX_SETTINGS.fixedPercent) || 15)));
+  return {
+    enabled: raw.enabled !== false,
+    mode: raw.mode === 'fixed' ? 'fixed' : 'range',
+    minPercent,
+    maxPercent,
+    fixedPercent,
+    offerDurationMinutes: Math.max(1, Math.min(10080, Math.round(Number(raw.offerDurationMinutes ?? DEFAULT_GIFT_BOX_SETTINGS.offerDurationMinutes) || 20))),
+    couponValidityMinutes: Math.max(1, Math.min(10080, Math.round(Number(raw.couponValidityMinutes ?? DEFAULT_GIFT_BOX_SETTINGS.couponValidityMinutes) || 30))),
+    minOrder: Math.max(0, Number(raw.minOrder ?? 0) || 0),
+    updatedAt: raw.updatedAt || '',
+  };
+}
+
 export const settingsService = {
   get() {
-    return storage.get(KEY, SEED_SETTINGS);
+    const raw = storage.get(KEY, SEED_SETTINGS);
+    return {
+      ...SEED_SETTINGS,
+      ...raw,
+      payment: {
+        ...SEED_SETTINGS.payment,
+        ...(raw?.payment || {}),
+      },
+      giftBox: normalizeGiftBoxSettings(raw?.giftBox),
+    };
   },
 
   async fetchPublic() {
@@ -85,6 +111,42 @@ export const settingsService = {
       summary: 'تم تحديث تعريفة الشحن والحد الأدنى للشحن المجاني',
       oldValue: `شحن مجاني فوق ${current.freeShippingThreshold} ج.م`,
       newValue: `شحن مجاني فوق ${updated.freeShippingThreshold} ج.م`,
+    });
+    return updated;
+  },
+
+  async updateGiftBox(giftBoxPatch) {
+    const normalized = normalizeGiftBoxSettings({
+      ...giftBoxPatch,
+      updatedAt: new Date().toISOString(),
+    });
+
+    if (isApiEnabled()) {
+      const res = await apiClient.put('/admin/settings/gift-box', normalized, { auth: true });
+      return res.data;
+    }
+
+    const current = this.get();
+    const prev = current.giftBox || DEFAULT_GIFT_BOX_SETTINGS;
+    const updated = {
+      ...current,
+      giftBox: normalized,
+    };
+    storage.set(KEY, updated);
+
+    const oldLabel =
+      prev.mode === 'fixed' ? `${prev.fixedPercent}%` : `${prev.minPercent}% – ${prev.maxPercent}%`;
+    const newLabel =
+      normalized.mode === 'fixed'
+        ? `${normalized.fixedPercent}%`
+        : `${normalized.minPercent}% – ${normalized.maxPercent}%`;
+
+    activityLogService.log({
+      entity: 'coupon',
+      action: 'تحديث صندوق الهدايا',
+      summary: `تعديل صندوق الهدايا (${normalized.enabled ? 'مفعّل' : 'موقوف'} — العرض ${normalized.offerDurationMinutes} د / الصلاحية ${normalized.couponValidityMinutes} د)`,
+      oldValue: oldLabel,
+      newValue: newLabel,
     });
     return updated;
   },

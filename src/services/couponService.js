@@ -2,6 +2,7 @@ import { SEED_COUPONS } from '../data/seedData';
 import { ApiError, apiClient, isApiEnabled } from './apiClient';
 import { storage, generateId } from './storage';
 import { activityLogService } from './activityLogService';
+import { settingsService } from './settingsService';
 
 const KEY = 'coupons';
 const GIFT_SEED_FLAG = 'gift_coupons_synced_v1';
@@ -90,12 +91,84 @@ export const couponService = {
     };
   },
 
-  async unboxGift() {
+  async unboxGift(giftBoxOverride = null) {
     if (isApiEnabled()) {
       const res = await apiClient.post('/store/gift-box/unbox');
       return res.data;
     }
-    return null;
+
+    const cfg = giftBoxOverride || settingsService.get().giftBox;
+    if (cfg.enabled === false) {
+      throw new Error('صندوق الهدايا غير متاح حالياً');
+    }
+
+    const minP = Math.max(1, Math.min(90, Number(cfg.minPercent) || 10));
+    const maxP = Math.max(minP, Math.min(90, Number(cfg.maxPercent) || 25));
+    const fixedP = Math.max(1, Math.min(90, Number(cfg.fixedPercent) || 15));
+    const validityMin = Math.max(1, Number(cfg.couponValidityMinutes) || 30);
+    const minOrder = Math.max(0, Number(cfg.minOrder) || 0);
+
+    let percent;
+    if (cfg.mode === 'fixed' || minP === maxP) {
+      percent = cfg.mode === 'fixed' ? fixedP : minP;
+    } else {
+      const span = maxP - minP;
+      const step = span >= 5 && minP % 5 === 0 && maxP % 5 === 0 ? 5 : 1;
+      const candidates = [];
+      for (let v = minP; v <= maxP; v += step) candidates.push(v);
+      const weights = candidates.map((_, idx) => {
+        const dist = Math.abs(idx - (candidates.length - 1) * 0.35);
+        return Math.max(10, Math.round(45 - dist * 10));
+      });
+      const totalWeight = weights.reduce((s, w) => s + w, 0);
+      let roll = Math.random() * totalWeight;
+      percent = candidates[0];
+      for (let i = 0; i < candidates.length; i += 1) {
+        roll -= weights[i];
+        if (roll <= 0) {
+          percent = candidates[i];
+          break;
+        }
+      }
+    }
+
+    const code = `GIFT${percent}`;
+    const list = this.getAll();
+    const existingIdx = list.findIndex((c) => c.code.toUpperCase() === code);
+    const couponRecord = {
+      id: existingIdx >= 0 ? list[existingIdx].id : `cpn-gift-${percent}`,
+      code,
+      type: 'percent',
+      value: percent,
+      minOrder,
+      active: true,
+      expiresAt: new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10),
+      usageCount: existingIdx >= 0 ? list[existingIdx].usageCount || 0 : 0,
+      description: `هدية صندوق الخصم — خصم ${percent}%`,
+    };
+    const nextList =
+      existingIdx >= 0
+        ? list.map((c, idx) => (idx === existingIdx ? couponRecord : c))
+        : [...list, couponRecord];
+    storage.set(KEY, nextList);
+
+    const isVip = cfg.mode === 'range' && percent >= maxP;
+    return {
+      code,
+      percent,
+      badge: isVip ? `${percent}% VIP` : `${percent}%`,
+      vip: isVip,
+      title:
+        cfg.mode === 'fixed'
+          ? 'هديتكِ جاهزة!'
+          : percent >= maxP
+            ? 'الجائزة الكبرى!'
+            : percent >= (minP + maxP) / 2
+              ? 'خصم VIP مميز!'
+              : 'هدية رائعة لكِ!',
+      subtitle: `خصم ${percent}% فوري على جميع منتجات وباقات PIOVERA`,
+      expiresAt: Date.now() + validityMin * 60 * 1000,
+    };
   },
 
   async create(data) {

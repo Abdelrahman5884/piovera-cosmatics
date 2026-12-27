@@ -236,6 +236,18 @@ export const SEED_SHIPPING_ZONES = [
   { id: 'gov-southsinai', name: 'جنوب سيناء', fee: 120 },
 ];
 
+export const DEFAULT_GIFT_BOX_SETTINGS = {
+  enabled: true,
+  mode: 'range',
+  minPercent: 10,
+  maxPercent: 25,
+  fixedPercent: 15,
+  offerDurationMinutes: 20,
+  couponValidityMinutes: 30,
+  minOrder: 0,
+  updatedAt: '',
+};
+
 export const SEED_SETTINGS = {
   freeShippingThreshold: 1200,
   payment: {
@@ -246,6 +258,7 @@ export const SEED_SETTINGS = {
     instaPayName: 'PIOVERA Maison de Soin',
     instaPayLink: 'https://ipn.eg/S/piovera.cosmatics/instapay',
   },
+  giftBox: DEFAULT_GIFT_BOX_SETTINGS,
   shippingZones: SEED_SHIPPING_ZONES,
 };
 

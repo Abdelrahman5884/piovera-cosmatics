@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Gift,
@@ -15,104 +15,87 @@ import {
 } from 'lucide-react';
 import ScrollReveal from '../common/ScrollReveal';
 import { storage } from '../../services/storage';
+import { normalizeGiftBoxSettings } from '../../services/settingsService';
 import { useCart } from '../../context/CartContext';
 import { useStore } from '../../context/StoreContext';
 import { LUXURY_EASE } from '../../utils/formatters';
 
 const GIFT_REWARD_KEY = 'gift_box_reward_v2';
-const OFFER_DEADLINE_KEY = 'gift_offer_deadline_v1';
-const OFFER_DURATION_MS = 20 * 60 * 1000; // 20 minutes countdown
-const COUPON_VALIDITY_MS = 30 * 60 * 1000; // 30 minutes validity after unboxing
+const OFFER_DEADLINE_KEY = 'gift_offer_deadline_v2';
 
-const GIFT_TIERS = [
-  {
-    code: 'GIFT10',
-    percent: 10,
-    weight: 25,
-    badge: '10%',
-    title: 'خصم ترحيبي مميز!',
-    subtitle: 'خصم 10% فوري على جميع منتجات وباقات PIOVERA',
-  },
-  {
-    code: 'GIFT15',
-    percent: 15,
-    weight: 40,
-    badge: '15%',
-    title: 'هدية رائعة لكِ!',
-    subtitle: 'خصم 15% فوري على كامل سلة مشترياتكِ',
-  },
-  {
-    code: 'GIFT20',
-    percent: 20,
-    weight: 25,
-    badge: '20%',
-    title: 'خصم VIP فاخر!',
-    subtitle: 'خصم 20% فوري على جميع منتجات GO SMOOTH',
-  },
-  {
-    code: 'GIFT25',
-    percent: 25,
-    weight: 10,
-    badge: '25% VIP',
-    vip: true,
-    title: 'الجائزة الكبرى!',
-    subtitle: 'أعلى خصم مفاجئ في المتجر — 25% خصم فوري',
-  },
-];
-
-const CONFETTI_PARTICLES = Array.from({ length: 26 }, (_, i) => {
-  const angle = (i / 26) * Math.PI * 2 - Math.PI / 2;
-  const distance = 86 + (i % 4) * 28;
-  const colors = ['#5CD8FA', '#00B2E3', '#FDE68A', '#FFFFFF', '#F5C451', '#7DD3FC'];
-  return {
-    id: i,
-    x: Math.cos(angle) * distance,
-    y: Math.sin(angle) * distance - 28,
-    rotate: (i % 2 === 0 ? 1 : -1) * (140 + i * 22),
-    size: 6 + (i % 3) * 3,
-    color: colors[i % colors.length],
-    shape: i % 3, // 0: circle, 1: diamond, 2: ribbon
-  };
-});
-
-function pickWeightedReward() {
-  const totalWeight = GIFT_TIERS.reduce((sum, item) => sum + item.weight, 0);
-  let rand = Math.random() * totalWeight;
-  for (const tier of GIFT_TIERS) {
-    rand -= tier.weight;
-    if (rand <= 0) return tier;
+function buildPreviewTiers(giftBox) {
+  if (giftBox.mode === 'fixed' || giftBox.minPercent === giftBox.maxPercent) {
+    const pct = giftBox.mode === 'fixed' ? giftBox.fixedPercent : giftBox.minPercent;
+    return [{ code: `GIFT${pct}`, percent: pct, badge: `${pct}% خصم فوري`, vip: true }];
   }
-  return GIFT_TIERS[1];
+
+  const min = giftBox.minPercent;
+  const max = giftBox.maxPercent;
+  const span = max - min;
+  const values = [];
+
+  if (span <= 3) {
+    for (let v = min; v <= max; v += 1) values.push(v);
+  } else if (min % 5 === 0 && max % 5 === 0 && span / 5 <= 4) {
+    for (let v = min; v <= max; v += 5) values.push(v);
+  } else {
+    const mid1 = Math.round(min + span / 3);
+    const mid2 = Math.round(min + (span * 2) / 3);
+    values.push(...new Set([min, mid1, mid2, max]));
+  }
+
+  return values.map((pct) => ({
+    code: `GIFT${pct}`,
+    percent: pct,
+    badge: pct === max ? `${pct}% VIP` : `${pct}%`,
+    vip: pct === max,
+  }));
 }
 
-function getOrCreateDeadline() {
-  const saved = storage.get(OFFER_DEADLINE_KEY, 0);
+function getOrCreateDeadline(durationMs, configSig) {
+  const saved = storage.get(OFFER_DEADLINE_KEY, null);
   const now = Date.now();
-  if (typeof saved === 'number' && saved > now + 5000) {
-    return saved;
+  if (
+    saved &&
+    typeof saved === 'object' &&
+    saved.sig === configSig &&
+    typeof saved.deadline === 'number' &&
+    saved.deadline > now + 5000
+  ) {
+    return saved.deadline;
   }
-  const next = now + OFFER_DURATION_MS;
-  storage.set(OFFER_DEADLINE_KEY, next);
+  const next = now + durationMs;
+  storage.set(OFFER_DEADLINE_KEY, { deadline: next, sig: configSig });
   return next;
 }
 
 function splitTime(ms) {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
-  const hours = Math.floor(totalSec / 3600);
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
   const minutes = Math.floor((totalSec % 3600) / 60);
   const seconds = totalSec % 60;
   return {
+    days: String(days).padStart(2, '0'),
     hours: String(hours).padStart(2, '0'),
     minutes: String(minutes).padStart(2, '0'),
     seconds: String(seconds).padStart(2, '0'),
+    hasDays: days > 0,
+    hasHours: days > 0 || hours > 0,
     expired: totalSec === 0,
   };
 }
 
 function CountdownTimer({ remainingMs, label, align = 'center' }) {
-  const { hours, minutes, seconds } = splitTime(remainingMs);
-  const blocks =
-    hours !== '00'
+  const { days, hours, minutes, seconds, hasDays, hasHours } = splitTime(remainingMs);
+  const blocks = hasDays
+    ? [
+        { val: days, unit: 'يوم' },
+        { val: hours, unit: 'ساعة' },
+        { val: minutes, unit: 'دقيقة' },
+        { val: seconds, unit: 'ثانية' },
+      ]
+    : hasHours
       ? [
           { val: hours, unit: 'ساعة' },
           { val: minutes, unit: 'دقيقة' },
@@ -156,6 +139,21 @@ function CountdownTimer({ remainingMs, label, align = 'center' }) {
     </div>
   );
 }
+
+const CONFETTI_PARTICLES = Array.from({ length: 26 }, (_, i) => {
+  const angle = (i / 26) * Math.PI * 2 - Math.PI / 2;
+  const distance = 86 + (i % 4) * 28;
+  const colors = ['#5CD8FA', '#00B2E3', '#FDE68A', '#FFFFFF', '#F5C451', '#7DD3FC'];
+  return {
+    id: i,
+    x: Math.cos(angle) * distance,
+    y: Math.sin(angle) * distance - 28,
+    rotate: (i % 2 === 0 ? 1 : -1) * (140 + i * 22),
+    size: 6 + (i % 3) * 3,
+    color: colors[i % colors.length],
+    shape: i % 3,
+  };
+});
 
 /**
  * Haute-Couture 3D Sculpted PIOVERA Boutique Gift Coffret
@@ -625,11 +623,19 @@ function LuxuryGiftBox3D({ phase = 'closed', size = 'lg', onClick }) {
 }
 
 export default function GiftCouponBox() {
-  const { addToast, unboxGiftCoupon } = useStore();
+  const { settings, addToast, unboxGiftCoupon } = useStore();
   const { itemCount, openCart, applyGiftCoupon, isOpen: isCartOpen } = useCart();
 
+  const giftBox = useMemo(() => normalizeGiftBoxSettings(settings?.giftBox), [settings?.giftBox]);
+  const offerDurationMs = giftBox.offerDurationMinutes * 60 * 1000;
+  const couponValidityMs = giftBox.couponValidityMinutes * 60 * 1000;
+  const configSig = `${giftBox.offerDurationMinutes}:${giftBox.updatedAt || ''}`;
+  const previewTiers = useMemo(() => buildPreviewTiers(giftBox), [giftBox]);
+
   const [reward, setReward] = useState(() => storage.get(GIFT_REWARD_KEY, null));
-  const [offerDeadline, setOfferDeadline] = useState(() => getOrCreateDeadline());
+  const [offerDeadline, setOfferDeadline] = useState(() =>
+    getOrCreateDeadline(offerDurationMs, configSig)
+  );
   const [now, setNow] = useState(() => Date.now());
   const [modalOpen, setModalOpen] = useState(false);
   const [phase, setPhase] = useState(() => (storage.get(GIFT_REWARD_KEY, null) ? 'opened' : 'closed'));
@@ -637,6 +643,11 @@ export default function GiftCouponBox() {
   const [pastHero, setPastHero] = useState(false);
   const [sectionInView, setSectionInView] = useState(false);
   const sectionRef = useRef(null);
+
+  // Sync offer countdown immediately when Super Admin changes duration
+  useEffect(() => {
+    setOfferDeadline(getOrCreateDeadline(offerDurationMs, configSig));
+  }, [offerDurationMs, configSig]);
 
   // Hide floating gift pill on initial Hero fold so it never overlaps Hero CTA buttons
   useEffect(() => {
@@ -656,7 +667,7 @@ export default function GiftCouponBox() {
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [giftBox.enabled]);
 
   // Live 1-second tick for countdown timer
   useEffect(() => {
@@ -669,11 +680,11 @@ export default function GiftCouponBox() {
   // Auto-refresh offer countdown window if closed box offer hits 0
   useEffect(() => {
     if (!reward && offerDeadline <= now) {
-      const next = Date.now() + OFFER_DURATION_MS;
-      storage.set(OFFER_DEADLINE_KEY, next);
+      const next = Date.now() + offerDurationMs;
+      storage.set(OFFER_DEADLINE_KEY, { deadline: next, sig: configSig });
       setOfferDeadline(next);
     }
-  }, [reward, offerDeadline, now]);
+  }, [reward, offerDeadline, now, offerDurationMs, configSig]);
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -688,8 +699,12 @@ export default function GiftCouponBox() {
     };
   }, [modalOpen]);
 
+  if (!giftBox.enabled) {
+    return null;
+  }
+
   const activeRemainingMs = reward
-    ? Math.max(0, (reward.expiresAt || now + COUPON_VALIDITY_MS) - now)
+    ? Math.max(0, (reward.expiresAt || now + couponValidityMs) - now)
     : Math.max(0, offerDeadline - now);
   const rewardExpired = Boolean(reward && activeRemainingMs === 0);
   const hasActiveReward = Boolean(reward && !rewardExpired);
@@ -706,15 +721,22 @@ export default function GiftCouponBox() {
     let won = null;
     try {
       won = await unboxGiftCoupon();
-    } catch {
-      won = null;
+    } catch (err) {
+      setPhase('closed');
+      addToast(err?.message || 'صندوق الهدايا غير متاح حالياً', 'error');
+      return;
     }
 
     if (!won) {
-      const picked = pickWeightedReward();
+      const pct = giftBox.mode === 'fixed' ? giftBox.fixedPercent : giftBox.minPercent;
       won = {
-        ...picked,
-        expiresAt: Date.now() + COUPON_VALIDITY_MS,
+        code: `GIFT${pct}`,
+        percent: pct,
+        badge: `${pct}%`,
+        vip: pct >= giftBox.maxPercent,
+        title: 'هديتكِ جاهزة!',
+        subtitle: `خصم ${pct}% فوري على جميع منتجات وباقات PIOVERA`,
+        expiresAt: Date.now() + couponValidityMs,
       };
     }
 
@@ -758,7 +780,14 @@ export default function GiftCouponBox() {
     }
   };
 
-  const { minutes: floatMin, seconds: floatSec } = splitTime(activeRemainingMs);
+  const {
+    days: floatDays,
+    hours: floatHr,
+    minutes: floatMin,
+    seconds: floatSec,
+    hasDays: floatHasDays,
+    hasHours: floatHasHr,
+  } = splitTime(activeRemainingMs);
 
   return (
     <>
@@ -898,9 +927,9 @@ export default function GiftCouponBox() {
                         خصم فوري يُطبّق تلقائياً على طلبكِ قبل انتهاء العدّاد.
                       </p>
 
-                      {/* Exciting Reward Tiers Preview Pills */}
+                      {/* Dynamic Reward Tiers Preview Pills */}
                       <div className="mt-4 flex flex-wrap items-center justify-center lg:justify-start gap-2">
-                        {GIFT_TIERS.map((tier) => (
+                        {previewTiers.map((tier) => (
                           <span
                             key={tier.code}
                             dir="ltr"
@@ -1005,7 +1034,11 @@ export default function GiftCouponBox() {
                 {hasActiveReward ? `خصم ${reward.percent}%` : 'صندوق الهدية'}
               </span>
               <span dir="ltr" className="block text-[10px] font-mono font-bold text-[#5CD8FA] tabular-nums">
-                {floatMin}:{floatSec}
+                {floatHasDays
+                  ? `${Number(floatDays)}d ${floatHr}:${floatMin}`
+                  : floatHasHr
+                    ? `${floatHr}:${floatMin}:${floatSec}`
+                    : `${floatMin}:${floatSec}`}
               </span>
             </div>
           </motion.button>
@@ -1076,11 +1109,18 @@ export default function GiftCouponBox() {
                         <p className="mt-1.5 text-xs sm:text-sm text-[#B8D4E6] leading-relaxed">
                           {phase === 'opening' ? (
                             'استعدي لاكتشاف نسبة خصمكِ الحصرية ✨'
+                          ) : giftBox.mode === 'fixed' || giftBox.minPercent === giftBox.maxPercent ? (
+                            <>
+                              اضغطي على الصندوق للحصول على خصم فوري{' '}
+                              <span dir="ltr" className="inline-block font-extrabold text-[#FDE68A]">
+                                {giftBox.mode === 'fixed' ? giftBox.fixedPercent : giftBox.minPercent}%
+                              </span>
+                            </>
                           ) : (
                             <>
-                              اضغطي على الصندوق لاكتشاف خصمكِ الفوري حتى{' '}
+                              اضغطي على الصندوق لاكتشاف خصمكِ الفوري من{' '}
                               <span dir="ltr" className="inline-block font-extrabold text-[#FDE68A]">
-                                25%
+                                {giftBox.minPercent}% – {giftBox.maxPercent}%
                               </span>
                             </>
                           )}

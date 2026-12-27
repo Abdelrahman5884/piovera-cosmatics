@@ -518,6 +518,16 @@ export function StoreProvider({ children }) {
     [refreshLogs]
   );
 
+  const updateGiftBoxSettings = useCallback(
+    async (giftBoxPatch) => {
+      const updated = await settingsService.updateGiftBox(giftBoxPatch);
+      setSettings(updated);
+      await refreshLogs();
+      return updated;
+    },
+    [refreshLogs]
+  );
+
   // Coupons
   const createCoupon = useCallback(
     async (data) => {
@@ -565,8 +575,12 @@ export function StoreProvider({ children }) {
   }, []);
 
   const unboxGiftCoupon = useCallback(async () => {
-    return couponService.unboxGift();
-  }, []);
+    const reward = await couponService.unboxGift(settings?.giftBox);
+    if (!isApiEnabled()) {
+      setCoupons(couponService.getAll());
+    }
+    return reward;
+  }, [settings?.giftBox]);
 
   // Financial Costs
   const createCost = useCallback(
@@ -695,6 +709,7 @@ export function StoreProvider({ children }) {
       rejectOrder,
       updatePaymentSettings,
       updateShippingSettings,
+      updateGiftBoxSettings,
       createCoupon,
       updateCoupon,
       deleteCoupon,
@@ -749,6 +764,7 @@ export function StoreProvider({ children }) {
       rejectOrder,
       updatePaymentSettings,
       updateShippingSettings,
+      updateGiftBoxSettings,
       createCoupon,
       updateCoupon,
       deleteCoupon,
