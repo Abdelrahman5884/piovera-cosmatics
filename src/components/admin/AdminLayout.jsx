@@ -606,7 +606,7 @@ export default function AdminLayout({
                   <Icon className="w-5 h-5" />
                   {tab.id === 'orders' && pendingOrdersCount > 0 && (
                     <span className="absolute -top-1.5 -left-2.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#00B2E3] text-white text-[10px] font-extrabold flex items-center justify-center">
-                      {badgeCount > 99 ? '99+' : badgeCount}
+                      {pendingOrdersCount > 99 ? '99+' : pendingOrdersCount}
                     </span>
                   )}
                 </div>
