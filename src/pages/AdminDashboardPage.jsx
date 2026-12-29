@@ -8,6 +8,7 @@ import OrderInvoiceModal from '../components/admin/OrderInvoiceModal';
 import ProductsManager from '../components/admin/ProductsManager';
 import BundlesManager from '../components/admin/BundlesManager';
 import CategoriesManager from '../components/admin/CategoriesManager';
+import ReviewsManager from '../components/admin/ReviewsManager';
 import ShippingAndCoupons from '../components/admin/ShippingAndCoupons';
 import SettingsPage from '../components/admin/SettingsPage';
 import ActivityLog from '../components/admin/ActivityLog';
@@ -136,6 +137,7 @@ export default function AdminDashboardPage() {
       {activeTab === 'products' && <ProductsManager />}
       {activeTab === 'bundles' && <BundlesManager />}
       {activeTab === 'categories' && <CategoriesManager />}
+      {activeTab === 'reviews' && <ReviewsManager onOpenOrder={openOrderByCode} />}
       {activeTab === 'shipping' && <ShippingAndCoupons />}
       {activeTab === 'settings' && <SettingsPage />}
       {activeTab === 'notifications' && <NotificationsPage onOpenOrder={openOrderByCode} />}

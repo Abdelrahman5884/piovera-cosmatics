@@ -4,6 +4,7 @@ import { storage, generateId } from './storage';
 import { productService } from './productService';
 import { couponService } from './couponService';
 import { activityLogService } from './activityLogService';
+import { reviewService } from './reviewService';
 import { getCurrentLang } from '../i18n/langState';
 import {
   generateRandomConfirmationCode,
@@ -167,10 +168,14 @@ export const orderService = {
       const res = await apiClient.post('/store/orders', payload);
       const created = res.data;
       rememberMyOrder(created);
+      if (created?.customerReview) {
+        reviewService.rememberReviewToken(created.customerReview);
+      }
       return created;
     }
 
     const list = this.getAll();
+    const { review: reviewPayload, ...restPayload } = payload || {};
     const order = {
       id: generateId('ord'),
       orderCode: nextOrderCode(list),
@@ -181,11 +186,22 @@ export const orderService = {
       deliveredAt: '',
       deliveryNote: '',
       deliveryRating: 0,
-      ...payload,
+      ...restPayload,
     };
     const updated = [order, ...list];
     storage.set(KEY, updated);
     rememberMyOrder(order);
+
+    if (reviewPayload?.text && String(reviewPayload.text).trim().length >= 2) {
+      const createdReview = reviewService.createFromLocalOrder(
+        order,
+        reviewPayload.text,
+        reviewPayload.rating ?? 5
+      );
+      if (createdReview) {
+        order.customerReview = createdReview;
+      }
+    }
 
     if (order.couponCode) {
       couponService.incrementUsage(order.couponCode);

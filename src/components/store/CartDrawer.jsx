@@ -13,7 +13,12 @@ import {
   ArrowRight,
   PackageSearch,
   ScanBarcode,
+  Star,
+  MessageSquareHeart,
+  Pencil,
+  Send,
 } from 'lucide-react';
+import { useState } from 'react';
 import Button from '../common/Button';
 import BrandLogo from '../common/BrandLogo';
 import CheckoutForm from './CheckoutForm';
@@ -35,8 +40,52 @@ export default function CartDrawer() {
     removeItem,
     subtotal,
   } = useCart();
-  const { settings } = useStore();
+  const { settings, saveOrderReview, addToast } = useStore();
   const { lang, isRtl, dict, localizeItem, localizeGovernorate } = useLanguage();
+
+  const [reviewText, setReviewText] = useState('');
+  const [reviewRating, setReviewRating] = useState(5);
+  const [editingOrderReview, setEditingOrderReview] = useState(false);
+  const [savingReview, setSavingReview] = useState(false);
+
+  useEffect(() => {
+    if (drawerView === 'confirmation' && lastOrder) {
+      setReviewText(lastOrder.customerReview?.text || '');
+      setReviewRating(lastOrder.customerReview?.rating || 5);
+      setEditingOrderReview(false);
+    }
+  }, [drawerView, lastOrder?.id, lastOrder?.customerReview?.id]);
+
+  const handleSaveConfirmationReview = async (e) => {
+    e.preventDefault();
+    if (!lastOrder) return;
+    if (reviewText.trim().length < 2) {
+      addToast(dict.reviews.minCommentError, 'error');
+      return;
+    }
+    setSavingReview(true);
+    try {
+      const saved = await saveOrderReview(lastOrder.orderCode, {
+        text: reviewText.trim(),
+        rating: reviewRating,
+        phone: lastOrder.customer?.phone || '',
+        order: lastOrder,
+      });
+      if (saved) {
+        setLastOrder((prev) => (prev ? { ...prev, customerReview: saved } : prev));
+        setEditingOrderReview(false);
+        addToast(
+          lastOrder.customerReview
+            ? dict.reviews.updatedToast
+            : dict.reviews.publishedToast
+        );
+      }
+    } catch (err) {
+      addToast(err?.message || dict.checkout.orderFailedToast, 'error');
+    } finally {
+      setSavingReview(false);
+    }
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -333,6 +382,118 @@ export default function CartDrawer() {
                     <div className="rounded-2xl bg-[#E6F7FC]/80 border border-[#B6E6F6] p-3.5 text-start flex items-start gap-2.5 text-xs text-[#0F3D5E]">
                       <ScanBarcode className="w-4 h-4 text-[#008BB8] shrink-0 mt-0.5" />
                       <p className="leading-relaxed">{dict.cart.barcodeHint}</p>
+                    </div>
+
+                    {/* Customer Public Review Card right after paying */}
+                    <div className="rounded-3xl bg-white border border-[#D4E6F0] p-4 text-start space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <MessageSquareHeart className="w-4 h-4 text-[#008BB8] shrink-0" />
+                          <h5 className="text-xs sm:text-sm font-extrabold text-[#111111] truncate">
+                            {lastOrder.customerReview
+                              ? dict.reviews.orderReviewPublishedTitle
+                              : dict.reviews.orderReviewCardTitle}
+                          </h5>
+                        </div>
+                        {lastOrder.customerReview && !editingOrderReview && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setReviewText(lastOrder.customerReview.text || '');
+                              setReviewRating(lastOrder.customerReview.rating || 5);
+                              setEditingOrderReview(true);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#EEF7FB] hover:bg-[#E6F7FC] border border-[#B6E6F6] px-2.5 py-1 text-[11px] font-bold text-[#008BB8] shrink-0"
+                          >
+                            <Pencil className="w-3 h-3" />
+                            <span>{dict.reviews.editBtn}</span>
+                          </button>
+                        )}
+                      </div>
+
+                      {lastOrder.customerReview && !editingOrderReview ? (
+                        <div className="rounded-2xl bg-[#F6FAFD] border border-[#DCEBF2] p-3 space-y-1.5">
+                          <div className="flex items-center gap-0.5 text-[#00B2E3]">
+                            {Array.from({ length: lastOrder.customerReview.rating || 5 }).map(
+                              (_, i) => (
+                                <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                              )
+                            )}
+                          </div>
+                          <p className="text-xs sm:text-sm text-[#1E293B] leading-relaxed">
+                            "{lastOrder.customerReview.text}"
+                          </p>
+                          <p className="text-[11px] text-[#64748B]">
+                            {dict.reviews.orderReviewHint}
+                          </p>
+                        </div>
+                      ) : (
+                        <form onSubmit={handleSaveConfirmationReview} className="space-y-2.5">
+                          <p className="text-[11px] text-[#64748B] leading-relaxed">
+                            {dict.reviews.orderReviewHint}
+                          </p>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-[#1E293B]">
+                              {dict.reviews.ratingLabel}
+                            </span>
+                            <div className="flex items-center gap-0.5">
+                              {[1, 2, 3, 4, 5].map((star) => (
+                                <button
+                                  key={star}
+                                  type="button"
+                                  onClick={() => setReviewRating(star)}
+                                  className="p-0.5 active:scale-90 transition-transform"
+                                  aria-label={`${star} / 5`}
+                                >
+                                  <Star
+                                    className={`w-4 h-4 ${
+                                      star <= reviewRating
+                                        ? 'text-[#00B2E3] fill-[#00B2E3]'
+                                        : 'text-[#CBD5E1]'
+                                    }`}
+                                  />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <textarea
+                            rows={2}
+                            maxLength={1000}
+                            value={reviewText}
+                            onChange={(e) => setReviewText(e.target.value)}
+                            placeholder={dict.reviews.commentPlaceholder}
+                            className="w-full rounded-xl border border-[#C6DFEC] bg-[#FBFDFF] px-3 py-2 text-base sm:text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#00B2E3]/35 resize-none"
+                          />
+                          <div className="flex items-center gap-2">
+                            <Button
+                              type="submit"
+                              variant="gold"
+                              size="sm"
+                              disabled={savingReview}
+                              className="flex-1"
+                            >
+                              <Send className="w-3.5 h-3.5" />
+                              <span>
+                                {savingReview
+                                  ? dict.reviews.savingBtn
+                                  : lastOrder.customerReview
+                                    ? dict.reviews.saveBtn
+                                    : dict.reviews.publishBtn}
+                              </span>
+                            </Button>
+                            {editingOrderReview && (
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => setEditingOrderReview(false)}
+                              >
+                                {dict.reviews.cancelBtn}
+                              </Button>
+                            )}
+                          </div>
+                        </form>
+                      )}
                     </div>
 
                     <div className="flex flex-col gap-2.5 pt-2">

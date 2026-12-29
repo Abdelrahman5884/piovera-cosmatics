@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   SEED_FAQS,
-  SEED_REVIEWS,
 } from '../data/seedData';
 import { isApiEnabled } from '../services/apiClient';
 import { authService } from '../services/authService';
@@ -14,6 +13,7 @@ import { orderService } from '../services/orderService';
 import { settingsService } from '../services/settingsService';
 import { couponService } from '../services/couponService';
 import { costService } from '../services/costService';
+import { reviewService } from '../services/reviewService';
 import {
   notificationService,
   registerPushServiceWorker,
@@ -28,7 +28,8 @@ export function StoreProvider({ children }) {
   const [products, setProducts] = useState(() => productService.getAll());
   const [categories, setCategories] = useState(() => categoryService.getAll());
   const [bundles, setBundles] = useState(() => bundleService.getAll());
-  const [reviews, setReviews] = useState(() => SEED_REVIEWS);
+  const [reviews, setReviews] = useState(() => reviewService.getAllLocal());
+  const [reviewTokensVersion, setReviewTokensVersion] = useState(0);
   const [faqs, setFaqs] = useState(() => SEED_FAQS);
   const [orders, setOrders] = useState(() => orderService.getAll());
   const [settings, setSettings] = useState(() => settingsService.get());
@@ -116,6 +117,7 @@ export function StoreProvider({ children }) {
       setProducts(productService.getAll());
       setCategories(categoryService.getAll());
       setBundles(bundleService.getAll());
+      setReviews(reviewService.getAllLocal());
       setOrders(orderService.getAll());
       setSettings(settingsService.get());
       setCoupons(couponService.getAll());
@@ -136,6 +138,7 @@ export function StoreProvider({ children }) {
       adminCoupons,
       adminCosts,
       adminLogs,
+      adminReviews,
     ] = await Promise.all([
       productService.fetchAdmin(),
       categoryService.fetchAdmin(),
@@ -145,6 +148,7 @@ export function StoreProvider({ children }) {
       couponService.fetchAdmin(),
       costService.fetchAdmin().catch(() => costService.getAll()),
       activityLogService.fetchAdmin(),
+      reviewService.fetchAdmin().catch(() => reviewService.getAllLocal()),
     ]);
 
     setProducts(adminProducts);
@@ -155,6 +159,7 @@ export function StoreProvider({ children }) {
     setCoupons(adminCoupons);
     setCosts(adminCosts);
     setActivityLogs(adminLogs);
+    setReviews(adminReviews);
     await refreshNotifications({ ringOnNew: false });
   }, [refreshNotifications]);
 
@@ -446,11 +451,20 @@ export function StoreProvider({ children }) {
   // Orders
   const createOrder = useCallback(async (payload) => {
     const order = await orderService.create(payload);
+    if (order?.customerReview) {
+      reviewService.rememberReviewToken(order.customerReview);
+      setReviewTokensVersion((v) => v + 1);
+      setReviews((prev) => [
+        order.customerReview,
+        ...prev.filter((r) => String(r.id) !== String(order.customerReview.id)),
+      ]);
+    }
     if (isApiEnabled()) {
       setOrders((prev) => [order, ...prev.filter((o) => o.id !== order.id)]);
     } else {
       setOrders(orderService.getAll());
       setCoupons(couponService.getAll());
+      setReviews(reviewService.getAllLocal());
       const methodLabel = order.payment?.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash';
       const totalLabel = (Number(order.total) || 0).toLocaleString('ar-EG');
       const localNtf = notificationService.addLocal({
@@ -732,6 +746,93 @@ export function StoreProvider({ children }) {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
   }, []);
 
+  // Customer & Admin Reviews
+  const saveOrderReview = useCallback(async (orderIdentifier, payload) => {
+    const saved = await reviewService.upsertOrderReview(orderIdentifier, payload);
+    if (saved) {
+      setReviewTokensVersion((v) => v + 1);
+      setReviews((prev) => [
+        saved,
+        ...prev.filter((r) => String(r.id) !== String(saved.id)),
+      ]);
+      setOrders((prev) =>
+        prev.map((o) =>
+          String(o.orderCode || '').toUpperCase() ===
+            String(saved.orderCode || orderIdentifier || '').toUpperCase() ||
+          String(o.id) === String(orderIdentifier)
+            ? { ...o, customerReview: saved }
+            : o
+        )
+      );
+    }
+    return saved;
+  }, []);
+
+  const updateCustomerReview = useCallback(async (reviewId, payload) => {
+    const updated = await reviewService.updateCustomerReview(reviewId, payload);
+    if (updated) {
+      setReviewTokensVersion((v) => v + 1);
+      setReviews((prev) =>
+        prev.map((r) => (String(r.id) === String(updated.id) ? updated : r))
+      );
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.customerReview && String(o.customerReview.id) === String(updated.id)
+            ? { ...o, customerReview: updated }
+            : o
+        )
+      );
+    }
+    return updated;
+  }, []);
+
+  const lookupCustomerReview = useCallback(async (orderCode, phone) => {
+    const result = await reviewService.lookupOrderReview(orderCode, phone);
+    if (result?.review) {
+      setReviewTokensVersion((v) => v + 1);
+    }
+    return result;
+  }, []);
+
+  const updateAdminReview = useCallback(
+    async (id, patch) => {
+      const updated = await reviewService.updateAdmin(id, patch);
+      if (isApiEnabled() && updated) {
+        setReviews((prev) => prev.map((r) => (String(r.id) === String(id) ? updated : r)));
+      } else {
+        setReviews(reviewService.getAllLocal());
+      }
+      await refreshLogs();
+      return updated;
+    },
+    [refreshLogs]
+  );
+
+  const deleteReview = useCallback(
+    async (id) => {
+      await reviewService.deleteAdmin(id);
+      setReviewTokensVersion((v) => v + 1);
+      setReviews((prev) => prev.filter((r) => String(r.id) !== String(id)));
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.customerReview && String(o.customerReview.id) === String(id)
+            ? { ...o, customerReview: null }
+            : o
+        )
+      );
+      await refreshLogs();
+    },
+    [refreshLogs]
+  );
+
+  const canEditReview = useCallback(
+    (review) => {
+      void reviewTokensVersion;
+      return reviewService.canEditLocally(review);
+    },
+    [reviewTokensVersion]
+  );
+
   const unreadNotificationsCount = useMemo(
     () => notifications.filter((n) => !n.isRead).length,
     [notifications]
@@ -813,6 +914,12 @@ export function StoreProvider({ children }) {
       markNotificationRead,
       markAllNotificationsRead,
       deleteNotification,
+      saveOrderReview,
+      updateCustomerReview,
+      lookupCustomerReview,
+      updateAdminReview,
+      deleteReview,
+      canEditReview,
     }),
     [
       products,
@@ -874,6 +981,12 @@ export function StoreProvider({ children }) {
       markNotificationRead,
       markAllNotificationsRead,
       deleteNotification,
+      saveOrderReview,
+      updateCustomerReview,
+      lookupCustomerReview,
+      updateAdminReview,
+      deleteReview,
+      canEditReview,
     ]
   );
 

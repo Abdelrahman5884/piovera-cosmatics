@@ -10,6 +10,8 @@ import {
   ChevronDown,
   RotateCcw,
   ReceiptText,
+  Star,
+  MessageSquareHeart,
 } from 'lucide-react';
 import Button from '../common/Button';
 import PaymentMethodBox from './PaymentMethodBox';
@@ -56,6 +58,8 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
   const senderIdentifier = checkoutDraft.senderIdentifier || '';
   const receiptImage = checkoutReceipt.receiptImage || '';
   const receiptName = checkoutReceipt.receiptName || '';
+  const reviewComment = checkoutDraft.reviewComment || '';
+  const reviewRating = checkoutDraft.reviewRating || 5;
 
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [discount, setDiscount] = useState(0);
@@ -220,6 +224,14 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
           receiptImage,
           receiptName,
         },
+        ...(reviewComment.trim().length >= 2
+          ? {
+              review: {
+                text: reviewComment.trim(),
+                rating: reviewRating,
+              },
+            }
+          : {}),
       });
       clearCheckoutDraft();
       clearCart();
@@ -534,6 +546,50 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
             fieldRefs.current.receiptImage = el;
           }}
           errors={errors}
+        />
+      </div>
+
+      {/* Optional Customer Review Card (Published to Customer Reviews after payment) */}
+      <div className="rounded-2xl bg-white border border-[#DCEBF2] p-3.5 sm:p-4.5 shadow-[0_2px_12px_-8px_rgba(11,22,34,0.12)] space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EEF7FB]">
+          <div className="flex items-center gap-2">
+            <MessageSquareHeart className="w-4 h-4 text-[#008BB8] shrink-0" />
+            <h4 className="text-sm font-extrabold text-[#111111]">
+              {dict.checkout.reviewHeading}
+            </h4>
+          </div>
+          <div className="flex items-center gap-0.5" role="group" aria-label={dict.reviews.ratingLabel}>
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button
+                key={star}
+                type="button"
+                onClick={() => handleField('reviewRating', star)}
+                aria-label={`${star} / 5`}
+                className="p-0.5 transition-transform active:scale-90"
+              >
+                <Star
+                  className={`w-4 h-4 ${
+                    star <= reviewRating
+                      ? 'text-[#00B2E3] fill-[#00B2E3]'
+                      : 'text-[#CBD5E1]'
+                  }`}
+                />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <p className="text-[11.5px] text-[#64748B] leading-relaxed">
+          {dict.checkout.reviewHint}
+        </p>
+
+        <textarea
+          rows={2}
+          maxLength={1000}
+          value={reviewComment}
+          onChange={(e) => handleField('reviewComment', e.target.value)}
+          placeholder={dict.checkout.reviewPlaceholder}
+          className="w-full rounded-xl border border-[#C6DFEC] bg-[#FBFDFF] px-3.5 py-2.5 text-base sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#00B2E3]/35 focus:border-[#00B2E3] resize-none"
         />
       </div>
 

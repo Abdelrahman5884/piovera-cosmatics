@@ -23,6 +23,8 @@ export const EMPTY_CHECKOUT_DRAFT = {
   promoInput: '',
   paymentMethod: 'instapay',
   senderIdentifier: '',
+  reviewComment: '',
+  reviewRating: 5,
 };
 
 const EMPTY_CHECKOUT_RECEIPT = {
@@ -47,6 +49,10 @@ function loadCheckoutDraft() {
     promoInput: typeof saved.promoInput === 'string' ? saved.promoInput : '',
     paymentMethod: saved.paymentMethod === 'vodafone_cash' ? 'vodafone_cash' : 'instapay',
     senderIdentifier: typeof saved.senderIdentifier === 'string' ? saved.senderIdentifier : '',
+    reviewComment: typeof saved.reviewComment === 'string' ? saved.reviewComment : '',
+    reviewRating: Number.isFinite(Number(saved.reviewRating))
+      ? Math.min(5, Math.max(1, Number(saved.reviewRating)))
+      : 5,
   };
 }
 
@@ -151,6 +157,7 @@ export function CartProvider({ children }) {
         checkoutDraft.address.trim() ||
         checkoutDraft.notes.trim() ||
         checkoutDraft.senderIdentifier.trim() ||
+        checkoutDraft.reviewComment.trim() ||
         checkoutReceipt.receiptImage
     );
   }, [checkoutDraft, checkoutReceipt.receiptImage]);
