@@ -209,6 +209,113 @@ export const orderService = {
     return order;
   },
 
+  async addItems(id, payload) {
+    if (isApiEnabled()) {
+      const res = await apiClient.post(
+        `/store/orders/${encodeURIComponent(id)}/add-items`,
+        payload
+      );
+      const updated = res.data;
+      rememberMyOrder(updated);
+      return updated;
+    }
+
+    const list = this.getAll();
+    const target = list.find((o) => o.id === id || o.orderCode === id);
+    if (!target) {
+      throw new Error('الطلب المطلوب غير موجود');
+    }
+
+    if (target.status !== 'pending' && target.status !== 'approved') {
+      throw new Error(
+        'يمكن إضافة منتجات فقط للطلبات التي ما زالت قيد المراجعة أو تم تأكيدها قبل الشحن'
+      );
+    }
+
+    const incomingItems = Array.isArray(payload?.items) ? payload.items : [];
+    if (incomingItems.length === 0) {
+      throw new Error('يرجى اختيار منتج واحد على الأقل لإضافته للطلب');
+    }
+
+    const mergedItems = (target.items || []).map((i) => ({ ...i }));
+    let addedSubtotal = 0;
+
+    for (const newItem of incomingItems) {
+      const qty = Math.max(1, Number(newItem.quantity) || 1);
+      const price = Number(newItem.price) || 0;
+      addedSubtotal += price * qty;
+
+      const existing = mergedItems.find(
+        (i) => String(i.id) === String(newItem.id) && Boolean(i.isBundle) === Boolean(newItem.isBundle)
+      );
+      if (existing) {
+        existing.quantity = (Number(existing.quantity) || 0) + qty;
+      } else {
+        mergedItems.push({
+          id: newItem.id,
+          name: newItem.name,
+          price,
+          quantity: qty,
+          image: newItem.image,
+          isBundle: Boolean(newItem.isBundle),
+          bundleProductIds: newItem.bundleProductIds || [],
+        });
+      }
+    }
+
+    const paymentMethod = payload?.payment?.method === 'vodafone_cash' ? 'vodafone_cash' : 'instapay';
+    const itemsSummary = incomingItems.map((i) => `${i.name} × ${i.quantity}`).join('، ');
+    const newAddonPayment = {
+      id: generateId('pay'),
+      method: paymentMethod,
+      methodLabel: paymentMethod === 'instapay' ? 'InstaPay' : 'Vodafone Cash',
+      senderIdentifier: String(payload?.payment?.senderIdentifier || '').trim(),
+      receiptImage: String(payload?.payment?.receiptImage || ''),
+      receiptName: String(payload?.payment?.receiptName || 'receipt.png'),
+      addedAmount: Math.round(addedSubtotal * 100) / 100,
+      itemsSummary,
+      addedAt: new Date().toISOString(),
+    };
+
+    const existingAdditional = Array.isArray(target.payment?.additionalPayments)
+      ? target.payment.additionalPayments
+      : [];
+    const newSubtotal = Math.round(((Number(target.subtotal) || 0) + addedSubtotal) * 100) / 100;
+    const newTotal = Math.max(
+      0,
+      Math.round((newSubtotal - (Number(target.discount) || 0) + (Number(target.shippingFee) || 0)) * 100) / 100
+    );
+
+    const updatedOrder = {
+      ...target,
+      items: mergedItems,
+      subtotal: newSubtotal,
+      total: newTotal,
+      status: 'pending',
+      rejectionReason: '',
+      payment: {
+        ...target.payment,
+        additionalPayments: [...existingAdditional, newAddonPayment],
+      },
+    };
+
+    storage.set(
+      KEY,
+      list.map((o) => (o.id === target.id ? updatedOrder : o))
+    );
+
+    activityLogService.log({
+      entity: 'order',
+      actor: target.customer?.fullName || 'العميلة',
+      action: 'إضافة منتجات على الطلب',
+      summary: `أضافت ${target.customer?.fullName || ''} (${itemsSummary}) على الطلب ${target.orderCode} بقيمة +${addedSubtotal.toLocaleString('ar-EG')} ج.م مع إيصال تحويل جديد`,
+      oldValue: ORDER_STATUS_AR[target.status] || target.status,
+      newValue: ORDER_STATUS_AR.pending,
+    });
+
+    return updatedOrder;
+  },
+
   async approve(id) {
     if (isApiEnabled()) {
       const res = await apiClient.patch(`/admin/orders/${encodeURIComponent(id)}/approve`, {}, { auth: true });

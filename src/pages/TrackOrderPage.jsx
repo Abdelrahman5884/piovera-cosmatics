@@ -24,11 +24,13 @@ import {
   MessageSquareHeart,
   Pencil,
   Send,
+  PlusCircle,
 } from 'lucide-react';
 import StoreNavbar from '../components/store/StoreNavbar';
 import StoreFooter from '../components/store/StoreFooter';
 import CartDrawer from '../components/store/CartDrawer';
 import BarcodeScannerModal from '../components/store/BarcodeScannerModal';
+import AddToOrderModal from '../components/store/AddToOrderModal';
 import Badge from '../components/common/Badge';
 import Button from '../components/common/Button';
 import { useStore } from '../context/StoreContext';
@@ -95,6 +97,12 @@ export default function TrackOrderPage() {
   const [orderReviewText, setOrderReviewText] = useState('');
   const [orderReviewRating, setOrderReviewRating] = useState(5);
   const [orderReviewBusy, setOrderReviewBusy] = useState(false);
+
+  const [addToOrderTargetId, setAddToOrderTargetId] = useState(null);
+  const addToOrderTarget = useMemo(
+    () => orders.find((o) => o.id === addToOrderTargetId) || null,
+    [orders, addToOrderTargetId]
+  );
 
   const handleSaveOrderReview = async (order) => {
     if (orderReviewText.trim().length < 2) {
@@ -1086,6 +1094,35 @@ export default function TrackOrderPage() {
                             </div>
                           )}
 
+                          {/* Add Extra Products to Existing Pending/Approved Order Banner */}
+                          {(order.status === 'pending' || order.status === 'approved') && (
+                            <div className="rounded-2xl bg-gradient-to-l from-[#EEF7FB] via-white to-[#F0FAFD] border border-[#9ADDF2] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <div className="flex items-start gap-2.5 min-w-0">
+                                <div className="w-9 h-9 rounded-xl bg-[#00B2E3]/15 text-[#008BB8] flex items-center justify-center shrink-0">
+                                  <PlusCircle className="w-5 h-5" />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="text-xs sm:text-sm font-extrabold text-[#0B1622]">
+                                    {tr.addItemsBannerTitle}
+                                  </p>
+                                  <p className="mt-0.5 text-[11px] sm:text-xs text-[#475569] leading-relaxed">
+                                    {tr.addItemsBannerSub}
+                                  </p>
+                                </div>
+                              </div>
+                              <Button
+                                type="button"
+                                variant="primary"
+                                size="sm"
+                                onClick={() => setAddToOrderTargetId(order.id)}
+                                className="shrink-0 min-h-[42px]"
+                              >
+                                <PlusCircle className="w-4 h-4 text-[#38C6F0]" />
+                                <span>{tr.addItemsBtn}</span>
+                              </Button>
+                            </div>
+                          )}
+
                           {/* Customer Public Review Card (Add / Edit anytime for paid orders) */}
                           {order.status !== 'rejected' &&
                             (() => {
@@ -1311,6 +1348,43 @@ export default function TrackOrderPage() {
                                 </span>
                               </div>
 
+                              {Array.isArray(order.payment?.additionalPayments) &&
+                                order.payment.additionalPayments.length > 0 && (
+                                  <div className="pt-2 border-t border-[#E8F3F8] space-y-2">
+                                    <p className="text-[11px] font-extrabold text-[#008BB8]">
+                                      {tr.additionalPaymentsHeading} (
+                                      {order.payment.additionalPayments.length})
+                                    </p>
+                                    {order.payment.additionalPayments.map((addon, addonIdx) => (
+                                      <div
+                                        key={addon.id || addonIdx}
+                                        className="rounded-xl bg-[#F6FAFD] border border-[#DCEBF2] p-2.5 text-[11px] space-y-1"
+                                      >
+                                        <div className="flex items-center justify-between gap-2">
+                                          <span className="font-bold text-[#0F172A]">
+                                            {addon.method === 'vodafone_cash'
+                                              ? 'Vodafone Cash'
+                                              : 'InstaPay'}
+                                          </span>
+                                          <span className="font-extrabold text-[#008BB8]">
+                                            + {formatCurrency(addon.addedAmount, lang)}
+                                          </span>
+                                        </div>
+                                        {addon.itemsSummary && (
+                                          <p className="text-[#475569] leading-snug">
+                                            {addon.itemsSummary}
+                                          </p>
+                                        )}
+                                        {addon.addedAt && (
+                                          <p className="text-[10px] text-[#64748B]">
+                                            {formatDateTime(addon.addedAt, lang)}
+                                          </p>
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+
                               <div className="pt-2 border-t border-[#E8F3F8] text-[11px] text-[#64748B]">
                                 {tr.orderDateLabel} {formatDateTime(order.createdAt, lang)}
                               </div>
@@ -1338,6 +1412,11 @@ export default function TrackOrderPage() {
         }}
         onDetected={handleBarcodeDetected}
         expectedOrderCode={scannerTargetOrder?.orderCode || ''}
+      />
+
+      <AddToOrderModal
+        order={addToOrderTarget}
+        onClose={() => setAddToOrderTargetId(null)}
       />
     </div>
   );

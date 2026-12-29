@@ -487,6 +487,33 @@ export function StoreProvider({ children }) {
     return order;
   }, []);
 
+  const addItemsToOrder = useCallback(async (id, payload) => {
+    const updated = await orderService.addItems(id, payload);
+    if (isApiEnabled() && updated) {
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === id || o.id === updated.id || o.orderCode === updated.orderCode ? updated : o
+        )
+      );
+    } else if (updated) {
+      setOrders(orderService.getAll());
+      const addedTotal = (payload?.items || []).reduce(
+        (sum, i) => sum + (Number(i.price) || 0) * (Number(i.quantity) || 1),
+        0
+      );
+      const localNtf = notificationService.addLocal({
+        type: 'new_order',
+        title: `إضافة على الطلب ${updated.orderCode}`,
+        body: `${updated.customer?.fullName || ''} • +${addedTotal.toLocaleString('ar-EG')} ج.م (إيصال جديد)`,
+        orderCode: updated.orderCode,
+      });
+      setNotifications(notificationService.getAllLocal());
+      knownNotificationIdsRef.current.add(localNtf.id);
+      playOrderAlertSound('new_order');
+    }
+    return updated;
+  }, []);
+
   const approveOrder = useCallback(
     async (id) => {
       const updated = await orderService.approve(id);
@@ -895,6 +922,7 @@ export function StoreProvider({ children }) {
       updateBundle,
       deleteBundle,
       createOrder,
+      addItemsToOrder,
       approveOrder,
       markOrderShipped,
       confirmOrderDelivery,
@@ -962,6 +990,7 @@ export function StoreProvider({ children }) {
       updateBundle,
       deleteBundle,
       createOrder,
+      addItemsToOrder,
       approveOrder,
       markOrderShipped,
       confirmOrderDelivery,

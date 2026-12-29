@@ -40,7 +40,7 @@ export default function OrderReviewModal({
   const [rejectMode, setRejectMode] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
   const [rejectError, setRejectError] = useState('');
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState('');
   const [busy, setBusy] = useState(false);
   const [copiedConfirmCode, setCopiedConfirmCode] = useState(false);
 
@@ -48,6 +48,9 @@ export default function OrderReviewModal({
 
   const statusMeta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.pending;
   const deliveryConfirmCode = getOrderConfirmationCode(order);
+  const additionalPayments = Array.isArray(order.payment?.additionalPayments)
+    ? order.payment.additionalPayments
+    : [];
 
   const handleCopyConfirmCode = async () => {
     if (!deliveryConfirmCode) return;
@@ -95,6 +98,11 @@ export default function OrderReviewModal({
               <Badge tone="gold">
                 {order.payment.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash'}
               </Badge>
+              {additionalPayments.length > 0 && (
+                <Badge tone="info">
+                  +{additionalPayments.length} إيصال إضافة
+                </Badge>
+              )}
               {deliveryConfirmCode && (
                 <button
                   type="button"
@@ -232,7 +240,7 @@ export default function OrderReviewModal({
                 {order.payment.receiptImage ? (
                   <button
                     type="button"
-                    onClick={() => setLightboxOpen(true)}
+                    onClick={() => setLightboxImage(order.payment.receiptImage)}
                     className="group relative w-full aspect-[3/4] max-h-72 sm:max-h-none rounded-2xl overflow-hidden border border-[#CEE3EE] bg-[#F6FAFD] block focus:outline-none"
                   >
                     <img
@@ -243,13 +251,70 @@ export default function OrderReviewModal({
                     <div className="absolute bottom-2.5 inset-x-2.5 flex justify-center">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1622]/90 text-white px-3 py-1.5 text-xs font-bold shadow-md">
                         <ZoomIn className="w-3.5 h-3.5 text-[#38C6F0]" />
-                        <span>تكبير الإيصال</span>
+                        <span>تكبير الإيصال الأساسي</span>
                       </span>
                     </div>
                   </button>
                 ) : (
                   <div className="rounded-2xl border border-dashed border-[#CEE3EE] p-8 text-center text-xs text-[#64748B]">
                     لا توجد صورة إيصال مرفقة
+                  </div>
+                )}
+
+                {additionalPayments.length > 0 && (
+                  <div className="pt-3 border-t border-[#DCEBF2] space-y-3">
+                    <h5 className="text-xs font-extrabold text-[#008BB8]">
+                      إيصالات الإضافات على الطلب ({additionalPayments.length})
+                    </h5>
+                    {additionalPayments.map((addon, idx) => (
+                      <div
+                        key={addon.id || idx}
+                        className="rounded-2xl bg-[#F0FAFD] border border-[#9ADDF2] p-3 space-y-2 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-extrabold text-[#0B1622]">
+                            إضافة #{idx + 1} •{' '}
+                            {addon.method === 'vodafone_cash' ? 'Vodafone Cash' : 'InstaPay'}
+                          </span>
+                          <span className="font-extrabold text-[#008BB8]">
+                            + {formatCurrency(addon.addedAmount)}
+                          </span>
+                        </div>
+                        {addon.itemsSummary && (
+                          <p className="text-[#334155] font-semibold">{addon.itemsSummary}</p>
+                        )}
+                        <p className="text-[#64748B] break-all">
+                          مرسل التحويل:{' '}
+                          <strong className="text-[#0B1622]" dir="ltr">
+                            {addon.senderIdentifier}
+                          </strong>
+                        </p>
+                        {addon.addedAt && (
+                          <p className="text-[11px] text-[#64748B]">
+                            {formatDateTime(addon.addedAt)}
+                          </p>
+                        )}
+                        {addon.receiptImage && (
+                          <button
+                            type="button"
+                            onClick={() => setLightboxImage(addon.receiptImage)}
+                            className="group relative w-full h-44 rounded-xl overflow-hidden border border-[#B6E6F6] bg-white block focus:outline-none"
+                          >
+                            <img
+                              src={addon.receiptImage}
+                              alt={`إيصال الإضافة ${idx + 1}`}
+                              className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-103"
+                            />
+                            <div className="absolute bottom-2 inset-x-2 flex justify-center">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[#0B1622]/90 text-white px-2.5 py-1 text-[11px] font-bold shadow">
+                                <ZoomIn className="w-3 h-3 text-[#38C6F0]" />
+                                <span>تكبير إيصال الإضافة</span>
+                              </span>
+                            </div>
+                          </button>
+                        )}
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
@@ -415,10 +480,10 @@ export default function OrderReviewModal({
       </Modal>
 
       <AnimatePresence>
-        {lightboxOpen && order.payment.receiptImage && (
+        {lightboxImage && (
           <div
             className="fixed inset-0 z-[80] flex items-center justify-center p-4"
-            onClick={() => setLightboxOpen(false)}
+            onClick={() => setLightboxImage('')}
           >
             <motion.div
               initial={{ opacity: 0 }}
@@ -436,14 +501,14 @@ export default function OrderReviewModal({
             >
               <button
                 type="button"
-                onClick={() => setLightboxOpen(false)}
+                onClick={() => setLightboxImage('')}
                 className="self-end mb-2 rounded-full bg-white/15 hover:bg-white/25 text-white p-2"
                 aria-label="إغلاق المعاينة"
               >
                 <X className="w-5 h-5" />
               </button>
               <img
-                src={order.payment.receiptImage}
+                src={lightboxImage}
                 alt="معاينة مكبرة لإيصال التحويل"
                 className="max-h-[82vh] w-auto rounded-2xl shadow-2xl border border-white/15 bg-white"
               />
