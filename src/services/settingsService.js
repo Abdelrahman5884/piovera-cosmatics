@@ -4,6 +4,30 @@ import { storage } from './storage';
 import { activityLogService } from './activityLogService';
 
 const KEY = 'settings';
+const LEGACY_INSTAPAY_HANDLE = 'piovera.cosmatics@instapay';
+const LEGACY_INSTAPAY_LINK = 'https://ipn.eg/S/piovera.cosmatics/instapay';
+const LEGACY_INSTAPAY_NUMBER = '01028491560';
+
+export function normalizePaymentSettings(rawPayment = {}) {
+  const merged = {
+    ...SEED_SETTINGS.payment,
+    ...rawPayment,
+  };
+  const isLegacyHandle = !merged.instaPayHandle || merged.instaPayHandle === LEGACY_INSTAPAY_HANDLE;
+  if (isLegacyHandle) {
+    merged.instaPayHandle = SEED_SETTINGS.payment.instaPayHandle;
+    if (merged.instaPayNumber === LEGACY_INSTAPAY_NUMBER) {
+      merged.instaPayNumber = SEED_SETTINGS.payment.instaPayNumber;
+    }
+  }
+  if (
+    merged.instaPayLink === LEGACY_INSTAPAY_LINK ||
+    (isLegacyHandle && !merged.instaPayLink)
+  ) {
+    merged.instaPayLink = SEED_SETTINGS.payment.instaPayLink;
+  }
+  return merged;
+}
 
 export function normalizeGiftBoxSettings(raw = {}) {
   const minPercent = Math.max(1, Math.min(90, Math.round(Number(raw.minPercent ?? DEFAULT_GIFT_BOX_SETTINGS.minPercent) || 10)));
@@ -28,10 +52,7 @@ export const settingsService = {
     return {
       ...SEED_SETTINGS,
       ...raw,
-      payment: {
-        ...SEED_SETTINGS.payment,
-        ...(raw?.payment || {}),
-      },
+      payment: normalizePaymentSettings(raw?.payment),
       giftBox: normalizeGiftBoxSettings(raw?.giftBox),
     };
   },
@@ -39,7 +60,8 @@ export const settingsService = {
   async fetchPublic() {
     if (isApiEnabled()) {
       const res = await apiClient.get('/store/settings');
-      return res.data;
+      const data = res.data;
+      return data ? { ...data, payment: normalizePaymentSettings(data.payment) } : data;
     }
     return this.get();
   },
@@ -47,7 +69,8 @@ export const settingsService = {
   async fetchAdmin() {
     if (isApiEnabled()) {
       const res = await apiClient.get('/admin/settings', { auth: true });
-      return res.data;
+      const data = res.data;
+      return data ? { ...data, payment: normalizePaymentSettings(data.payment) } : data;
     }
     return this.get();
   },

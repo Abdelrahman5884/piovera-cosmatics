@@ -253,10 +253,10 @@ export const SEED_SETTINGS = {
   payment: {
     vodafoneCashNumber: '01028491560',
     vodafoneCashName: 'PIOVERA — محفظة بيوفيرا',
-    instaPayHandle: 'piovera.cosmatics@instapay',
-    instaPayNumber: '01028491560',
+    instaPayHandle: 'mon33em2025@instapay',
+    instaPayNumber: '',
     instaPayName: 'PIOVERA Maison de Soin',
-    instaPayLink: 'https://ipn.eg/S/piovera.cosmatics/instapay',
+    instaPayLink: 'https://ipn.eg/S/mon33em2025/instapay/5gD3sZ',
   },
   giftBox: DEFAULT_GIFT_BOX_SETTINGS,
   shippingZones: SEED_SHIPPING_ZONES,

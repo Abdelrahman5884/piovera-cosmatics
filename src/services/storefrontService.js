@@ -4,16 +4,26 @@ import {
   SEED_FAQS,
   SEED_PRODUCTS,
   SEED_REVIEWS,
-  SEED_SETTINGS,
 } from '../data/seedData';
 import { apiClient, isApiEnabled } from './apiClient';
+import { normalizePaymentSettings, settingsService } from './settingsService';
 import { storage } from './storage';
 
 export const storefrontService = {
   async bootstrap() {
     if (isApiEnabled()) {
       const res = await apiClient.get('/store/bootstrap');
-      return res.data;
+      const data = res.data;
+      if (data?.settings) {
+        return {
+          ...data,
+          settings: {
+            ...data.settings,
+            payment: normalizePaymentSettings(data.settings.payment),
+          },
+        };
+      }
+      return data;
     }
 
     return {
@@ -22,7 +32,7 @@ export const storefrontService = {
       bundles: SEED_BUNDLES,
       reviews: SEED_REVIEWS,
       faqs: SEED_FAQS,
-      settings: storage.get('settings', SEED_SETTINGS),
+      settings: settingsService.get(),
     };
   },
 
