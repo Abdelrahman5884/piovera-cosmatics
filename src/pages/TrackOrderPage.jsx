@@ -19,7 +19,6 @@ import {
   Receipt,
   ScanBarcode,
   KeyRound,
-  Printer,
   ShieldCheck,
   AlertCircle,
 } from 'lucide-react';
@@ -27,7 +26,6 @@ import StoreNavbar from '../components/store/StoreNavbar';
 import StoreFooter from '../components/store/StoreFooter';
 import CartDrawer from '../components/store/CartDrawer';
 import BarcodeScannerModal from '../components/store/BarcodeScannerModal';
-import OrderInvoiceModal from '../components/admin/OrderInvoiceModal';
 import Badge from '../components/common/Badge';
 import Button from '../components/common/Button';
 import { useStore } from '../context/StoreContext';
@@ -67,9 +65,6 @@ export default function TrackOrderPage() {
   // Barcode scanner modal state
   const [scannerOpen, setScannerOpen] = useState(false);
   const [scannerTargetOrder, setScannerTargetOrder] = useState(null); // null = top-level scan, order object = scan for this specific order
-
-  // Post-delivery invoice viewer
-  const [invoiceOrder, setInvoiceOrder] = useState(null);
 
   // Delivery confirmation & refusal drawer state inside an order
   const [confirmingOrderId, setConfirmingOrderId] = useState(null);
@@ -1016,7 +1011,7 @@ export default function TrackOrderPage() {
                             </div>
                           )}
 
-                          {/* Confirmed Delivery Receipt Banner + Digital Invoice Print */}
+                          {/* Confirmed Delivery Receipt Banner */}
                           {order.status === 'delivered' && (
                             <div className="rounded-2xl bg-[#ECFDF5] border border-[#BBF7D0] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                               <div className="flex items-start gap-2.5">
@@ -1039,23 +1034,13 @@ export default function TrackOrderPage() {
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-3 shrink-0 flex-wrap">
-                                {order.deliveryRating > 0 && (
-                                  <div className="flex items-center gap-0.5 text-[#00B2E3]">
-                                    {Array.from({ length: order.deliveryRating }).map((_, i) => (
-                                      <Star key={i} className="w-4 h-4 fill-current" />
-                                    ))}
-                                  </div>
-                                )}
-                                <Button
-                                  variant="secondary"
-                                  size="sm"
-                                  onClick={() => setInvoiceOrder(order)}
-                                >
-                                  <Printer className="w-3.5 h-3.5 text-[#00B2E3]" />
-                                  <span>{tr.viewInvoiceBtn}</span>
-                                </Button>
-                              </div>
+                              {order.deliveryRating > 0 && (
+                                <div className="flex items-center gap-0.5 text-[#00B2E3] shrink-0">
+                                  {Array.from({ length: order.deliveryRating }).map((_, i) => (
+                                    <Star key={i} className="w-4 h-4 fill-current" />
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           )}
 
@@ -1178,11 +1163,6 @@ export default function TrackOrderPage() {
         }}
         onDetected={handleBarcodeDetected}
         expectedOrderCode={scannerTargetOrder?.orderCode || ''}
-      />
-
-      <OrderInvoiceModal
-        order={invoiceOrder}
-        onClose={() => setInvoiceOrder(null)}
       />
     </div>
   );

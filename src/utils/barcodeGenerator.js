@@ -1,5 +1,4 @@
 import JsBarcode from 'jsbarcode';
-import QRCode from 'qrcode';
 
 /**
  * Deterministic 6-digit fallback code for legacy localStorage orders that predate deliveryConfirmationCode.
@@ -36,21 +35,8 @@ export function getOrderBarcodeValue(order, { allowFallback = true } = {}) {
   return confirmCode ? `${orderCode}-${confirmCode}` : orderCode;
 }
 
-export function getOrderVerifyUrl(order, { allowFallback = true } = {}) {
-  const origin =
-    typeof window !== 'undefined' && window.location?.origin
-      ? window.location.origin
-      : 'https://piovera-cosmatics.vercel.app';
-  const orderCode = String(order?.orderCode || '').trim().toUpperCase();
-  const confirmCode = getOrderConfirmationCode(order, { allowFallback });
-  const params = new URLSearchParams();
-  if (orderCode) params.set('code', orderCode);
-  if (confirmCode) params.set('verify', confirmCode);
-  return `${origin}/track?${params.toString()}`;
-}
-
 /**
- * Parses a scanned barcode, QR URL, or manually entered confirmation string.
+ * Parses a scanned barcode or manually entered confirmation string.
  * Supports:
  * - "482916"
  * - "PV-1001-482916" | "PV-1001|482916" | "PV-1001:482916" | "INV-PV-1001-482916"
@@ -63,7 +49,6 @@ export function parseOrderBarcodePayload(raw) {
     return { orderCode: '', confirmationCode: '', raw: '' };
   }
 
-  // URL format (QR code)
   if (trimmed.includes('://') || trimmed.includes('code=') || trimmed.includes('verify=')) {
     try {
       const normalizedUrl = trimmed.includes('://')
@@ -86,7 +71,6 @@ export function parseOrderBarcodePayload(raw) {
 
   const upper = trimmed.toUpperCase();
 
-  // Structured barcode: PV-1001-482916, PV-1001|482916, PV-1001:482916, INV-PV-1001-482916
   const structuredMatch = /^(?:INV-)?(PV-\d+)[\-|:\/]([A-Z0-9]{4,16})$/.exec(upper);
   if (structuredMatch) {
     return {
@@ -96,7 +80,6 @@ export function parseOrderBarcodePayload(raw) {
     };
   }
 
-  // Plain order code: PV-1001 or INV-PV-1001
   const orderOnlyMatch = /^(?:INV-)?(PV-\d+)$/.exec(upper);
   if (orderOnlyMatch) {
     return {
@@ -106,7 +89,6 @@ export function parseOrderBarcodePayload(raw) {
     };
   }
 
-  // Plain confirmation code (strip spaces & dashes)
   const cleanCode = upper.replace(/[\s\-]+/g, '');
   return {
     orderCode: '',
@@ -116,18 +98,18 @@ export function parseOrderBarcodePayload(raw) {
 }
 
 /**
- * Synchronously generates a crisp vector Code 128 SVG string using JsBarcode.
+ * Synchronously generates a single crisp vector Code 128 SVG string using JsBarcode.
  */
 export function generateCode128SvgString(
   value,
   {
-    height = 50,
-    width = 1.6,
+    height = 58,
+    width = 1.7,
     displayValue = true,
-    fontSize = 11,
+    fontSize = 12,
     lineColor = '#0B1622',
     background = '#FFFFFF',
-    margin = 8,
+    margin = 10,
   } = {}
 ) {
   const clean = String(value || '').trim();
@@ -154,37 +136,6 @@ export function generateCode128SvgString(
     svg.style.height = 'auto';
     svg.style.display = 'block';
     return svg.outerHTML;
-  } catch {
-    return '';
-  }
-}
-
-/**
- * Synchronously generates a crisp vector QR Code SVG string using qrcode's low-level matrix creator.
- */
-export function generateQrSvgString(
-  text,
-  { size = 86, darkColor = '#0B1622', lightColor = '#FFFFFF', margin = 2 } = {}
-) {
-  const clean = String(text || '').trim();
-  if (!clean) return '';
-
-  try {
-    const qr = QRCode.create(clean, { errorCorrectionLevel: 'M' });
-    const count = qr.modules.size;
-    const data = qr.modules.data;
-    const total = count + margin * 2;
-
-    let pathData = '';
-    for (let row = 0; row < count; row += 1) {
-      for (let col = 0; col < count; col += 1) {
-        if (data[row * count + col]) {
-          pathData += `M${col + margin},${row + margin}h1v1h-1z`;
-        }
-      }
-    }
-
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${size}" height="${size}" shape-rendering="crispEdges" role="img" aria-label="Order QR Code"><rect width="${total}" height="${total}" fill="${lightColor}" rx="1.5"/><path d="${pathData}" fill="${darkColor}"/></svg>`;
   } catch {
     return '';
   }

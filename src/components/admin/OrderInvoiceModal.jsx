@@ -3,6 +3,7 @@ import { Printer, FileText, Receipt, Globe, ScanBarcode, Copy, Check } from 'luc
 import Modal from '../common/Modal';
 import Button from '../common/Button';
 import pioveraLogoLight from '../../assets/piovera-logo-light.png';
+import { useStore } from '../../context/StoreContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { TRANSLATIONS } from '../../i18n/translations';
 import { localizeGovernorateName, localizeItemName } from '../../i18n/catalogTranslations';
@@ -10,10 +11,8 @@ import { formatCurrency, formatDateTime, getOrderStatusMeta } from '../../utils/
 import { printOrderInvoice } from '../../utils/invoicePrinter';
 import {
   generateCode128SvgString,
-  generateQrSvgString,
   getOrderBarcodeValue,
   getOrderConfirmationCode,
-  getOrderVerifyUrl,
 } from '../../utils/barcodeGenerator';
 
 function getStatusPillStyle(status) {
@@ -31,6 +30,7 @@ function getStatusPillStyle(status) {
 }
 
 export default function OrderInvoiceModal({ order, onClose }) {
+  const { isAdmin } = useStore();
   const { lang: appLang } = useLanguage();
   const [paperFormat, setPaperFormat] = useState('a4');
   const [invoiceLang, setInvoiceLang] = useState(() => appLang);
@@ -40,14 +40,22 @@ export default function OrderInvoiceModal({ order, onClose }) {
     setInvoiceLang(appLang);
   }, [appLang, order?.id]);
 
-  const confirmCode = useMemo(() => (order ? getOrderConfirmationCode(order) : ''), [order]);
-  const barcodeValue = useMemo(() => (order ? getOrderBarcodeValue(order) : ''), [order]);
-  const verifyUrl = useMemo(() => (order ? getOrderVerifyUrl(order) : ''), [order]);
+  // Strictly show order barcode & delivery confirmation code to Super Admin only
+  const showAdminBarcode = Boolean(isAdmin);
+
+  const confirmCode = useMemo(
+    () => (order && showAdminBarcode ? getOrderConfirmationCode(order) : ''),
+    [order, showAdminBarcode]
+  );
+  const barcodeValue = useMemo(
+    () => (order && showAdminBarcode ? getOrderBarcodeValue(order) : ''),
+    [order, showAdminBarcode]
+  );
 
   const barcodeSvgA4 = useMemo(
     () =>
       barcodeValue
-        ? generateCode128SvgString(barcodeValue, { height: 50, width: 1.55, fontSize: 11, margin: 6 })
+        ? generateCode128SvgString(barcodeValue, { height: 58, width: 1.7, fontSize: 12, margin: 8 })
         : '',
     [barcodeValue]
   );
@@ -55,14 +63,9 @@ export default function OrderInvoiceModal({ order, onClose }) {
   const barcodeSvgThermal = useMemo(
     () =>
       barcodeValue
-        ? generateCode128SvgString(barcodeValue, { height: 42, width: 1.2, fontSize: 10, margin: 4 })
+        ? generateCode128SvgString(barcodeValue, { height: 46, width: 1.25, fontSize: 10, margin: 6 })
         : '',
     [barcodeValue]
-  );
-
-  const qrSvg = useMemo(
-    () => (verifyUrl ? generateQrSvgString(verifyUrl, { size: 84, margin: 2 }) : ''),
-    [verifyUrl]
   );
 
   if (!order) return null;
@@ -82,7 +85,12 @@ export default function OrderInvoiceModal({ order, onClose }) {
   const commaSep = isRtl ? '، ' : ', ';
 
   const handlePrint = () => {
-    printOrderInvoice(order, { storePhone, format: paperFormat, lang: invoiceLang });
+    printOrderInvoice(order, {
+      storePhone,
+      format: paperFormat,
+      lang: invoiceLang,
+      includeBarcode: showAdminBarcode,
+    });
   };
 
   const handleCopyCode = async () => {
@@ -275,34 +283,28 @@ export default function OrderInvoiceModal({ order, onClose }) {
                 </div>
               </div>
 
-              {/* Thermal Barcode + Confirmation Code + QR Block */}
-              <div className="rounded-xl border border-dashed border-[#94A3B8] bg-[#FAFDFE] p-2.5 text-center space-y-2">
-                <p className="text-[10px] font-extrabold text-[#007CA3]">{t.barcodeSectionTitle}</p>
-                {barcodeSvgThermal && (
+              {/* Single Order Barcode + Confirmation Code (Super Admin Only) */}
+              {showAdminBarcode && barcodeSvgThermal && (
+                <div className="rounded-xl border border-dashed border-[#94A3B8] bg-[#FAFDFE] p-2.5 text-center space-y-2">
+                  <p className="text-[10px] font-extrabold text-[#007CA3]">{t.barcodeSectionTitle}</p>
                   <div
                     className="flex justify-center overflow-hidden"
                     dangerouslySetInnerHTML={{ __html: barcodeSvgThermal }}
                   />
-                )}
-                {confirmCode && (
-                  <div>
-                    <p className="text-[9.5px] font-bold text-[#475569]">{t.deliveryCodeLabel}</p>
-                    <span
-                      dir="ltr"
-                      style={{ backgroundColor: '#0B1622', color: '#FFFFFF' }}
-                      className="inline-block mt-0.5 rounded-lg px-3 py-1 font-mono text-sm font-extrabold tracking-[0.2em]"
-                    >
-                      {confirmCode}
-                    </span>
-                  </div>
-                )}
-                {qrSvg && (
-                  <div className="flex flex-col items-center pt-1">
-                    <div dangerouslySetInnerHTML={{ __html: qrSvg }} />
-                    <span className="text-[9px] font-bold text-[#475569] mt-1">{t.qrLabel}</span>
-                  </div>
-                )}
-              </div>
+                  {confirmCode && (
+                    <div>
+                      <p className="text-[9.5px] font-bold text-[#475569]">{t.deliveryCodeLabel}</p>
+                      <span
+                        dir="ltr"
+                        style={{ backgroundColor: '#0B1622', color: '#FFFFFF' }}
+                        className="inline-block mt-0.5 rounded-lg px-3 py-1 font-mono text-sm font-extrabold tracking-[0.2em]"
+                      >
+                        {confirmCode}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="border-t border-dashed border-[#94A3B8] pt-2.5 text-center text-[10px] text-[#64748B] space-y-0.5">
                 <p>{t.thankYouTitle}</p>
@@ -533,73 +535,64 @@ export default function OrderInvoiceModal({ order, onClose }) {
                   </div>
                 </div>
 
-                {/* Order Barcode + Delivery Confirmation Code + Quick-Scan QR Banner */}
-                <div
-                  style={{ borderColor: '#94D6EC', backgroundColor: '#F8FCFE' }}
-                  className="rounded-2xl border-[1.5px] border-dashed p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4"
-                >
-                  <div className="flex-1 min-w-0 space-y-2 w-full">
-                    <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#007CA3]">
-                      <ScanBarcode className="w-4 h-4 shrink-0" />
-                      <span>{t.barcodeSectionTitle}</span>
-                    </div>
-                    <p className="text-[11px] text-[#475569] leading-relaxed">
-                      {t.barcodeScanHint}
-                    </p>
+                {/* Single Order Delivery Barcode + Confirmation Code Banner (Super Admin Only) */}
+                {showAdminBarcode && barcodeSvgA4 && (
+                  <div
+                    style={{ borderColor: '#94D6EC', backgroundColor: '#F8FCFE' }}
+                    className="rounded-2xl border-[1.5px] border-dashed p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4"
+                  >
+                    <div className="flex-1 min-w-0 space-y-2 w-full">
+                      <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#007CA3]">
+                        <ScanBarcode className="w-4 h-4 shrink-0" />
+                        <span>{t.barcodeSectionTitle}</span>
+                      </div>
+                      <p className="text-[11px] text-[#475569] leading-relaxed">
+                        {t.barcodeScanHint}
+                      </p>
 
-                    <div className="flex flex-wrap items-center gap-3 pt-1">
-                      {barcodeSvgA4 && (
-                        <div className="rounded-xl bg-white border border-[#DCEBF2] px-3 py-1.5 max-w-full overflow-x-auto">
+                      <div className="pt-1">
+                        <div className="inline-block rounded-xl bg-white border border-[#DCEBF2] px-3.5 py-2 max-w-full overflow-x-auto">
                           <div dangerouslySetInnerHTML={{ __html: barcodeSvgA4 }} />
                         </div>
-                      )}
+                      </div>
+                    </div>
 
-                      {confirmCode && (
-                        <div
-                          style={{ backgroundColor: '#0B1622', color: '#FFFFFF' }}
-                          className="rounded-xl px-4 py-2.5 text-center min-w-[140px]"
+                    {confirmCode && (
+                      <div
+                        style={{ backgroundColor: '#0B1622', color: '#FFFFFF' }}
+                        className="rounded-xl px-5 py-3.5 text-center min-w-[155px] shrink-0"
+                      >
+                        <span
+                          style={{ color: '#7DE8FF' }}
+                          className="block text-[10px] font-bold"
                         >
+                          {t.deliveryCodeLabel}
+                        </span>
+                        <div className="mt-1 flex items-center justify-center gap-2">
                           <span
-                            style={{ color: '#7DE8FF' }}
-                            className="block text-[9.5px] font-bold"
+                            dir="ltr"
+                            className="font-mono text-xl font-extrabold tracking-[0.22em]"
                           >
-                            {t.deliveryCodeLabel}
+                            {confirmCode}
                           </span>
-                          <div className="mt-0.5 flex items-center justify-center gap-2">
-                            <span
-                              dir="ltr"
-                              className="font-mono text-lg font-extrabold tracking-[0.22em]"
-                            >
-                              {confirmCode}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={handleCopyCode}
-                              title="Copy code"
-                              style={{ color: '#7DE8FF' }}
-                              className="p-1 rounded-md hover:bg-white/10 transition-colors"
-                            >
-                              {copiedCode ? (
-                                <Check className="w-3.5 h-3.5" />
-                              ) : (
-                                <Copy className="w-3.5 h-3.5" />
-                              )}
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={handleCopyCode}
+                            title="Copy code"
+                            style={{ color: '#7DE8FF' }}
+                            className="p-1 rounded-md hover:bg-white/10 transition-colors"
+                          >
+                            {copiedCode ? (
+                              <Check className="w-4 h-4" />
+                            ) : (
+                              <Copy className="w-4 h-4" />
+                            )}
+                          </button>
                         </div>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
-
-                  {qrSvg && (
-                    <div className="rounded-xl bg-white border border-[#DCEBF2] p-2.5 text-center shrink-0">
-                      <div dangerouslySetInnerHTML={{ __html: qrSvg }} />
-                      <p className="text-[9.5px] font-extrabold text-[#0F3D5E] mt-1">
-                        {t.qrLabel}
-                      </p>
-                    </div>
-                  )}
-                </div>
+                )}
 
                 {/* Editorial Footer */}
                 <div className="pt-4 border-t border-[#E5F0F6] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#64748B]">

@@ -131,10 +131,10 @@ export default function BarcodeScannerModal({
         await scanner.start(
           cameraConfig,
           {
-            fps: 12,
+            fps: 14,
             qrbox: (viewfinderWidth, viewfinderHeight) => {
-              const w = Math.max(200, Math.min(340, Math.floor(viewfinderWidth * 0.84)));
-              const h = Math.max(130, Math.min(220, Math.floor(viewfinderHeight * 0.62)));
+              const w = Math.max(220, Math.min(360, Math.floor(viewfinderWidth * 0.88)));
+              const h = Math.max(100, Math.min(165, Math.floor(viewfinderHeight * 0.44)));
               return { width: w, height: h };
             },
             aspectRatio: 1.333,

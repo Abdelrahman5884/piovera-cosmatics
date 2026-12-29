@@ -5,10 +5,8 @@ import { localizeGovernorateName, localizeItemName } from '../i18n/catalogTransl
 import { formatCurrency, formatDateTime, getOrderStatusMeta } from './formatters';
 import {
   generateCode128SvgString,
-  generateQrSvgString,
   getOrderBarcodeValue,
   getOrderConfirmationCode,
-  getOrderVerifyUrl,
 } from './barcodeGenerator';
 
 function escapeHtml(value) {
@@ -44,7 +42,7 @@ function getStatusColors(status) {
 
 export function buildOrderInvoiceHtml(
   order,
-  { storePhone = '01020255375', format = 'a4', lang } = {}
+  { storePhone = '01020255375', format = 'a4', lang, includeBarcode = true } = {}
 ) {
   const activeLang = lang === 'en' || lang === 'ar' ? lang : getCurrentLang();
   const isRtl = activeLang === 'ar';
@@ -65,20 +63,17 @@ export function buildOrderInvoiceHtml(
   const subtotal = Number(order.subtotal) || 0;
   const total = Number(order.total) || 0;
 
-  const confirmCode = getOrderConfirmationCode(order);
-  const barcodeValue = getOrderBarcodeValue(order);
-  const verifyUrl = getOrderVerifyUrl(order);
+  const confirmCode = includeBarcode ? getOrderConfirmationCode(order) : '';
+  const barcodeValue = includeBarcode ? getOrderBarcodeValue(order) : '';
 
-  const barcodeSvg = generateCode128SvgString(barcodeValue, {
-    height: isThermal ? 42 : 52,
-    width: isThermal ? 1.25 : 1.65,
-    fontSize: isThermal ? 10 : 11,
-    margin: isThermal ? 4 : 8,
-  });
-  const qrSvg = generateQrSvgString(verifyUrl, {
-    size: isThermal ? 76 : 86,
-    margin: 2,
-  });
+  const barcodeSvg = barcodeValue
+    ? generateCode128SvgString(barcodeValue, {
+        height: isThermal ? 48 : 60,
+        width: isThermal ? 1.3 : 1.75,
+        fontSize: isThermal ? 10 : 12,
+        margin: isThermal ? 6 : 10,
+      })
+    : '';
 
   const governorateLabel = localizeGovernorateName(order.customer?.governorate || '', activeLang);
   const fontFamily = isRtl
@@ -179,7 +174,7 @@ export function buildOrderInvoiceHtml(
     .barcode-svg svg { max-width: 100%; height: auto; }
     .code-pill {
       display: inline-block;
-      margin: 5px auto 4px;
+      margin: 4px auto 2px;
       padding: 3px 10px;
       border-radius: 6px;
       background: #0B1622;
@@ -190,8 +185,7 @@ export function buildOrderInvoiceHtml(
       letter-spacing: 0.18em;
       direction: ltr;
     }
-    .code-lbl { font-size: 9px; color: #475569; font-weight: 700; }
-    .qr-wrap { margin-top: 5px; display: flex; justify-content: center; }
+    .code-lbl { font-size: 9px; color: #475569; font-weight: 700; margin-top: 4px; }
     .foot { margin-top: 10px; text-align: center; font-size: 9.5px; color: #475569; }
   </style>
 </head>
@@ -236,17 +230,19 @@ export function buildOrderInvoiceHtml(
   <div class="sum-row"><span>${escapeHtml(t.shippingShort)}</span><span>${shippingFee === 0 ? escapeHtml(t.free) : escapeHtml(formatCurrency(shippingFee, activeLang))}</span></div>
   <div class="grand"><span>${escapeHtml(t.totalShort)}</span><span>${escapeHtml(formatCurrency(total, activeLang))}</span></div>
 
-  <div class="barcode-box">
-    <div class="barcode-title">${escapeHtml(t.barcodeSectionTitle)}</div>
-    <div class="barcode-svg">${barcodeSvg}</div>
-    ${
-      confirmCode
-        ? `<div class="code-lbl">${escapeHtml(t.deliveryCodeLabel)}</div><div class="code-pill">${escapeHtml(confirmCode)}</div>`
-        : ''
-    }
-    <div class="qr-wrap">${qrSvg}</div>
-    <div style="font-size:8.5px;color:#475569;margin-top:3px;">${escapeHtml(t.qrLabel)}</div>
-  </div>
+  ${
+    barcodeSvg
+      ? `<div class="barcode-box">
+           <div class="barcode-title">${escapeHtml(t.barcodeSectionTitle)}</div>
+           <div class="barcode-svg">${barcodeSvg}</div>
+           ${
+             confirmCode
+               ? `<div class="code-lbl">${escapeHtml(t.deliveryCodeLabel)}</div><div class="code-pill">${escapeHtml(confirmCode)}</div>`
+               : ''
+           }
+         </div>`
+      : ''
+  }
 
   <div class="foot">
     <div>${escapeHtml(t.thankYouTitle)}</div>
@@ -430,7 +426,7 @@ export function buildOrderInvoiceHtml(
     .t-grand .lbl { font-size: 13.5px; font-weight: 800; color: #0B1622; }
     .t-grand .val { font-size: 18px; font-weight: 800; color: #007CA3; }
 
-    /* Delivery Verification Barcode & QR Banner */
+    /* Single Order Delivery Barcode Banner */
     .verify-strip {
       margin-top: 20px;
       padding: 16px 20px;
@@ -442,15 +438,14 @@ export function buildOrderInvoiceHtml(
       justify-content: space-between;
       gap: 20px;
     }
-    .verify-left { flex: 1; min-width: 0; }
-    .verify-title { font-size: 12px; font-weight: 800; color: #007CA3; margin-bottom: 2px; }
-    .verify-hint { font-size: 10.5px; color: #475569; margin-bottom: 10px; line-height: 1.45; }
-    .verify-barcode-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .verify-info { flex: 1; min-width: 0; }
+    .verify-title { font-size: 12.5px; font-weight: 800; color: #007CA3; margin-bottom: 3px; }
+    .verify-hint { font-size: 11px; color: #475569; margin-bottom: 10px; line-height: 1.5; }
     .barcode-card {
       background: #ffffff;
       border: 1px solid #DCEBF2;
       border-radius: 10px;
-      padding: 6px 10px;
+      padding: 8px 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -458,30 +453,22 @@ export function buildOrderInvoiceHtml(
     .confirm-code-box {
       background: #0B1622;
       color: #ffffff;
-      border-radius: 10px;
-      padding: 8px 14px;
+      border-radius: 12px;
+      padding: 12px 18px;
       text-align: center;
-      min-width: 135px;
+      min-width: 155px;
+      flex-shrink: 0;
     }
-    .confirm-code-lbl { font-size: 9.5px; color: #7DE8FF; font-weight: 700; display: block; }
+    .confirm-code-lbl { font-size: 10px; color: #7DE8FF; font-weight: 700; display: block; }
     .confirm-code-val {
       font-family: monospace;
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: 0.22em;
       direction: ltr;
       display: block;
-      margin-top: 2px;
+      margin-top: 3px;
     }
-    .verify-qr {
-      background: #ffffff;
-      border: 1px solid #DCEBF2;
-      border-radius: 12px;
-      padding: 8px;
-      text-align: center;
-      flex-shrink: 0;
-    }
-    .verify-qr-lbl { font-size: 9px; font-weight: 800; color: #0F3D5E; margin-top: 4px; }
 
     .footer {
       margin-top: 22px;
@@ -595,27 +582,25 @@ export function buildOrderInvoiceHtml(
         </div>
       </div>
 
-      <div class="verify-strip">
-        <div class="verify-left">
-          <div class="verify-title">${escapeHtml(t.barcodeSectionTitle)}</div>
-          <div class="verify-hint">${escapeHtml(t.barcodeScanHint)}</div>
-          <div class="verify-barcode-row">
-            <div class="barcode-card">${barcodeSvg}</div>
-            ${
-              confirmCode
-                ? `<div class="confirm-code-box">
-                     <span class="confirm-code-lbl">${escapeHtml(t.deliveryCodeLabel)}</span>
-                     <span class="confirm-code-val">${escapeHtml(confirmCode)}</span>
-                   </div>`
-                : ''
-            }
-          </div>
-        </div>
-        <div class="verify-qr">
-          ${qrSvg}
-          <div class="verify-qr-lbl">${escapeHtml(t.qrLabel)}</div>
-        </div>
-      </div>
+      ${
+        barcodeSvg
+          ? `<div class="verify-strip">
+               <div class="verify-info">
+                 <div class="verify-title">${escapeHtml(t.barcodeSectionTitle)}</div>
+                 <div class="verify-hint">${escapeHtml(t.barcodeScanHint)}</div>
+                 <div class="barcode-card">${barcodeSvg}</div>
+               </div>
+               ${
+                 confirmCode
+                   ? `<div class="confirm-code-box">
+                        <span class="confirm-code-lbl">${escapeHtml(t.deliveryCodeLabel)}</span>
+                        <span class="confirm-code-val">${escapeHtml(confirmCode)}</span>
+                      </div>`
+                   : ''
+               }
+             </div>`
+          : ''
+      }
 
       <div class="footer">
         <div><strong>Piovera Cosmatics</strong> — GO SMOOTH Hair Care</div>
