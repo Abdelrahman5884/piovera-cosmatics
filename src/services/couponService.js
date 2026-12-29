@@ -3,6 +3,7 @@ import { ApiError, apiClient, isApiEnabled } from './apiClient';
 import { storage, generateId } from './storage';
 import { activityLogService } from './activityLogService';
 import { settingsService } from './settingsService';
+import { getCurrentLang } from '../i18n/langState';
 
 const KEY = 'coupons';
 const GIFT_SEED_FLAG = 'gift_coupons_synced_v1';
@@ -53,17 +54,40 @@ export const couponService = {
   },
 
   validateLocal(rawCode, subtotal) {
+    const isEn = getCurrentLang() === 'en';
     const code = String(rawCode || '').trim().toUpperCase();
-    if (!code) return { valid: false, discount: 0, message: 'يرجى إدخال كود الخصم' };
+    if (!code) {
+      return {
+        valid: false,
+        discount: 0,
+        message: isEn ? 'Please enter a promo code' : 'يرجى إدخال كود الخصم',
+      };
+    }
 
     const coupon = this.getAll().find((c) => c.code.toUpperCase() === code);
-    if (!coupon) return { valid: false, discount: 0, message: 'كود الخصم غير صحيح' };
-    if (!coupon.active) return { valid: false, discount: 0, message: 'هذا الكود غير مفعل حالياً' };
+    if (!coupon) {
+      return {
+        valid: false,
+        discount: 0,
+        message: isEn ? 'Invalid promo code' : 'كود الخصم غير صحيح',
+      };
+    }
+    if (!coupon.active) {
+      return {
+        valid: false,
+        discount: 0,
+        message: isEn ? 'This promo code is currently inactive' : 'هذا الكود غير مفعل حالياً',
+      };
+    }
 
     if (coupon.expiresAt) {
       const expiry = new Date(`${coupon.expiresAt}T23:59:59`);
       if (!Number.isNaN(expiry.getTime()) && expiry < new Date()) {
-        return { valid: false, discount: 0, message: 'انتهت صلاحية كود الخصم' };
+        return {
+          valid: false,
+          discount: 0,
+          message: isEn ? 'This promo code has expired' : 'انتهت صلاحية كود الخصم',
+        };
       }
     }
 
@@ -71,7 +95,9 @@ export const couponService = {
       return {
         valid: false,
         discount: 0,
-        message: `الحد الأدنى لاستخدام هذا الكود هو ${coupon.minOrder} ج.م`,
+        message: isEn
+          ? `Minimum order for this code is ${coupon.minOrder} EGP`
+          : `الحد الأدنى لاستخدام هذا الكود هو ${coupon.minOrder} ج.م`,
       };
     }
 
@@ -86,8 +112,12 @@ export const couponService = {
       discount,
       message:
         coupon.type === 'percent'
-          ? `تم تطبيق خصم ${coupon.value}% (${discount} ج.م)`
-          : `تم تطبيق خصم فوري بقيمة ${discount} ج.م`,
+          ? isEn
+            ? `Applied ${coupon.value}% discount (${discount} EGP)`
+            : `تم تطبيق خصم ${coupon.value}% (${discount} ج.م)`
+          : isEn
+            ? `Applied instant discount of ${discount} EGP`
+            : `تم تطبيق خصم فوري بقيمة ${discount} ج.م`,
     };
   },
 
@@ -152,21 +182,31 @@ export const couponService = {
         : [...list, couponRecord];
     storage.set(KEY, nextList);
 
+    const isEn = getCurrentLang() === 'en';
     const isVip = cfg.mode === 'range' && percent >= maxP;
     return {
       code,
       percent,
       badge: isVip ? `${percent}% VIP` : `${percent}%`,
       vip: isVip,
-      title:
-        cfg.mode === 'fixed'
+      title: isEn
+        ? cfg.mode === 'fixed'
+          ? 'Your Gift Is Ready!'
+          : percent >= maxP
+            ? 'Grand Prize!'
+            : percent >= (minP + maxP) / 2
+              ? 'Exclusive VIP Discount!'
+              : 'A Special Gift for You!'
+        : cfg.mode === 'fixed'
           ? 'هديتكِ جاهزة!'
           : percent >= maxP
             ? 'الجائزة الكبرى!'
             : percent >= (minP + maxP) / 2
               ? 'خصم VIP مميز!'
               : 'هدية رائعة لكِ!',
-      subtitle: `خصم ${percent}% فوري على جميع منتجات وباقات PIOVERA`,
+      subtitle: isEn
+        ? `Instant ${percent}% OFF all PIOVERA products & bundles`
+        : `خصم ${percent}% فوري على جميع منتجات وباقات PIOVERA`,
       expiresAt: Date.now() + validityMin * 60 * 1000,
     };
   },

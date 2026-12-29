@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Star, ChevronDown, ChevronUp } from 'lucide-react';
 import ScrollReveal from '../common/ScrollReveal';
 import { useStore } from '../../context/StoreContext';
+import { useLanguage } from '../../context/LanguageContext';
 
 const MOBILE_INITIAL_COUNT = 2;
 
 export default function ReviewsSection() {
   const { reviews } = useStore();
+  const { dict, localizeReview } = useLanguage();
   const [showAllMobile, setShowAllMobile] = useState(false);
   const remainingCount = Math.max(0, reviews.length - MOBILE_INITIAL_COUNT);
 
@@ -15,15 +17,16 @@ export default function ReviewsSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal className="flex items-center justify-between gap-3">
           <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A]">
-            آراء العميلات
+            {dict.reviews.sectionTitle}
           </h2>
           <span className="text-xs font-bold text-[#008BB8] bg-[#E6F7FC] px-3 py-1 rounded-full">
-            {reviews.length} تقييمات موثّقة
+            {reviews.length} {dict.reviews.verifiedCount}
           </span>
         </ScrollReveal>
 
         <div className="mt-5 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
-          {reviews.map((review, idx) => {
+          {reviews.map((rawReview, idx) => {
+            const review = localizeReview(rawReview);
             const hiddenOnMobile = !showAllMobile && idx >= MOBILE_INITIAL_COUNT;
             return (
               <ScrollReveal
@@ -31,7 +34,7 @@ export default function ReviewsSection() {
                 delay={idx * 0.05}
                 className={hiddenOnMobile ? 'hidden sm:block' : 'block'}
               >
-                <article className="h-full flex flex-col justify-between rounded-2xl bg-[#F6FAFD] border border-[#DCEBF2] p-4 sm:p-5">
+                <article className="h-full flex flex-col justify-between rounded-2xl bg-[#F6FAFD] border border-[#DCEBF2] p-4 sm:p-5 text-start">
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-0.5 text-[#00B2E3]">
@@ -73,12 +76,14 @@ export default function ReviewsSection() {
             >
               {showAllMobile ? (
                 <>
-                  <span>عرض أقل</span>
+                  <span>{dict.reviews.showLess}</span>
                   <ChevronUp className="w-4 h-4" />
                 </>
               ) : (
                 <>
-                  <span>عرض المزيد ({remainingCount})</span>
+                  <span>
+                    {dict.reviews.showMore} ({remainingCount})
+                  </span>
                   <ChevronDown className="w-4 h-4" />
                 </>
               )}

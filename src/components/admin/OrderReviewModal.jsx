@@ -13,6 +13,9 @@ import {
   CreditCard,
   AlertCircle,
   Printer,
+  ScanBarcode,
+  Copy,
+  Check,
 } from 'lucide-react';
 import Modal from '../common/Modal';
 import Badge from '../common/Badge';
@@ -23,6 +26,7 @@ import {
   LUXURY_EASE,
   ORDER_STATUS_META,
 } from '../../utils/formatters';
+import { getOrderConfirmationCode } from '../../utils/barcodeGenerator';
 
 export default function OrderReviewModal({
   order,
@@ -38,10 +42,23 @@ export default function OrderReviewModal({
   const [rejectError, setRejectError] = useState('');
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [copiedConfirmCode, setCopiedConfirmCode] = useState(false);
 
   if (!order) return null;
 
   const statusMeta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.pending;
+  const deliveryConfirmCode = getOrderConfirmationCode(order);
+
+  const handleCopyConfirmCode = async () => {
+    if (!deliveryConfirmCode) return;
+    try {
+      await navigator.clipboard.writeText(deliveryConfirmCode);
+    } catch {
+      // Ignore fallback
+    }
+    setCopiedConfirmCode(true);
+    setTimeout(() => setCopiedConfirmCode(false), 1800);
+  };
 
   const handleConfirmReject = async () => {
     if (rejectionReason.trim().length < 6) {
@@ -78,6 +95,25 @@ export default function OrderReviewModal({
               <Badge tone="gold">
                 {order.payment.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash'}
               </Badge>
+              {deliveryConfirmCode && (
+                <button
+                  type="button"
+                  onClick={handleCopyConfirmCode}
+                  title="نسخ كود تأكيد الاستلام"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1622] text-[#7DE8FF] border border-[#00B2E3]/40 px-3 py-1 text-xs font-extrabold hover:bg-[#13263A] transition-colors"
+                >
+                  <ScanBarcode className="w-3.5 h-3.5" />
+                  <span>كود الاستلام:</span>
+                  <span dir="ltr" className="font-mono tracking-widest text-white">
+                    {deliveryConfirmCode}
+                  </span>
+                  {copiedConfirmCode ? (
+                    <Check className="w-3.5 h-3.5 text-[#34D399]" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 opacity-80" />
+                  )}
+                </button>
+              )}
             </div>
             <div>
               <span className="text-xs text-[#64748B] ml-1.5">الإجمالي:</span>

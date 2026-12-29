@@ -3,10 +3,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import ScrollReveal from '../common/ScrollReveal';
 import { useStore } from '../../context/StoreContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { LUXURY_EASE } from '../../utils/formatters';
 
 export default function FaqSection() {
   const { faqs } = useStore();
+  const { dict, localizeFaq } = useLanguage();
   const [openId, setOpenId] = useState(faqs[0]?.id || null);
 
   return (
@@ -14,12 +16,13 @@ export default function FaqSection() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A]">
-            الأسئلة الشائعة
+            {dict.faq.sectionTitle}
           </h2>
         </ScrollReveal>
 
         <div className="mt-5 sm:mt-7 space-y-2.5 sm:space-y-3">
-          {faqs.map((faq, idx) => {
+          {faqs.map((rawFaq, idx) => {
+            const faq = localizeFaq(rawFaq);
             const isOpen = openId === faq.id;
             return (
               <ScrollReveal key={faq.id} delay={idx * 0.04}>
@@ -32,7 +35,7 @@ export default function FaqSection() {
                     type="button"
                     onClick={() => setOpenId(isOpen ? null : faq.id)}
                     aria-expanded={isOpen}
-                    className="w-full px-4 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-3 text-right"
+                    className="w-full px-4 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-3 text-start"
                   >
                     <span className="text-sm sm:text-base font-extrabold text-[#0F172A] leading-snug">
                       {faq.question}
@@ -55,7 +58,7 @@ export default function FaqSection() {
                         transition={{ duration: 0.3, ease: LUXURY_EASE }}
                         className="overflow-hidden"
                       >
-                        <div className="px-4 pb-5 sm:px-6 sm:pb-6 text-sm text-[#475569] leading-relaxed border-t border-[#F1F5F9] pt-3.5">
+                        <div className="px-4 pb-5 sm:px-6 sm:pb-6 text-sm text-[#475569] leading-relaxed border-t border-[#F1F5F9] pt-3.5 text-start">
                           {faq.answer}
                         </div>
                       </motion.div>

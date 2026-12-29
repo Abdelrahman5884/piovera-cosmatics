@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { storage } from '../services/storage';
 import { useStore } from './StoreContext';
+import { useLanguage } from './LanguageContext';
 
 const CartContext = createContext(null);
 const CART_KEY = 'cart_items';
@@ -8,6 +9,7 @@ const COUPON_KEY = 'applied_coupon_code';
 
 export function CartProvider({ children }) {
   const { products, addToast } = useStore();
+  const { dict, localizeProduct, localizeBundle } = useLanguage();
   const [items, setItems] = useState(() => storage.get(CART_KEY, []));
   const [activeCouponCode, setActiveCouponCode] = useState(() => storage.get(COUPON_KEY, ''));
   const [isOpen, setIsOpen] = useState(false);
@@ -51,7 +53,7 @@ export function CartProvider({ children }) {
   const addItem = useCallback(
     (product, qty = 1, openDrawerAfter = true) => {
       if (product.stock !== undefined && product.stock <= 0) {
-        addToast('عذراً، نفدت كمية هذا المنتج حالياً', 'error');
+        addToast(dict.cart.outOfStockToast, 'error');
         return;
       }
 
@@ -76,13 +78,14 @@ export function CartProvider({ children }) {
         ];
       });
 
-      addToast(`تمت إضافة "${product.name}" إلى سلة الطلب`);
+      const displayProduct = localizeProduct(product);
+      addToast(dict.cart.addedProductToast(displayProduct.name));
       if (openDrawerAfter) {
         setDrawerView('cart');
         setIsOpen(true);
       }
     },
-    [addToast]
+    [addToast, dict, localizeProduct]
   );
 
   const addBundle = useCallback(
@@ -108,11 +111,12 @@ export function CartProvider({ children }) {
           },
         ];
       });
-      addToast(`تمت إضافة باقة "${bundle.name}" إلى سلة الطلب`);
+      const displayBundle = localizeBundle(bundle);
+      addToast(dict.cart.addedBundleToast(displayBundle.name));
       setDrawerView('cart');
       setIsOpen(true);
     },
-    [addToast]
+    [addToast, dict, localizeBundle]
   );
 
   const updateQuantity = useCallback((id, delta) => {

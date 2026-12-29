@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import { LUXURY_EASE } from '../../utils/formatters';
 
 export default function Modal({
@@ -12,6 +13,7 @@ export default function Modal({
   maxWidth = 'max-w-2xl',
   showHeader = true,
 }) {
+  const { dict } = useLanguage();
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e) => {
@@ -62,7 +64,7 @@ export default function Modal({
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="إغلاق"
+                  aria-label={dict.meta.close}
                   className="rounded-full p-2 text-[#64748B] dark:text-[#8BA6BF] hover:bg-[#D8EAF3] dark:hover:bg-[#1A334B] hover:text-[#111111] dark:hover:text-white transition-colors"
                 >
                   <X className="w-5 h-5" />

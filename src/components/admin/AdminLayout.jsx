@@ -398,7 +398,7 @@ export default function AdminLayout({
   }, [mobileOpen]);
 
   return (
-    <div className="min-h-screen bg-[#F4FAFD] dark:bg-[#07111C] w-full max-w-[100vw] transition-colors duration-200">
+    <div dir="rtl" className="min-h-screen bg-[#F4FAFD] dark:bg-[#07111C] w-full max-w-[100vw] transition-colors duration-200">
       {/* Top Global Signature Piovera Cyan Accent Hairline */}
       <div
         aria-hidden="true"

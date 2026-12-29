@@ -9,6 +9,7 @@ import {
   ShoppingBag,
   Tag,
   ArrowLeft,
+  ArrowRight,
   Clock,
   RotateCcw,
   Crown,
@@ -18,15 +19,16 @@ import { storage } from '../../services/storage';
 import { normalizeGiftBoxSettings } from '../../services/settingsService';
 import { useCart } from '../../context/CartContext';
 import { useStore } from '../../context/StoreContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { LUXURY_EASE } from '../../utils/formatters';
 
 const GIFT_REWARD_KEY = 'gift_box_reward_v2';
 const OFFER_DEADLINE_KEY = 'gift_offer_deadline_v2';
 
-function buildPreviewTiers(giftBox) {
+function buildPreviewTiers(giftBox, instantBadgeLabel) {
   if (giftBox.mode === 'fixed' || giftBox.minPercent === giftBox.maxPercent) {
     const pct = giftBox.mode === 'fixed' ? giftBox.fixedPercent : giftBox.minPercent;
-    return [{ code: `GIFT${pct}`, percent: pct, badge: `${pct}% خصم فوري`, vip: true }];
+    return [{ code: `GIFT${pct}`, percent: pct, badge: `${pct}% ${instantBadgeLabel}`, vip: true }];
   }
 
   const min = giftBox.minPercent;
@@ -86,24 +88,24 @@ function splitTime(ms) {
   };
 }
 
-function CountdownTimer({ remainingMs, label, align = 'center' }) {
+function CountdownTimer({ remainingMs, label, units, align = 'center' }) {
   const { days, hours, minutes, seconds, hasDays, hasHours } = splitTime(remainingMs);
   const blocks = hasDays
     ? [
-        { val: days, unit: 'يوم' },
-        { val: hours, unit: 'ساعة' },
-        { val: minutes, unit: 'دقيقة' },
-        { val: seconds, unit: 'ثانية' },
+        { val: days, unit: units.day },
+        { val: hours, unit: units.hour },
+        { val: minutes, unit: units.minute },
+        { val: seconds, unit: units.second },
       ]
     : hasHours
       ? [
-          { val: hours, unit: 'ساعة' },
-          { val: minutes, unit: 'دقيقة' },
-          { val: seconds, unit: 'ثانية' },
+          { val: hours, unit: units.hour },
+          { val: minutes, unit: units.minute },
+          { val: seconds, unit: units.second },
         ]
       : [
-          { val: minutes, unit: 'دقيقة' },
-          { val: seconds, unit: 'ثانية' },
+          { val: minutes, unit: units.minute },
+          { val: seconds, unit: units.second },
         ];
 
   const alignClass =
@@ -161,7 +163,7 @@ const CONFETTI_PARTICLES = Array.from({ length: 26 }, (_, i) => {
  * sculpted multi-loop silk bow with jewel crest, breathing interior light seam,
  * and volumetric unboxing choreography.
  */
-function LuxuryGiftBox3D({ phase = 'closed', size = 'lg', onClick }) {
+function LuxuryGiftBox3D({ phase = 'closed', size = 'lg', ariaLabel, onClick }) {
   const uid = useId().replace(/:/g, '');
   const prefersReducedMotion = useReducedMotion();
   const isOpening = phase === 'opening';
@@ -177,7 +179,7 @@ function LuxuryGiftBox3D({ phase = 'closed', size = 'lg', onClick }) {
       type="button"
       onClick={onClick}
       disabled={!onClick || isOpening}
-      aria-label="افتحي صندوق هدية PIOVERA"
+      aria-label={ariaLabel}
       className={`relative ${dimClass} mx-auto flex items-center justify-center focus:outline-none select-none ${
         onClick ? 'cursor-pointer group' : 'cursor-default'
       }`}
@@ -625,12 +627,17 @@ function LuxuryGiftBox3D({ phase = 'closed', size = 'lg', onClick }) {
 export default function GiftCouponBox() {
   const { settings, addToast, unboxGiftCoupon } = useStore();
   const { itemCount, openCart, applyGiftCoupon, isOpen: isCartOpen } = useCart();
+  const { lang, isRtl, dict } = useLanguage();
+  const g = dict.giftBox;
 
   const giftBox = useMemo(() => normalizeGiftBoxSettings(settings?.giftBox), [settings?.giftBox]);
   const offerDurationMs = giftBox.offerDurationMinutes * 60 * 1000;
   const couponValidityMs = giftBox.couponValidityMinutes * 60 * 1000;
   const configSig = `${giftBox.offerDurationMinutes}:${giftBox.updatedAt || ''}`;
-  const previewTiers = useMemo(() => buildPreviewTiers(giftBox), [giftBox]);
+  const previewTiers = useMemo(
+    () => buildPreviewTiers(giftBox, g.instantDiscountBadge),
+    [giftBox, g.instantDiscountBadge]
+  );
 
   const [reward, setReward] = useState(() => storage.get(GIFT_REWARD_KEY, null));
   const [offerDeadline, setOfferDeadline] = useState(() =>
@@ -723,7 +730,7 @@ export default function GiftCouponBox() {
       won = await unboxGiftCoupon();
     } catch (err) {
       setPhase('closed');
-      addToast(err?.message || 'صندوق الهدايا غير متاح حالياً', 'error');
+      addToast(err?.message || g.unavailableError, 'error');
       return;
     }
 
@@ -734,8 +741,8 @@ export default function GiftCouponBox() {
         percent: pct,
         badge: `${pct}%`,
         vip: pct >= giftBox.maxPercent,
-        title: 'هديتكِ جاهزة!',
-        subtitle: `خصم ${pct}% فوري على جميع منتجات وباقات PIOVERA`,
+        title: g.defaultTitle,
+        subtitle: g.defaultSubtitle(pct),
         expiresAt: Date.now() + couponValidityMs,
       };
     }
@@ -745,7 +752,7 @@ export default function GiftCouponBox() {
       storage.set(GIFT_REWARD_KEY, won);
       applyGiftCoupon(won.code);
       setPhase('opened');
-      addToast(`مبروك! حصلتِ على خصم ${won.percent}% بكود ${won.code}`);
+      addToast(g.wonToast(won.percent, won.code));
     }, 700);
   };
 
@@ -763,7 +770,7 @@ export default function GiftCouponBox() {
       // Ignore clipboard fallback
     }
     setCopied(true);
-    addToast(`تم نسخ كود الخصم ${reward.code} بنجاح`);
+    addToast(g.copiedToast(reward.code));
     setTimeout(() => setCopied(false), 2200);
   };
 
@@ -772,13 +779,21 @@ export default function GiftCouponBox() {
     applyGiftCoupon(reward.code);
     setModalOpen(false);
     if (itemCount > 0) {
-      addToast(`تم تطبيق خصم ${reward.percent}% تلقائياً في صفحة الدفع!`);
+      addToast(g.appliedCheckoutToast(reward.percent));
       openCart('checkout');
     } else {
-      addToast(`تم تفعيل كود ${reward.code} (خصم ${reward.percent}%) — اختاري منتجاتكِ الآن!`);
+      addToast(g.activatedBrowseToast(reward.code, reward.percent));
       document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  const BrowseArrow = isRtl ? ArrowLeft : ArrowRight;
+  const rewardDisplayTitle =
+    lang === 'en' ? g.defaultTitle : reward?.title || g.defaultTitle;
+  const rewardDisplaySubtitle =
+    lang === 'en' && reward?.percent
+      ? g.defaultSubtitle(reward.percent)
+      : reward?.subtitle || (reward?.percent ? g.defaultSubtitle(reward.percent) : '');
 
   const {
     days: floatDays,
@@ -842,6 +857,7 @@ export default function GiftCouponBox() {
                     <LuxuryGiftBox3D
                       phase={hasActiveReward ? 'opened' : 'closed'}
                       size="stage"
+                      ariaLabel={g.openAria}
                       onClick={handleOpenModal}
                     />
                     <button
@@ -851,41 +867,39 @@ export default function GiftCouponBox() {
                     >
                       <Sparkles className="w-3 h-3 text-[#FDE68A]" />
                       <span>
-                        {hasActiveReward ? 'اضغطي لعرض الكوبون' : 'اضغطي على الصندوق لفتحه'}
+                        {hasActiveReward ? g.clickToView : g.clickToOpen}
                       </span>
                     </button>
                   </div>
                 </div>
 
                 {/* EDITORIAL COPY, REWARD TIERS, COUNTDOWN & CTA */}
-                <div className="lg:col-span-7 order-2 lg:order-1 text-center lg:text-right flex flex-col items-center lg:items-start">
+                <div className="lg:col-span-7 order-2 lg:order-1 text-center lg:text-start flex flex-col items-center lg:items-start">
                   {/* Exclusive Foil Eyebrow */}
                   <div className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-l from-[#00B2E3]/20 to-[#F5CA6B]/15 border border-[#5CD8FA]/40 px-3.5 py-1 text-[11px] font-extrabold text-[#8CE6FF]">
                     <Crown className="w-3.5 h-3.5 text-[#FDE68A]" />
                     <span>
-                      {hasActiveReward
-                        ? 'كوبون هديتكِ مفعّل وجاهز الآن'
-                        : 'صندوق هدايا PIOVERA الحصري'}
+                      {hasActiveReward ? g.eyebrowActive : g.eyebrowClosed}
                     </span>
                   </div>
 
                   {hasActiveReward ? (
                     <>
                       <h3 className="mt-3.5 text-xl sm:text-3xl font-extrabold text-white leading-snug">
-                        مبروك! هديتكِ خصم فوري{' '}
+                        {g.activeHeadingPrefix}{' '}
                         <span className="bg-gradient-to-l from-[#FDE68A] via-[#7DE8FF] to-[#38C6F0] bg-clip-text text-transparent">
                           {reward.percent}%
                         </span>
                       </h3>
                       <p className="mt-2 text-xs sm:text-sm text-[#B8D4E6] leading-relaxed max-w-lg">
-                        {reward.subtitle} — يُطبّق تلقائياً داخل حقيبة التسوق.
+                        {rewardDisplaySubtitle} — {g.activeSubtitleSuffix}
                       </p>
 
                       {/* Sculpted VIP Metallic Coupon Voucher Right Inside the Section */}
                       <div className="mt-4 w-full max-w-md rounded-2xl border border-dashed border-[#5CD8FA]/60 bg-[#05101C]/80 backdrop-blur-sm px-4 py-3 flex items-center justify-between gap-3">
-                        <div className="text-right">
+                        <div className="text-start">
                           <span className="block text-[10px] font-semibold text-[#8FB5CC]">
-                            كود الخصم الخاص بكِ
+                            {g.yourCodeLabel}
                           </span>
                           <span
                             dir="ltr"
@@ -902,12 +916,12 @@ export default function GiftCouponBox() {
                           {copied ? (
                             <>
                               <Check className="w-3.5 h-3.5 text-[#5CD8FA]" />
-                              <span>تم النسخ</span>
+                              <span>{g.copied}</span>
                             </>
                           ) : (
                             <>
                               <Copy className="w-3.5 h-3.5 text-[#5CD8FA]" />
-                              <span>نسخ الكود</span>
+                              <span>{g.copyCode}</span>
                             </>
                           )}
                         </button>
@@ -916,15 +930,14 @@ export default function GiftCouponBox() {
                   ) : (
                     <>
                       <h3 className="mt-3.5 text-[22px] sm:text-3xl lg:text-[34px] font-extrabold text-white leading-[1.28] tracking-tight">
-                        افتحي صندوق الهدية واكتشفي{' '}
+                        {g.closedHeadingPrefix}{' '}
                         <span className="bg-gradient-to-l from-[#FDE68A] via-[#7DE8FF] to-[#38C6F0] bg-clip-text text-transparent">
-                          خصمكِ المفاجئ!
+                          {g.closedHeadingHighlight}
                         </span>
                       </h3>
 
                       <p className="mt-2 text-xs sm:text-sm text-[#B8D4E6] leading-relaxed max-w-lg">
-                        مفاجأة فاخرة بانتظاركِ داخل الصندوق — افتحيه بضغطة واحدة واحصلي على كوبون
-                        خصم فوري يُطبّق تلقائياً على طلبكِ قبل انتهاء العدّاد.
+                        {g.closedDesc}
                       </p>
 
                       {/* Dynamic Reward Tiers Preview Pills */}
@@ -951,7 +964,8 @@ export default function GiftCouponBox() {
                   <div className="mt-5 sm:mt-6 pt-5 border-t border-white/10 w-full flex flex-col sm:flex-row items-center lg:items-end justify-between gap-4 sm:gap-5">
                     <CountdownTimer
                       remainingMs={activeRemainingMs}
-                      label={hasActiveReward ? 'صالح للاستخدام خلال:' : 'ينتهي العرض خلال:'}
+                      label={hasActiveReward ? g.validWithin : g.endsIn}
+                      units={g.units}
                       align="start"
                     />
 
@@ -968,7 +982,7 @@ export default function GiftCouponBox() {
                           />
                           <Tag className="w-4 h-4 relative z-10" />
                           <span className="relative z-10">
-                            {itemCount > 0 ? 'تطبيق الخصم وإتمام الطلب' : 'استخدمي الخصم الآن'}
+                            {itemCount > 0 ? g.applyAndCheckout : g.useDiscountNow}
                           </span>
                         </button>
                       ) : (
@@ -982,7 +996,7 @@ export default function GiftCouponBox() {
                             className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-shimmer-sweep"
                           />
                           <Gift className="w-4 h-4 relative z-10" />
-                          <span className="relative z-10">افتحي صندوق الهدية الآن</span>
+                          <span className="relative z-10">{g.openBoxNow}</span>
                         </button>
                       )}
                     </div>
@@ -994,7 +1008,7 @@ export default function GiftCouponBox() {
         </ScrollReveal>
       </section>
 
-      {/* 2. Sleek Floating Boutique Gift Pill (Only shown after Hero & hidden while Gift Box section is visible) */}
+      {/* 2. Sleek Floating Boutique Gift Pill */}
       <AnimatePresence>
         {!isCartOpen && !modalOpen && pastHero && !sectionInView && (
           <motion.button
@@ -1005,10 +1019,10 @@ export default function GiftCouponBox() {
             exit={{ scale: 0.85, opacity: 0, y: 16 }}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className={`fixed left-3 sm:left-6 z-40 inline-flex items-center gap-2 rounded-full bg-[#071421]/95 backdrop-blur-md text-white border border-[#5CD8FA]/50 p-1.5 pl-3 sm:pl-4 sm:py-2 shadow-[0_12px_30px_-6px_rgba(0,178,227,0.52)] hover:border-[#FDE68A]/70 transition-all ${
+            className={`fixed end-3 sm:end-6 z-40 inline-flex items-center gap-2 rounded-full bg-[#071421]/95 backdrop-blur-md text-white border border-[#5CD8FA]/50 p-1.5 pe-3 sm:pe-4 sm:py-2 shadow-[0_12px_30px_-6px_rgba(0,178,227,0.52)] hover:border-[#FDE68A]/70 transition-all ${
               itemCount > 0 ? 'bottom-[78px] sm:bottom-6' : 'bottom-4 sm:bottom-6'
             }`}
-            aria-label="صندوق هدية الخصم"
+            aria-label={g.floatingAria}
           >
             <motion.span
               animate={
@@ -1026,12 +1040,16 @@ export default function GiftCouponBox() {
             >
               <Gift className="w-4 h-4" />
               {!hasActiveReward && (
-                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#FDE68A] ring-2 ring-[#071421] animate-pulse" />
+                <span className="absolute -top-0.5 -start-0.5 w-2.5 h-2.5 rounded-full bg-[#FDE68A] ring-2 ring-[#071421] animate-pulse" />
               )}
             </motion.span>
-            <div className="text-right leading-tight">
+            <div className="text-start leading-tight">
               <span className="block text-[11px] font-extrabold text-white">
-                {hasActiveReward ? `خصم ${reward.percent}%` : 'صندوق الهدية'}
+                {hasActiveReward
+                  ? lang === 'en'
+                    ? `${reward.percent}% ${g.floatingDiscount}`
+                    : `${g.floatingDiscount} ${reward.percent}%`
+                  : g.floatingLabel}
               </span>
               <span dir="ltr" className="block text-[10px] font-mono font-bold text-[#5CD8FA] tabular-nums">
                 {floatHasDays
@@ -1069,7 +1087,6 @@ export default function GiftCouponBox() {
               className="relative z-10 w-full max-w-sm sm:max-w-md max-h-[92dvh] overflow-y-auto no-scrollbar p-[1.5px] rounded-[28px] bg-gradient-to-b from-[#7DE8FF]/65 via-[#00B2E3]/30 to-[#F5CA6B]/55 shadow-[0_34px_80px_-14px_rgba(0,0,0,0.85)]"
             >
               <div className="relative overflow-hidden rounded-[26.5px] bg-gradient-to-b from-[#071523] via-[#0D2237] to-[#06111C] text-white">
-                {/* Ambient Studio Glow Inside Modal */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-[#00B2E3]/24 blur-[70px]"
@@ -1079,8 +1096,8 @@ export default function GiftCouponBox() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  aria-label="إغلاق صندوق الهدية"
-                  className="absolute top-3.5 left-3.5 z-20 rounded-full p-2 bg-white/8 text-[#B8D4E6] hover:bg-white/16 hover:text-white transition-colors"
+                  aria-label={g.closeAria}
+                  className="absolute top-3.5 end-3.5 z-20 rounded-full p-2 bg-white/8 text-[#B8D4E6] hover:bg-white/16 hover:text-white transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1102,23 +1119,21 @@ export default function GiftCouponBox() {
                         className="mt-3.5"
                       >
                         <h3 className="text-xl sm:text-2xl font-extrabold text-white leading-snug">
-                          {phase === 'opening'
-                            ? 'جاري فتح هديتكِ الفاخرة...'
-                            : 'صندوق خصم مفاجئ لكِ!'}
+                          {phase === 'opening' ? g.modalOpeningTitle : g.modalClosedTitle}
                         </h3>
                         <p className="mt-1.5 text-xs sm:text-sm text-[#B8D4E6] leading-relaxed">
                           {phase === 'opening' ? (
-                            'استعدي لاكتشاف نسبة خصمكِ الحصرية ✨'
+                            g.modalOpeningDesc
                           ) : giftBox.mode === 'fixed' || giftBox.minPercent === giftBox.maxPercent ? (
                             <>
-                              اضغطي على الصندوق للحصول على خصم فوري{' '}
+                              {g.modalFixedPrefix}{' '}
                               <span dir="ltr" className="inline-block font-extrabold text-[#FDE68A]">
                                 {giftBox.mode === 'fixed' ? giftBox.fixedPercent : giftBox.minPercent}%
                               </span>
                             </>
                           ) : (
                             <>
-                              اضغطي على الصندوق لاكتشاف خصمكِ الفوري من{' '}
+                              {g.modalRangePrefix}{' '}
                               <span dir="ltr" className="inline-block font-extrabold text-[#FDE68A]">
                                 {giftBox.minPercent}% – {giftBox.maxPercent}%
                               </span>
@@ -1127,13 +1142,14 @@ export default function GiftCouponBox() {
                         </p>
 
                         <div className="my-3 sm:my-4">
-                          <LuxuryGiftBox3D phase={phase} onClick={handleUnbox} />
+                          <LuxuryGiftBox3D phase={phase} ariaLabel={g.openAria} onClick={handleUnbox} />
                         </div>
 
                         <div className="mb-5 flex justify-center">
                           <CountdownTimer
                             remainingMs={activeRemainingMs}
-                            label="الوقت المتبقي للعرض:"
+                            label={g.modalTimeRemaining}
+                            units={g.units}
                           />
                         </div>
 
@@ -1149,9 +1165,7 @@ export default function GiftCouponBox() {
                           />
                           <Gift className="w-4 h-4 relative z-10" />
                           <span className="relative z-10">
-                            {phase === 'opening'
-                              ? 'جاري كشف الكوبون...'
-                              : 'افتحي صندوق الهدية الآن'}
+                            {phase === 'opening' ? g.revealingCoupon : g.openBoxNow}
                           </span>
                         </button>
                       </motion.div>
@@ -1163,7 +1177,6 @@ export default function GiftCouponBox() {
                         transition={{ type: 'spring', stiffness: 250, damping: 20 }}
                         className="mt-4"
                       >
-                        {/* Prestige Metallic Discount Crest */}
                         <div className="relative mx-auto w-32 h-32 flex items-center justify-center">
                           <motion.div
                             animate={{ rotate: 360 }}
@@ -1171,7 +1184,9 @@ export default function GiftCouponBox() {
                             className="absolute inset-0 rounded-full border border-dashed border-[#FDE68A]/55"
                           />
                           <div className="relative w-28 h-28 rounded-full bg-gradient-to-br from-[#38C6F0]/30 via-[#00B2E3]/15 to-[#F5CA6B]/20 border-2 border-[#7DE8FF]/75 flex flex-col items-center justify-center shadow-[0_0_52px_rgba(56,198,240,0.45)]">
-                            <span className="text-[10.5px] font-bold text-[#FDE68A]">خصم فوري</span>
+                            <span className="text-[10.5px] font-bold text-[#FDE68A]">
+                              {g.instantDiscount}
+                            </span>
                             <span
                               dir="ltr"
                               className="text-4xl font-black tracking-tight text-white leading-none mt-0.5"
@@ -1182,10 +1197,10 @@ export default function GiftCouponBox() {
                         </div>
 
                         <h3 className="mt-4 text-xl sm:text-2xl font-extrabold text-white">
-                          مبروك! {reward?.title}
+                          {g.congratsPrefix} {rewardDisplayTitle}
                         </h3>
                         <p className="mt-1 text-xs sm:text-sm text-[#B8D4E6] leading-relaxed">
-                          {reward?.subtitle}
+                          {rewardDisplaySubtitle}
                         </p>
 
                         {/* Perforated Luxury Boutique Voucher Ticket */}
@@ -1198,9 +1213,9 @@ export default function GiftCouponBox() {
                             aria-hidden="true"
                             className="absolute -right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#0A1D2F] border-l border-[#5CD8FA]/55"
                           />
-                          <div className="text-right">
+                          <div className="text-start">
                             <span className="block text-[10px] text-[#8FB5CC]">
-                              كود الخصم الخاص بكِ
+                              {g.yourCodeLabel}
                             </span>
                             <span
                               dir="ltr"
@@ -1217,12 +1232,12 @@ export default function GiftCouponBox() {
                             {copied ? (
                               <>
                                 <Check className="w-3.5 h-3.5 text-[#5CD8FA]" />
-                                <span>تم النسخ</span>
+                                <span>{g.copied}</span>
                               </>
                             ) : (
                               <>
                                 <Copy className="w-3.5 h-3.5 text-[#5CD8FA]" />
-                                <span>نسخ</span>
+                                <span>{g.copyShort}</span>
                               </>
                             )}
                           </button>
@@ -1237,12 +1252,13 @@ export default function GiftCouponBox() {
                               className="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/15 px-4 py-2 text-xs font-bold text-[#7DE8FF] transition-colors"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
-                              <span>انتهى الوقت — افتحي صندوق جديد</span>
+                              <span>{g.expiredReset}</span>
                             </button>
                           ) : (
                             <CountdownTimer
                               remainingMs={activeRemainingMs}
-                              label="الكوبون صالح لمدة:"
+                              label={g.couponValidFor}
+                              units={g.units}
                             />
                           )}
                         </div>
@@ -1260,18 +1276,16 @@ export default function GiftCouponBox() {
                             {itemCount > 0 ? (
                               <>
                                 <ShoppingBag className="w-4 h-4 relative z-10" />
-                                <span className="relative z-10">تطبيق الخصم وإتمام الطلب</span>
+                                <span className="relative z-10">{g.applyAndCheckout}</span>
                               </>
                             ) : (
                               <>
-                                <span className="relative z-10">استخدمي الخصم وتصفحي المنتجات</span>
-                                <ArrowLeft className="w-4 h-4 relative z-10" />
+                                <span className="relative z-10">{g.useAndBrowse}</span>
+                                <BrowseArrow className="w-4 h-4 relative z-10" />
                               </>
                             )}
                           </button>
-                          <p className="text-[11px] text-[#8CA8BC]">
-                            يُطبّق الكود تلقائياً داخل صفحة إتمام الطلب
-                          </p>
+                          <p className="text-[11px] text-[#8CA8BC]">{g.autoAppliedHint}</p>
                         </div>
                       </motion.div>
                     )}

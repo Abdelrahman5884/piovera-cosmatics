@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { LUXURY_EASE } from '../../utils/formatters';
 
 const ICONS = {
@@ -17,9 +18,10 @@ const STYLES = {
 
 export default function ToastContainer() {
   const { toasts, dismissToast } = useStore();
+  const { dict } = useLanguage();
 
   return (
-    <div className="fixed bottom-5 inset-x-4 sm:inset-x-auto sm:left-5 mx-auto sm:mx-0 z-[70] flex flex-col gap-2.5 max-w-sm w-auto sm:w-[calc(100vw-2.5rem)] pointer-events-none">
+    <div className="fixed bottom-5 inset-x-4 sm:inset-x-auto sm:end-5 mx-auto sm:mx-0 z-[70] flex flex-col gap-2.5 max-w-sm w-auto sm:w-[calc(100vw-2.5rem)] pointer-events-none">
       <AnimatePresence mode="popLayout">
         {toasts.map((toast) => {
           const Icon = ICONS[toast.type] || CheckCircle2;
@@ -41,7 +43,7 @@ export default function ToastContainer() {
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 className="opacity-70 hover:opacity-100 transition-opacity p-0.5"
-                aria-label="إغلاق الإشعار"
+                aria-label={dict.toast.closeAria}
               >
                 <X className="w-4 h-4" />
               </button>

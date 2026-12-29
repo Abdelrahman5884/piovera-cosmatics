@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Eye } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import { calcDiscountPercent, formatCurrency } from '../../utils/formatters';
 
 /**
@@ -7,13 +8,15 @@ import { calcDiscountPercent, formatCurrency } from '../../utils/formatters';
  * (Deep Ocean-Obsidian #0B1622 + Pure White + Signature Piovera Cyan #00B2E3).
  */
 export default function ProductKineticShowcase({ products = [], onSelectProduct }) {
+  const { lang, dir, dict, localizeProduct } = useLanguage();
+
   if (!products.length) return null;
 
   const track = [...products, ...products, ...products];
 
   return (
     <section
-      aria-label="استعراض متحرك للمنتجات"
+      aria-label={dict.showcase.ariaLabel}
       className="relative py-4 sm:py-9 bg-[#0B1622] border-b border-[#00B2E3]/30 overflow-hidden"
     >
       <div
@@ -27,7 +30,8 @@ export default function ProductKineticShowcase({ products = [], onSelectProduct 
 
       <div dir="ltr" className="overflow-hidden py-3">
         <div className="animate-marquee-slow gap-3.5 sm:gap-5 px-4">
-          {track.map((product, idx) => {
+          {track.map((rawProduct, idx) => {
+            const product = localizeProduct(rawProduct);
             const discount = calcDiscountPercent(product.price, product.oldPrice);
             const waveY = idx % 2 === 0 ? -3 : 3;
 
@@ -35,8 +39,8 @@ export default function ProductKineticShowcase({ products = [], onSelectProduct 
               <motion.button
                 key={`${product.id}-${idx}`}
                 type="button"
-                dir="rtl"
-                onClick={() => onSelectProduct?.(product)}
+                dir={dir}
+                onClick={() => onSelectProduct?.(rawProduct)}
                 animate={{ y: [0, waveY, 0] }}
                 transition={{
                   duration: 3.6 + (idx % 3) * 0.55,
@@ -45,7 +49,7 @@ export default function ProductKineticShowcase({ products = [], onSelectProduct 
                 }}
                 whileHover={{ scale: 1.04, y: -4 }}
                 whileTap={{ scale: 0.97 }}
-                className="group relative shrink-0 w-[210px] sm:w-[275px] rounded-xl sm:rounded-2xl bg-[#132234] hover:bg-[#192C42] border border-white/12 hover:border-[#38C6F0]/70 p-2.5 sm:p-3 text-right transition-all flex items-center gap-2.5 sm:gap-3.5 shadow-lg"
+                className="group relative shrink-0 w-[210px] sm:w-[275px] rounded-xl sm:rounded-2xl bg-[#132234] hover:bg-[#192C42] border border-white/12 hover:border-[#38C6F0]/70 p-2.5 sm:p-3 text-start transition-all flex items-center gap-2.5 sm:gap-3.5 shadow-lg"
               >
                 <div className="relative w-14 h-16 sm:w-20 sm:h-22 rounded-lg sm:rounded-xl overflow-hidden bg-white shrink-0 border border-white/15">
                   <img
@@ -71,11 +75,11 @@ export default function ProductKineticShowcase({ products = [], onSelectProduct 
                   </h3>
                   <div className="flex items-center justify-between pt-0.5">
                     <span className="text-sm font-extrabold text-white">
-                      {formatCurrency(product.price)}
+                      {formatCurrency(product.price, lang)}
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#38C6F0] group-hover:text-white transition-colors">
                       <Eye className="w-3.5 h-3.5" />
-                      معاينة
+                      {dict.showcase.preview}
                     </span>
                   </div>
                 </div>

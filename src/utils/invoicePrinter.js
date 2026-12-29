@@ -1,5 +1,15 @@
 import pioveraLogoLight from '../assets/piovera-logo-light.png';
-import { formatCurrency, formatDateTime, ORDER_STATUS_META } from './formatters';
+import { getCurrentLang } from '../i18n/langState';
+import { TRANSLATIONS } from '../i18n/translations';
+import { localizeGovernorateName, localizeItemName } from '../i18n/catalogTranslations';
+import { formatCurrency, formatDateTime, getOrderStatusMeta } from './formatters';
+import {
+  generateCode128SvgString,
+  generateQrSvgString,
+  getOrderBarcodeValue,
+  getOrderConfirmationCode,
+  getOrderVerifyUrl,
+} from './barcodeGenerator';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -32,15 +42,22 @@ function getStatusColors(status) {
   }
 }
 
-export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', format = 'a4' } = {}) {
+export function buildOrderInvoiceHtml(
+  order,
+  { storePhone = '01020255375', format = 'a4', lang } = {}
+) {
+  const activeLang = lang === 'en' || lang === 'ar' ? lang : getCurrentLang();
+  const isRtl = activeLang === 'ar';
+  const dir = isRtl ? 'rtl' : 'ltr';
+  const t = TRANSLATIONS[activeLang].invoice;
   const isThermal = format === 'thermal';
-  const statusMeta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.pending;
+  const statusMeta = getOrderStatusMeta(order.status, activeLang);
   const statusColors = getStatusColors(order.status);
   const paymentLabel = order.payment?.method === 'instapay' ? 'InstaPay' : 'Vodafone Cash';
   const isPaid = ['approved', 'shipped', 'delivered'].includes(order.status);
   const logoUrl = resolveLogoAbsoluteUrl();
   const invoiceNumber = `INV-${order.orderCode || order.id}`;
-  const createdAtLabel = formatDateTime(order.createdAt);
+  const createdAtLabel = formatDateTime(order.createdAt, activeLang);
   const items = Array.isArray(order.items) ? order.items : [];
   const totalPieces = items.reduce((acc, it) => acc + (Number(it.quantity) || 1), 0);
   const shippingFee = Number(order.shippingFee) || 0;
@@ -48,18 +65,46 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
   const subtotal = Number(order.subtotal) || 0;
   const total = Number(order.total) || 0;
 
+  const confirmCode = getOrderConfirmationCode(order);
+  const barcodeValue = getOrderBarcodeValue(order);
+  const verifyUrl = getOrderVerifyUrl(order);
+
+  const barcodeSvg = generateCode128SvgString(barcodeValue, {
+    height: isThermal ? 42 : 52,
+    width: isThermal ? 1.25 : 1.65,
+    fontSize: isThermal ? 10 : 11,
+    margin: isThermal ? 4 : 8,
+  });
+  const qrSvg = generateQrSvgString(verifyUrl, {
+    size: isThermal ? 76 : 86,
+    margin: 2,
+  });
+
+  const governorateLabel = localizeGovernorateName(order.customer?.governorate || '', activeLang);
+  const fontFamily = isRtl
+    ? '"Cairo", "Segoe UI", Tahoma, Arial, sans-serif'
+    : '"Plus Jakarta Sans", "Segoe UI", Tahoma, Arial, sans-serif';
+  const fontHref = isRtl
+    ? 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap'
+    : 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
+
+  const textStart = isRtl ? 'right' : 'left';
+  const textEnd = isRtl ? 'left' : 'right';
+  const commaSep = isRtl ? '، ' : ', ';
+
   const itemRowsHtml = items
     .map((item, idx) => {
       const qty = Number(item.quantity) || 1;
       const unitPrice = Number(item.price) || 0;
       const lineTotal = unitPrice * qty;
+      const displayName = localizeItemName(item.name, activeLang, item.id);
 
       if (isThermal) {
         return `
           <tr>
-            <td class="t-name">${escapeHtml(item.name)}</td>
+            <td class="t-name">${escapeHtml(displayName)}</td>
             <td class="t-num">${qty}</td>
-            <td class="t-num t-bold">${escapeHtml(formatCurrency(lineTotal))}</td>
+            <td class="t-num t-bold">${escapeHtml(formatCurrency(lineTotal, activeLang))}</td>
           </tr>
         `;
       }
@@ -68,11 +113,11 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
         <tr>
           <td class="c-idx">${String(idx + 1).padStart(2, '0')}</td>
           <td class="c-name">
-            <div class="item-title">${escapeHtml(item.name)}</div>
+            <div class="item-title">${escapeHtml(displayName)}</div>
           </td>
           <td class="c-num">${qty}</td>
-          <td class="c-num c-muted">${escapeHtml(formatCurrency(unitPrice))}</td>
-          <td class="c-num c-strong">${escapeHtml(formatCurrency(lineTotal))}</td>
+          <td class="c-num c-muted">${escapeHtml(formatCurrency(unitPrice, activeLang))}</td>
+          <td class="c-num c-strong">${escapeHtml(formatCurrency(lineTotal, activeLang))}</td>
         </tr>
       `;
     })
@@ -84,13 +129,13 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
 
   if (isThermal) {
     return `<!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="${activeLang}" dir="${dir}">
 <head>
   <meta charset="UTF-8" />
-  <title>إيصال ${escapeHtml(order.orderCode || '')} — Piovera</title>
+  <title>${escapeHtml(t.formatThermal)} ${escapeHtml(order.orderCode || '')} — Piovera</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="${fontHref}" rel="stylesheet" />
   <style>
     @page { size: 80mm auto; margin: 3mm; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -98,7 +143,7 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
       width: 74mm;
       margin: 0 auto;
       padding: 4px 2px;
-      font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+      font-family: ${fontFamily};
       color: #0B1622;
       font-size: 11px;
       line-height: 1.5;
@@ -113,14 +158,40 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
     .section-lbl { font-size: 10px; font-weight: 800; color: #007CA3; margin-bottom: 3px; }
     .addr { font-size: 10.5px; color: #1E293B; }
     table { width: 100%; border-collapse: collapse; margin: 4px 0; }
-    th { font-size: 10px; font-weight: 800; text-align: right; padding: 4px 2px; border-bottom: 1px solid #0B1622; }
+    th { font-size: 10px; font-weight: 800; text-align: ${textStart}; padding: 4px 2px; border-bottom: 1px solid #0B1622; }
     td { padding: 5px 2px; border-bottom: 1px dotted #CBD5E1; vertical-align: top; }
     .t-num { text-align: center; white-space: nowrap; }
     .t-bold { font-weight: 800; }
-    .t-name { font-weight: 700; padding-left: 4px; }
+    .t-name { font-weight: 700; padding-inline-end: 4px; }
     .sum-row { display: flex; justify-content: space-between; padding: 2px 0; font-size: 11px; }
     .grand { display: flex; justify-content: space-between; padding: 6px 0 2px; font-size: 14px; font-weight: 800; border-top: 1.5px solid #0B1622; margin-top: 4px; }
     .note-box { background: #F8FCFE; border: 1px dashed #94A3B8; padding: 5px 6px; font-size: 10px; margin-top: 6px; border-radius: 4px; }
+    .barcode-box {
+      margin-top: 8px;
+      padding: 8px 6px;
+      border: 1px dashed #94A3B8;
+      border-radius: 6px;
+      text-align: center;
+      background: #FAFDFE;
+    }
+    .barcode-title { font-size: 9.5px; font-weight: 800; color: #007CA3; margin-bottom: 4px; }
+    .barcode-svg { display: flex; justify-content: center; margin: 2px auto; }
+    .barcode-svg svg { max-width: 100%; height: auto; }
+    .code-pill {
+      display: inline-block;
+      margin: 5px auto 4px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: #0B1622;
+      color: #ffffff;
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      direction: ltr;
+    }
+    .code-lbl { font-size: 9px; color: #475569; font-weight: 700; }
+    .qr-wrap { margin-top: 5px; display: flex; justify-content: center; }
     .foot { margin-top: 10px; text-align: center; font-size: 9.5px; color: #475569; }
   </style>
 </head>
@@ -133,26 +204,26 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
 
   <hr class="divider-solid" />
 
-  <div class="meta-row"><span>رقم الفاتورة</span><strong dir="ltr">${escapeHtml(invoiceNumber)}</strong></div>
-  <div class="meta-row"><span>التاريخ</span><span>${escapeHtml(createdAtLabel)}</span></div>
-  <div class="meta-row"><span>الدفع</span><strong>${escapeHtml(paymentLabel)} (${isPaid ? 'مدفوع' : 'قيد المراجعة'})</strong></div>
+  <div class="meta-row"><span>${escapeHtml(t.invoiceNumber)}</span><strong dir="ltr">${escapeHtml(invoiceNumber)}</strong></div>
+  <div class="meta-row"><span>${escapeHtml(t.date)}</span><span>${escapeHtml(createdAtLabel)}</span></div>
+  <div class="meta-row"><span>${escapeHtml(t.payment)}</span><strong>${escapeHtml(paymentLabel)} (${escapeHtml(isPaid ? t.paid : t.underReview)})</strong></div>
 
   <hr class="divider" />
 
-  <div class="section-lbl">بيانات العميلة والتوصيل</div>
+  <div class="section-lbl">${escapeHtml(t.customerDeliveryTitle)}</div>
   <div class="addr"><strong>${escapeHtml(order.customer?.fullName || '')}</strong></div>
-  <div class="addr" dir="ltr" style="text-align:right;">${escapeHtml(order.customer?.phone || '')}${backupPhoneHtml}</div>
-  <div class="addr">${escapeHtml(order.customer?.governorate || '')} — ${escapeHtml(order.customer?.city || '')}، ${escapeHtml(order.customer?.address || '')}</div>
-  ${order.customer?.notes ? `<div class="note-box"><strong>ملاحظة:</strong> ${escapeHtml(order.customer.notes)}</div>` : ''}
+  <div class="addr" dir="ltr" style="text-align:${textStart};">${escapeHtml(order.customer?.phone || '')}${backupPhoneHtml}</div>
+  <div class="addr">${escapeHtml(governorateLabel)} — ${escapeHtml(order.customer?.city || '')}${commaSep}${escapeHtml(order.customer?.address || '')}</div>
+  ${order.customer?.notes ? `<div class="note-box"><strong>${escapeHtml(t.noteLabel)}</strong> ${escapeHtml(order.customer.notes)}</div>` : ''}
 
   <hr class="divider" />
 
   <table>
     <thead>
       <tr>
-        <th>المنتج</th>
-        <th class="t-num">الكمية</th>
-        <th class="t-num">الإجمالي</th>
+        <th>${escapeHtml(t.colProductShort)}</th>
+        <th class="t-num">${escapeHtml(t.colQtyShort)}</th>
+        <th class="t-num">${escapeHtml(t.colTotal)}</th>
       </tr>
     </thead>
     <tbody>
@@ -160,14 +231,25 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
     </tbody>
   </table>
 
-  <div class="sum-row"><span>المجموع الفرعي (${totalPieces} قطعة)</span><span>${escapeHtml(formatCurrency(subtotal))}</span></div>
-  ${discount > 0 ? `<div class="sum-row"><span>الخصم ${order.couponCode ? `(${escapeHtml(order.couponCode)})` : ''}</span><span>- ${escapeHtml(formatCurrency(discount))}</span></div>` : ''}
-  <div class="sum-row"><span>الشحن</span><span>${shippingFee === 0 ? 'مجاني' : escapeHtml(formatCurrency(shippingFee))}</span></div>
-  <div class="grand"><span>الإجمالي</span><span>${escapeHtml(formatCurrency(total))}</span></div>
+  <div class="sum-row"><span>${escapeHtml(t.subtotal)} (${totalPieces} ${escapeHtml(t.pieceUnit)})</span><span>${escapeHtml(formatCurrency(subtotal, activeLang))}</span></div>
+  ${discount > 0 ? `<div class="sum-row"><span>${escapeHtml(t.discount)} ${order.couponCode ? `(${escapeHtml(order.couponCode)})` : ''}</span><span>- ${escapeHtml(formatCurrency(discount, activeLang))}</span></div>` : ''}
+  <div class="sum-row"><span>${escapeHtml(t.shippingShort)}</span><span>${shippingFee === 0 ? escapeHtml(t.free) : escapeHtml(formatCurrency(shippingFee, activeLang))}</span></div>
+  <div class="grand"><span>${escapeHtml(t.totalShort)}</span><span>${escapeHtml(formatCurrency(total, activeLang))}</span></div>
 
-  <hr class="divider" />
+  <div class="barcode-box">
+    <div class="barcode-title">${escapeHtml(t.barcodeSectionTitle)}</div>
+    <div class="barcode-svg">${barcodeSvg}</div>
+    ${
+      confirmCode
+        ? `<div class="code-lbl">${escapeHtml(t.deliveryCodeLabel)}</div><div class="code-pill">${escapeHtml(confirmCode)}</div>`
+        : ''
+    }
+    <div class="qr-wrap">${qrSvg}</div>
+    <div style="font-size:8.5px;color:#475569;margin-top:3px;">${escapeHtml(t.qrLabel)}</div>
+  </div>
+
   <div class="foot">
-    <div>شكراً لاختيارك <strong>Piovera</strong></div>
+    <div>${escapeHtml(t.thankYouTitle)}</div>
     <div dir="ltr">piovera-cosmatics.vercel.app/track</div>
   </div>
 </body>
@@ -175,18 +257,18 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
   }
 
   return `<!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="${activeLang}" dir="${dir}">
 <head>
   <meta charset="UTF-8" />
-  <title>فاتورة ${escapeHtml(order.orderCode || '')} — Piovera</title>
+  <title>${escapeHtml(t.salesInvoiceTitle)} ${escapeHtml(order.orderCode || '')} — Piovera</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="${fontHref}" rel="stylesheet" />
   <style>
     @page { size: A4; margin: 10mm; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     body {
-      font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+      font-family: ${fontFamily};
       color: #0B1622;
       background: #ffffff;
       margin: 0;
@@ -206,21 +288,21 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
       height: 5px;
       background: linear-gradient(90deg, #008BB8 0%, #00B2E3 55%, #38C6F0 100%);
     }
-    .inner { padding: 28px 34px 26px; }
+    .inner { padding: 26px 32px 24px; }
     .header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 20px;
-      padding-bottom: 22px;
+      padding-bottom: 20px;
       border-bottom: 1px solid #E5F0F6;
     }
     .brand { display: flex; align-items: center; gap: 14px; }
-    .brand img { height: 66px; width: auto; object-fit: contain; }
+    .brand img { height: 64px; width: auto; object-fit: contain; }
     .brand-name { font-size: 17px; font-weight: 800; color: #0B1622; letter-spacing: 0.02em; }
     .brand-tag { font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; color: #008BB8; text-transform: uppercase; margin-top: 1px; }
     .brand-contact { font-size: 11.5px; color: #64748B; margin-top: 3px; }
-    .inv-head { text-align: left; }
+    .inv-head { text-align: ${textEnd}; }
     .inv-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.2em; color: #00B2E3; text-transform: uppercase; }
     .inv-title { font-size: 22px; font-weight: 800; color: #0B1622; margin: 0; line-height: 1.25; }
     .inv-num { font-size: 13px; font-weight: 800; color: #007CA3; direction: ltr; display: inline-block; margin-top: 2px; }
@@ -241,15 +323,15 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
       display: grid;
       grid-template-columns: 1.45fr 1fr;
       gap: 24px;
-      margin: 22px 0;
-      padding: 18px 20px;
+      margin: 20px 0;
+      padding: 16px 20px;
       background: #F8FCFE;
       border: 1px solid #E5F0F6;
       border-radius: 14px;
     }
     .meta-col + .meta-col {
-      border-right: 1px solid #DCEBF2;
-      padding-right: 22px;
+      border-inline-start: 1px solid #DCEBF2;
+      padding-inline-start: 22px;
     }
     .meta-label {
       font-size: 11px;
@@ -276,10 +358,10 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
       font-size: 11.5px;
       font-weight: 800;
       color: #0F3D5E;
-      text-align: right;
+      text-align: ${textStart};
     }
     td {
-      padding: 12px 12px;
+      padding: 11px 12px;
       border-bottom: 1px solid #EDF5F9;
       font-size: 12.5px;
       vertical-align: middle;
@@ -294,7 +376,7 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
       display: grid;
       grid-template-columns: 1.15fr 1fr;
       gap: 24px;
-      margin-top: 22px;
+      margin-top: 20px;
       align-items: start;
     }
     .notes-panel {
@@ -348,8 +430,61 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
     .t-grand .lbl { font-size: 13.5px; font-weight: 800; color: #0B1622; }
     .t-grand .val { font-size: 18px; font-weight: 800; color: #007CA3; }
 
+    /* Delivery Verification Barcode & QR Banner */
+    .verify-strip {
+      margin-top: 20px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 1.5px dashed #94D6EC;
+      background: #F8FCFE;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .verify-left { flex: 1; min-width: 0; }
+    .verify-title { font-size: 12px; font-weight: 800; color: #007CA3; margin-bottom: 2px; }
+    .verify-hint { font-size: 10.5px; color: #475569; margin-bottom: 10px; line-height: 1.45; }
+    .verify-barcode-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .barcode-card {
+      background: #ffffff;
+      border: 1px solid #DCEBF2;
+      border-radius: 10px;
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .confirm-code-box {
+      background: #0B1622;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 8px 14px;
+      text-align: center;
+      min-width: 135px;
+    }
+    .confirm-code-lbl { font-size: 9.5px; color: #7DE8FF; font-weight: 700; display: block; }
+    .confirm-code-val {
+      font-family: monospace;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      direction: ltr;
+      display: block;
+      margin-top: 2px;
+    }
+    .verify-qr {
+      background: #ffffff;
+      border: 1px solid #DCEBF2;
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .verify-qr-lbl { font-size: 9px; font-weight: 800; color: #0F3D5E; margin-top: 4px; }
+
     .footer {
-      margin-top: 28px;
+      margin-top: 22px;
       padding-top: 14px;
       border-top: 1px solid #E5F0F6;
       display: flex;
@@ -362,7 +497,7 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
     .footer strong { color: #0B1622; }
     @media print {
       .page { border: none; border-radius: 0; max-width: none; }
-      .inner { padding: 18px 8px 10px; }
+      .inner { padding: 14px 8px 8px; }
     }
   </style>
 </head>
@@ -376,13 +511,13 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
           <div>
             <div class="brand-name">Piovera Cosmatics</div>
             <div class="brand-tag">GO SMOOTH • HAIR CARE</div>
-            <div class="brand-contact">خدمة العملاء: <span dir="ltr">${escapeHtml(storePhone)}</span> • <span dir="ltr">piovera-cosmatics.vercel.app</span></div>
+            <div class="brand-contact">${escapeHtml(t.customerService)} <span dir="ltr">${escapeHtml(storePhone)}</span> • <span dir="ltr">piovera-cosmatics.vercel.app</span></div>
           </div>
         </div>
 
         <div class="inv-head">
-          <div class="inv-kicker">SALES INVOICE</div>
-          <h1 class="inv-title">فاتورة مبيعات</h1>
+          <div class="inv-kicker">${escapeHtml(t.salesInvoiceKicker)}</div>
+          <h1 class="inv-title">${escapeHtml(t.salesInvoiceTitle)}</h1>
           <div class="inv-num">${escapeHtml(invoiceNumber)}</div>
           <div class="inv-date">${escapeHtml(createdAtLabel)}</div>
           <div class="status-badge">${escapeHtml(statusMeta.shortLabel)}</div>
@@ -391,18 +526,18 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
 
       <div class="meta-strip">
         <div class="meta-col">
-          <div class="meta-label">بيانات العميلة والتوصيل</div>
+          <div class="meta-label">${escapeHtml(t.customerDeliveryTitle)}</div>
           <div class="cust-name">${escapeHtml(order.customer?.fullName || '')}</div>
-          <div class="meta-line">الموبايل: <strong dir="ltr">${escapeHtml(order.customer?.phone || '')}</strong>${backupPhoneHtml}</div>
-          <div class="meta-line">العنوان: <strong>${escapeHtml(order.customer?.governorate || '')}</strong> — ${escapeHtml(order.customer?.city || '')}، ${escapeHtml(order.customer?.address || '')}</div>
+          <div class="meta-line">${escapeHtml(t.phoneLabel)} <strong dir="ltr">${escapeHtml(order.customer?.phone || '')}</strong>${backupPhoneHtml}</div>
+          <div class="meta-line">${escapeHtml(t.addressLabel)} <strong>${escapeHtml(governorateLabel)}</strong> — ${escapeHtml(order.customer?.city || '')}${commaSep}${escapeHtml(order.customer?.address || '')}</div>
         </div>
         <div class="meta-col">
-          <div class="meta-label">ملخص الدفع والطلب</div>
-          <div class="kv"><span>رقم الطلب</span><strong dir="ltr">${escapeHtml(order.orderCode || '')}</strong></div>
-          <div class="kv"><span>طريقة الدفع</span><strong>${escapeHtml(paymentLabel)}</strong></div>
-          <div class="kv"><span>حالة الدفع</span><strong>${isPaid ? 'تم التحقق' : 'قيد المراجعة'}</strong></div>
-          <div class="kv"><span>حساب التحويل</span><strong dir="ltr">${escapeHtml(order.payment?.senderIdentifier || '—')}</strong></div>
-          <div class="kv"><span>عدد القطع</span><strong>${totalPieces}</strong></div>
+          <div class="meta-label">${escapeHtml(t.orderSummaryTitle)}</div>
+          <div class="kv"><span>${escapeHtml(t.orderNumber)}</span><strong dir="ltr">${escapeHtml(order.orderCode || '')}</strong></div>
+          <div class="kv"><span>${escapeHtml(t.paymentMethod)}</span><strong>${escapeHtml(paymentLabel)}</strong></div>
+          <div class="kv"><span>${escapeHtml(t.paymentStatus)}</span><strong>${escapeHtml(isPaid ? t.verified : t.underReview)}</strong></div>
+          <div class="kv"><span>${escapeHtml(t.senderAccount)}</span><strong dir="ltr">${escapeHtml(order.payment?.senderIdentifier || '—')}</strong></div>
+          <div class="kv"><span>${escapeHtml(t.piecesCount)}</span><strong>${totalPieces}</strong></div>
         </div>
       </div>
 
@@ -410,10 +545,10 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
         <thead>
           <tr>
             <th class="c-idx">#</th>
-            <th>المنتج / الباقة</th>
-            <th class="c-num">الكمية</th>
-            <th class="c-num">سعر الوحدة</th>
-            <th class="c-num">الإجمالي</th>
+            <th>${escapeHtml(t.colProduct)}</th>
+            <th class="c-num">${escapeHtml(t.colQty)}</th>
+            <th class="c-num">${escapeHtml(t.colUnitPrice)}</th>
+            <th class="c-num">${escapeHtml(t.colTotal)}</th>
           </tr>
         </thead>
         <tbody>
@@ -426,11 +561,11 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
           <div class="notes-panel">
             ${
               order.customer?.notes
-                ? `<strong>ملاحظات الشحن والتوصيل</strong><div style="margin-bottom:8px;">${escapeHtml(order.customer.notes)}</div>`
-                : `<strong>شكراً لاختيارك Piovera</strong><div>نضمن جودة جميع منتجات GO SMOOTH وتغليفها بعناية قبل الشحن.</div>`
+                ? `<strong>${escapeHtml(t.shippingNotesTitle)}</strong><div style="margin-bottom:8px;">${escapeHtml(order.customer.notes)}</div>`
+                : `<strong>${escapeHtml(t.thankYouTitle)}</strong><div>${escapeHtml(t.thankYouBody)}</div>`
             }
             <div class="order-tag">
-              <span>كود التتبع:</span>
+              <span>${escapeHtml(t.trackingCodeLabel)}</span>
               <span dir="ltr">${escapeHtml(order.orderCode || '')}</span>
             </div>
           </div>
@@ -438,31 +573,53 @@ export function buildOrderInvoiceHtml(order, { storePhone = '01020255375', forma
 
         <div class="totals">
           <div class="t-row">
-            <span>المجموع الفرعي</span>
-            <strong>${escapeHtml(formatCurrency(subtotal))}</strong>
+            <span>${escapeHtml(t.subtotal)}</span>
+            <strong>${escapeHtml(formatCurrency(subtotal, activeLang))}</strong>
           </div>
           ${
             discount > 0
               ? `<div class="t-row discount">
-                   <span>الخصم ${order.couponCode ? `(${escapeHtml(order.couponCode)})` : ''}</span>
-                   <strong>- ${escapeHtml(formatCurrency(discount))}</strong>
+                   <span>${escapeHtml(t.discount)} ${order.couponCode ? `(${escapeHtml(order.couponCode)})` : ''}</span>
+                   <strong>- ${escapeHtml(formatCurrency(discount, activeLang))}</strong>
                  </div>`
               : ''
           }
           <div class="t-row">
-            <span>مصاريف الشحن</span>
-            <strong>${shippingFee === 0 ? 'مجاني' : escapeHtml(formatCurrency(shippingFee))}</strong>
+            <span>${escapeHtml(t.shippingFees)}</span>
+            <strong>${shippingFee === 0 ? escapeHtml(t.free) : escapeHtml(formatCurrency(shippingFee, activeLang))}</strong>
           </div>
           <div class="t-grand">
-            <span class="lbl">الإجمالي النهائي</span>
-            <span class="val">${escapeHtml(formatCurrency(total))}</span>
+            <span class="lbl">${escapeHtml(t.grandTotal)}</span>
+            <span class="val">${escapeHtml(formatCurrency(total, activeLang))}</span>
           </div>
+        </div>
+      </div>
+
+      <div class="verify-strip">
+        <div class="verify-left">
+          <div class="verify-title">${escapeHtml(t.barcodeSectionTitle)}</div>
+          <div class="verify-hint">${escapeHtml(t.barcodeScanHint)}</div>
+          <div class="verify-barcode-row">
+            <div class="barcode-card">${barcodeSvg}</div>
+            ${
+              confirmCode
+                ? `<div class="confirm-code-box">
+                     <span class="confirm-code-lbl">${escapeHtml(t.deliveryCodeLabel)}</span>
+                     <span class="confirm-code-val">${escapeHtml(confirmCode)}</span>
+                   </div>`
+                : ''
+            }
+          </div>
+        </div>
+        <div class="verify-qr">
+          ${qrSvg}
+          <div class="verify-qr-lbl">${escapeHtml(t.qrLabel)}</div>
         </div>
       </div>
 
       <div class="footer">
         <div><strong>Piovera Cosmatics</strong> — GO SMOOTH Hair Care</div>
-        <div>تتبع الطلب: <span dir="ltr">piovera-cosmatics.vercel.app/track</span></div>
+        <div>${escapeHtml(t.trackOrderFooter)} <span dir="ltr">piovera-cosmatics.vercel.app/track</span></div>
       </div>
     </div>
   </div>

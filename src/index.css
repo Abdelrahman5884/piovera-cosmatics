@@ -22,6 +22,11 @@
 }
 
 @layer base {
+  :root[lang="en"] {
+    --font-sans: "Plus Jakarta Sans", "Cairo", system-ui, -apple-system, sans-serif;
+    --font-display: "Plus Jakarta Sans", "Cairo", sans-serif;
+  }
+
   html {
     scroll-behavior: smooth;
     overflow-x: clip;

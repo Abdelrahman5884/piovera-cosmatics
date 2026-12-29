@@ -42,7 +42,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#0B1622] via-[#102031] to-[#0B1622] flex flex-col items-center justify-center p-4">
+    <div dir="rtl" className="min-h-screen bg-gradient-to-b from-[#0B1622] via-[#102031] to-[#0B1622] flex flex-col items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}

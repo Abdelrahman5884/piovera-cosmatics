@@ -2,21 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { useInView } from 'framer-motion';
 import { MoveHorizontal } from 'lucide-react';
 import ScrollReveal from '../common/ScrollReveal';
-
-const METRICS = [
-  { value: '94%', label: 'نعومة ولمعان من الأسبوع الأول' },
-  { value: '89%', label: 'انخفاض التساقط خلال 4 أسابيع' },
-  { value: '96%', label: 'تقليل الهيشان وسهولة التصفيف' },
-];
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function BeforeAfterSlider() {
+  const { dir, dict } = useLanguage();
   const [position, setPosition] = useState(50);
   const containerRef = useRef(null);
   const draggingRef = useRef(false);
   const userInteractedRef = useRef(false);
   const isInView = useInView(containerRef, { once: true, amount: 0.4 });
 
-  // Calm one-time demonstration glide on scroll into view
   useEffect(() => {
     if (!isInView || userInteractedRef.current) return;
     let frameId;
@@ -67,21 +62,23 @@ export default function BeforeAfterSlider() {
     <section id="results" className="py-8 sm:py-20 bg-[#F6FAFD]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-12 gap-5 lg:gap-12 items-center">
-          <ScrollReveal className="lg:col-span-5 text-right">
+          <ScrollReveal className="lg:col-span-5 text-start">
             <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A]">
-              النتائج قبل وبعد
+              {dict.beforeAfter.sectionTitle}
             </h2>
 
             <div className="mt-4 sm:mt-6 grid grid-cols-3 lg:grid-cols-1 gap-2 sm:gap-3">
-              {METRICS.map((m) => (
+              {dict.beforeAfter.metrics.map((m) => (
                 <div
                   key={m.label}
-                  className="flex flex-col lg:flex-row items-center lg:items-center gap-1 lg:gap-4 rounded-xl sm:rounded-2xl bg-white border border-[#DCEBF2] p-2.5 sm:p-4 text-center lg:text-right"
+                  className="flex flex-col lg:flex-row items-center lg:items-center gap-1 lg:gap-4 rounded-xl sm:rounded-2xl bg-white border border-[#DCEBF2] p-2.5 sm:p-4 text-center lg:text-start"
                 >
                   <span className="text-lg sm:text-2xl font-extrabold text-[#008BB8] lg:min-w-[60px]">
                     {m.value}
                   </span>
-                  <p className="text-[10px] sm:text-sm font-bold text-[#121212] leading-snug">{m.label}</p>
+                  <p className="text-[10px] sm:text-sm font-bold text-[#121212] leading-snug">
+                    {m.label}
+                  </p>
                 </div>
               ))}
             </div>
@@ -99,7 +96,7 @@ export default function BeforeAfterSlider() {
             >
               <img
                 src="/images/hair-after.jpg"
-                alt="بعد الاستخدام"
+                alt={dict.beforeAfter.afterAlt}
                 draggable={false}
                 className="absolute inset-0 w-full h-full object-cover"
               />
@@ -110,23 +107,23 @@ export default function BeforeAfterSlider() {
               >
                 <img
                   src="/images/hair-before.jpg"
-                  alt="قبل الاستخدام"
+                  alt={dict.beforeAfter.beforeAlt}
                   draggable={false}
                   className="absolute inset-0 w-full h-full object-cover"
                 />
               </div>
 
               <div
-                dir="rtl"
+                dir={dir}
                 className="pointer-events-none absolute top-3.5 left-3.5 rounded-full bg-[#121212]/80 text-white px-3 py-1 text-xs font-bold"
               >
-                قبل
+                {dict.beforeAfter.beforeBadge}
               </div>
               <div
-                dir="rtl"
+                dir={dir}
                 className="pointer-events-none absolute top-3.5 right-3.5 rounded-full bg-[#00B2E3] text-white px-3 py-1 text-xs font-bold"
               >
-                بعد 6 أسابيع
+                {dict.beforeAfter.afterBadge}
               </div>
 
               <div
@@ -147,7 +144,7 @@ export default function BeforeAfterSlider() {
                   userInteractedRef.current = true;
                   setPosition(Number(e.target.value));
                 }}
-                aria-label="مقارنة قبل وبعد"
+                aria-label={dict.beforeAfter.sliderAria}
                 className="sr-only"
               />
             </div>

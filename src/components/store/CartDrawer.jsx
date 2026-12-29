@@ -10,13 +10,16 @@ import {
   Truck,
   CheckCircle2,
   ArrowLeft,
+  ArrowRight,
   PackageSearch,
+  ScanBarcode,
 } from 'lucide-react';
 import Button from '../common/Button';
 import BrandLogo from '../common/BrandLogo';
 import CheckoutForm from './CheckoutForm';
 import { useCart } from '../../context/CartContext';
 import { useStore } from '../../context/StoreContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { formatCurrency, LUXURY_EASE } from '../../utils/formatters';
 
 export default function CartDrawer() {
@@ -33,6 +36,7 @@ export default function CartDrawer() {
     subtotal,
   } = useCart();
   const { settings } = useStore();
+  const { lang, isRtl, dict, localizeItem, localizeGovernorate } = useLanguage();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -53,6 +57,8 @@ export default function CartDrawer() {
       ? Math.min(100, Math.round((subtotal / settings.freeShippingThreshold) * 100))
       : 100;
 
+  const ProceedArrow = isRtl ? ArrowLeft : ArrowRight;
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -67,34 +73,34 @@ export default function CartDrawer() {
             className="fixed inset-0 bg-[#111111]/50 backdrop-blur-xs"
           />
 
-          {/* RTL Drawer Panel (slides in cleanly from left edge in RTL layout) */}
+          {/* Direction-aware Drawer Panel */}
           <motion.aside
-            initial={{ x: '-100%' }}
+            initial={{ x: isRtl ? '-100%' : '100%' }}
             animate={{ x: 0 }}
-            exit={{ x: '-100%' }}
+            exit={{ x: isRtl ? '-100%' : '100%' }}
             transition={{ duration: 0.36, ease: LUXURY_EASE }}
-            className="relative z-10 w-full max-w-lg bg-[#F6FAFD] h-full shadow-2xl border-r border-[#E2E8F0] flex flex-col"
+            className="relative z-10 w-full max-w-lg bg-[#F6FAFD] h-full shadow-2xl border-s border-[#E2E8F0] flex flex-col"
           >
             {/* Header */}
             <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#E2E8F0] bg-white">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#121212] text-[#38C6F0] flex items-center justify-center">
+              <div className="flex items-center gap-2.5 text-start">
+                <div className="w-9 h-9 rounded-xl bg-[#121212] text-[#38C6F0] flex items-center justify-center shrink-0">
                   <ShoppingBag className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-base font-extrabold text-[#0F172A]">
-                    {drawerView === 'cart' && 'سلة الطلبات'}
-                    {drawerView === 'checkout' && 'إتمام الطلب والدفع'}
-                    {drawerView === 'confirmation' && 'تم استلام طلبك بنجاح'}
+                    {drawerView === 'cart' && dict.cart.titleCart}
+                    {drawerView === 'checkout' && dict.cart.titleCheckout}
+                    {drawerView === 'confirmation' && dict.cart.titleConfirmation}
                   </h3>
-                  <p className="text-[11px] text-[#64748B]">Piovera Cosmetics — توصيل لجميع المحافظات</p>
+                  <p className="text-[11px] text-[#64748B]">{dict.cart.subtitle}</p>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={closeCart}
-                aria-label="إغلاق السلة"
+                aria-label={dict.cart.closeAria}
                 className="rounded-full p-2 text-[#64748B] hover:bg-[#D8EAF3] hover:text-[#111111] transition-colors"
               >
                 <X className="w-5 h-5" />
@@ -118,32 +124,37 @@ export default function CartDrawer() {
                         <div className="w-16 h-16 rounded-3xl bg-[#EEF7FB] border border-[#D4E6F0] text-[#00B2E3] mx-auto flex items-center justify-center">
                           <ShoppingBag className="w-7 h-7" />
                         </div>
-                        <h4 className="mt-4 text-lg font-bold text-[#111111]">سلة الطلب فارغة حالياً</h4>
+                        <h4 className="mt-4 text-lg font-bold text-[#111111]">
+                          {dict.cart.emptyTitle}
+                        </h4>
                         <p className="mt-1.5 text-sm text-[#64748B] max-w-xs mx-auto">
-                          استكشفي مجموعة بيوفيرا GO SMOOTH المكونة من 4 مستحضرات فاخرة وابدئي روتين العناية بشعركِ.
+                          {dict.cart.emptyDesc}
                         </p>
                         <Button variant="primary" className="mt-6" onClick={closeCart}>
-                          تصفّح المنتجات
+                          {dict.cart.browseProducts}
                         </Button>
                       </div>
                     ) : (
                       <>
                         {/* Free shipping progress */}
                         {settings.freeShippingThreshold > 0 && (
-                          <div className="rounded-2xl bg-white border border-[#D8EAF3] p-3.5">
+                          <div className="rounded-2xl bg-white border border-[#D8EAF3] p-3.5 text-start">
                             <div className="flex items-center gap-2 text-xs font-semibold text-[#334155]">
                               <Truck className="w-4 h-4 text-[#008BB8] shrink-0" />
                               {remainingForFreeShipping > 0 ? (
                                 <span>
-                                  أضيفي منتجات بقيمة{' '}
+                                  {dict.cart.freeShippingRemainingBefore}{' '}
                                   <strong className="text-[#008BB8]">
-                                    {formatCurrency(remainingForFreeShipping)}
+                                    {formatCurrency(remainingForFreeShipping, lang)}
                                   </strong>{' '}
-                                  للحصول على <strong>شحن مجاني</strong>
+                                  {dict.cart.freeShippingRemainingAfter}{' '}
+                                  <strong>{dict.cart.freeShippingWord}</strong>
                                 </span>
                               ) : (
                                 <span className="text-[#3B593B]">
-                                  تهانينا! طلبكِ مؤهل للحصول على <strong>شحن مجاني</strong> لجميع المحافظات 🎉
+                                  {dict.cart.freeShippingUnlockedBefore}{' '}
+                                  <strong>{dict.cart.freeShippingWord}</strong>{' '}
+                                  {dict.cart.freeShippingUnlockedAfter}
                                 </span>
                               )}
                             </div>
@@ -161,76 +172,79 @@ export default function CartDrawer() {
                         {/* Cart Items */}
                         <div className="space-y-3">
                           <AnimatePresence initial={false}>
-                            {items.map((item) => (
-                              <motion.div
-                                key={item.id}
-                                layout
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, x: -30 }}
-                                transition={{ duration: 0.24 }}
-                                className="flex gap-3.5 rounded-2xl bg-white border border-[#D8EAF3] p-3"
-                              >
-                                <img
-                                  src={item.image}
-                                  alt={item.name}
-                                  className="w-20 h-22 rounded-xl object-cover bg-[#EEF7FB] shrink-0"
-                                />
-                                <div className="flex-1 min-w-0 flex flex-col justify-between">
-                                  <div className="flex items-start justify-between gap-2">
-                                    <h4 className="text-sm font-bold text-[#111111] leading-snug line-clamp-2">
-                                      {item.name}
-                                    </h4>
-                                    <button
-                                      type="button"
-                                      onClick={() => removeItem(item.id)}
-                                      className="p-1 text-[#94A3B8] hover:text-[#A63A3A] transition-colors"
-                                      aria-label="حذف المنتج"
-                                    >
-                                      <Trash2 className="w-4 h-4" />
-                                    </button>
-                                  </div>
-
-                                  <div className="mt-2 flex items-center justify-between gap-2">
-                                    <div className="inline-flex items-center rounded-xl border border-[#D4E6F0] bg-[#F6FAFD] px-1 py-0.5 gap-2">
+                            {items.map((item) => {
+                              const displayName = localizeItem(item.name, item.id);
+                              return (
+                                <motion.div
+                                  key={item.id}
+                                  layout
+                                  initial={{ opacity: 0, y: 10 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={{ opacity: 0, x: isRtl ? -30 : 30 }}
+                                  transition={{ duration: 0.24 }}
+                                  className="flex gap-3.5 rounded-2xl bg-white border border-[#D8EAF3] p-3"
+                                >
+                                  <img
+                                    src={item.image}
+                                    alt={displayName}
+                                    className="w-20 h-22 rounded-xl object-cover bg-[#EEF7FB] shrink-0"
+                                  />
+                                  <div className="flex-1 min-w-0 flex flex-col justify-between text-start">
+                                    <div className="flex items-start justify-between gap-2">
+                                      <h4 className="text-sm font-bold text-[#111111] leading-snug line-clamp-2">
+                                        {displayName}
+                                      </h4>
                                       <button
                                         type="button"
-                                        onClick={() => updateQuantity(item.id, -1)}
-                                        className="p-1 rounded-lg hover:bg-[#D8EAF3]"
-                                        aria-label="تقليل الكمية"
+                                        onClick={() => removeItem(item.id)}
+                                        className="p-1 text-[#94A3B8] hover:text-[#A63A3A] transition-colors"
+                                        aria-label={dict.cart.removeItemAria}
                                       >
-                                        <Minus className="w-3.5 h-3.5" />
-                                      </button>
-                                      <motion.span
-                                        key={item.quantity}
-                                        initial={{ scale: 1.25 }}
-                                        animate={{ scale: 1 }}
-                                        className="min-w-[18px] text-center text-xs font-bold"
-                                      >
-                                        {item.quantity}
-                                      </motion.span>
-                                      <button
-                                        type="button"
-                                        onClick={() => updateQuantity(item.id, 1)}
-                                        className="p-1 rounded-lg hover:bg-[#D8EAF3]"
-                                        aria-label="زيادة الكمية"
-                                      >
-                                        <Plus className="w-3.5 h-3.5" />
+                                        <Trash2 className="w-4 h-4" />
                                       </button>
                                     </div>
 
-                                    <motion.span
-                                      key={item.price * item.quantity}
-                                      initial={{ opacity: 0.6 }}
-                                      animate={{ opacity: 1 }}
-                                      className="text-sm font-extrabold text-[#111111]"
-                                    >
-                                      {formatCurrency(item.price * item.quantity)}
-                                    </motion.span>
+                                    <div className="mt-2 flex items-center justify-between gap-2">
+                                      <div className="inline-flex items-center rounded-xl border border-[#D4E6F0] bg-[#F6FAFD] px-1 py-0.5 gap-2">
+                                        <button
+                                          type="button"
+                                          onClick={() => updateQuantity(item.id, -1)}
+                                          className="p-1 rounded-lg hover:bg-[#D8EAF3]"
+                                          aria-label={dict.products.decreaseQty}
+                                        >
+                                          <Minus className="w-3.5 h-3.5" />
+                                        </button>
+                                        <motion.span
+                                          key={item.quantity}
+                                          initial={{ scale: 1.25 }}
+                                          animate={{ scale: 1 }}
+                                          className="min-w-[18px] text-center text-xs font-bold"
+                                        >
+                                          {item.quantity}
+                                        </motion.span>
+                                        <button
+                                          type="button"
+                                          onClick={() => updateQuantity(item.id, 1)}
+                                          className="p-1 rounded-lg hover:bg-[#D8EAF3]"
+                                          aria-label={dict.products.increaseQty}
+                                        >
+                                          <Plus className="w-3.5 h-3.5" />
+                                        </button>
+                                      </div>
+
+                                      <motion.span
+                                        key={item.price * item.quantity}
+                                        initial={{ opacity: 0.6 }}
+                                        animate={{ opacity: 1 }}
+                                        className="text-sm font-extrabold text-[#111111]"
+                                      >
+                                        {formatCurrency(item.price * item.quantity, lang)}
+                                      </motion.span>
+                                    </div>
                                   </div>
-                                </div>
-                              </motion.div>
-                            ))}
+                                </motion.div>
+                              );
+                            })}
                           </AnimatePresence>
                         </div>
                       </>
@@ -274,18 +288,20 @@ export default function CartDrawer() {
 
                     <div>
                       <h4 className="text-xl font-extrabold text-[#111111]">
-                        شكراً لثقتكِ في Piovera Cosmetics!
+                        {dict.cart.confirmHeading}
                       </h4>
                       <p className="mt-1.5 text-sm text-[#475569]">
-                        تم تسجيل طلبكِ بنجاح وهو الآن{' '}
-                        <strong className="text-[#9A6816]">«قيد مراجعة الدفع»</strong> وسيتم
-                        تأكيده خلال ساعات قليلة.
+                        {dict.cart.confirmSubtitleBefore}{' '}
+                        <strong className="text-[#9A6816]">{dict.cart.confirmPendingTag}</strong>{' '}
+                        {dict.cart.confirmSubtitleAfter}
                       </p>
                     </div>
 
-                    <div className="rounded-3xl bg-white border border-[#D4E6F0] p-5 text-right space-y-3 luxury-shadow">
+                    <div className="rounded-3xl bg-white border border-[#D4E6F0] p-5 text-start space-y-3 luxury-shadow">
                       <div className="flex items-center justify-between border-b border-[#E6F2F8] pb-3">
-                        <span className="text-xs font-semibold text-[#64748B]">كود تتبع الطلب</span>
+                        <span className="text-xs font-semibold text-[#64748B]">
+                          {dict.cart.orderCodeLabel}
+                        </span>
                         <span
                           className="text-lg font-extrabold text-[#008BB8] tracking-wider"
                           dir="ltr"
@@ -294,23 +310,29 @@ export default function CartDrawer() {
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-xs sm:text-sm">
-                        <span className="text-[#64748B]">الحالة الحالية</span>
+                        <span className="text-[#64748B]">{dict.cart.currentStatusLabel}</span>
                         <span className="rounded-full bg-[#FDF3DF] text-[#9A6816] border border-[#F0D7A5] px-2.5 py-0.5 text-xs font-bold">
-                          قيد مراجعة الدفع
+                          {dict.cart.statusPendingReview}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-xs sm:text-sm">
-                        <span className="text-[#64748B]">الإجمالي</span>
+                        <span className="text-[#64748B]">{dict.cart.totalLabel}</span>
                         <span className="font-extrabold text-[#111111]">
-                          {formatCurrency(lastOrder.total)}
+                          {formatCurrency(lastOrder.total, lang)}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-xs sm:text-sm">
-                        <span className="text-[#64748B]">المحافظة</span>
+                        <span className="text-[#64748B]">{dict.cart.governorateLabel}</span>
                         <span className="font-semibold text-[#111111]">
-                          {lastOrder.customer.governorate} — {lastOrder.customer.city}
+                          {localizeGovernorate(lastOrder.customer.governorate)} —{' '}
+                          {lastOrder.customer.city}
                         </span>
                       </div>
+                    </div>
+
+                    <div className="rounded-2xl bg-[#E6F7FC]/80 border border-[#B6E6F6] p-3.5 text-start flex items-start gap-2.5 text-xs text-[#0F3D5E]">
+                      <ScanBarcode className="w-4 h-4 text-[#008BB8] shrink-0 mt-0.5" />
+                      <p className="leading-relaxed">{dict.cart.barcodeHint}</p>
                     </div>
 
                     <div className="flex flex-col gap-2.5 pt-2">
@@ -320,10 +342,10 @@ export default function CartDrawer() {
                         className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#111111] text-[#F6FAFD] px-6 py-3.5 text-sm font-bold hover:bg-[#1E293B] transition-colors"
                       >
                         <PackageSearch className="w-4 h-4 text-[#38C6F0]" />
-                        <span>تتبع حالة الطلب الآن</span>
+                        <span>{dict.cart.trackNowBtn}</span>
                       </Link>
                       <Button variant="secondary" onClick={closeCart} className="w-full">
-                        العودة للمتجر
+                        {dict.cart.backToStore}
                       </Button>
                     </div>
                   </motion.div>
@@ -333,29 +355,29 @@ export default function CartDrawer() {
 
             {/* Footer for Cart View */}
             {drawerView === 'cart' && items.length > 0 && (
-              <div className="border-t border-[#D8EAF3] bg-white px-5 py-4 space-y-3">
+              <div className="border-t border-[#D8EAF3] bg-white px-5 py-4 space-y-3 text-start">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#64748B]">المجموع الفرعي</span>
+                  <span className="text-sm font-semibold text-[#64748B]">
+                    {dict.cart.subtotal}
+                  </span>
                   <motion.span
                     key={subtotal}
                     initial={{ scale: 1.08 }}
                     animate={{ scale: 1 }}
                     className="text-xl font-extrabold text-[#111111]"
                   >
-                    {formatCurrency(subtotal)}
+                    {formatCurrency(subtotal, lang)}
                   </motion.span>
                 </div>
-                <p className="text-[11px] text-[#64748B]">
-                  يتم حساب مصاريف الشحن وكود الخصم في الخطوة التالية.
-                </p>
+                <p className="text-[11px] text-[#64748B]">{dict.cart.shippingCalculatedHint}</p>
                 <Button
                   variant="primary"
                   size="lg"
                   onClick={() => setDrawerView('checkout')}
                   className="w-full"
                 >
-                  <span>متابعة لإتمام الطلب والدفع</span>
-                  <ArrowLeft className="w-4 h-4" />
+                  <span>{dict.cart.proceedToCheckout}</span>
+                  <ProceedArrow className="w-4 h-4" />
                 </Button>
               </div>
             )}

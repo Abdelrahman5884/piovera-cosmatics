@@ -4,6 +4,12 @@ import { storage, generateId } from './storage';
 import { productService } from './productService';
 import { couponService } from './couponService';
 import { activityLogService } from './activityLogService';
+import { getCurrentLang } from '../i18n/langState';
+import {
+  generateRandomConfirmationCode,
+  getOrderConfirmationCode,
+  parseOrderBarcodePayload,
+} from '../utils/barcodeGenerator';
 
 const KEY = 'orders';
 const MY_ORDERS_KEY = 'my_order_ids';
@@ -130,7 +136,8 @@ export const orderService = {
 
     const savedCodes = new Set(getSavedOrderCodes());
     const savedPhones = new Set(getSavedPhones());
-    const upperClean = clean.toUpperCase();
+    const parsedQuery = parseOrderBarcodePayload(clean);
+    const upperClean = (parsedQuery.orderCode || clean).toUpperCase();
     const cleanPhone = normalizePhoneDigits(clean);
 
     return this.getAll().filter((o) => {
@@ -167,6 +174,7 @@ export const orderService = {
     const order = {
       id: generateId('ord'),
       orderCode: nextOrderCode(list),
+      deliveryConfirmationCode: generateRandomConfirmationCode(),
       createdAt: new Date().toISOString(),
       status: 'pending',
       rejectionReason: '',
@@ -250,7 +258,19 @@ export const orderService = {
     return updated.find((o) => o.id === id);
   },
 
-  async confirmDelivery(id, { rating = 5, note = '', actor = 'العميلة', isAdmin = false } = {}) {
+  async confirmDelivery(
+    id,
+    {
+      rating = 5,
+      note = '',
+      actor = 'العميلة',
+      isAdmin = false,
+      confirmationCode = '',
+      scannedCode = '',
+      verificationMethod = '',
+      phone = '',
+    } = {}
+  ) {
     if (isApiEnabled()) {
       if (isAdmin) {
         const res = await apiClient.patch(
@@ -261,25 +281,66 @@ export const orderService = {
         return res.data;
       }
 
+      const body = { rating, note, actor };
+      if (confirmationCode) body.confirmationCode = String(confirmationCode).trim();
+      if (scannedCode) body.scannedCode = String(scannedCode).trim();
+      if (verificationMethod) body.verificationMethod = verificationMethod;
+      if (phone) body.phone = String(phone).trim();
+
       const res = await apiClient.post(
         `/store/orders/${encodeURIComponent(id)}/confirm-delivery`,
-        { rating, note, actor }
+        body
       );
       return res.data;
     }
 
     const list = this.getAll();
-    const target = list.find((o) => o.id === id);
+    const target = list.find((o) => o.id === id || o.orderCode === id);
     if (!target) return null;
+
+    if (!isAdmin) {
+      const isEn = getCurrentLang() === 'en';
+      const rawInput = String(scannedCode || confirmationCode || '').trim();
+      if (!rawInput) {
+        throw new Error(
+          isEn
+            ? 'Please scan the invoice barcode or enter the delivery confirmation code'
+            : 'يرجى مسح باركود الفاتورة أو إدخال كود تأكيد الاستلام'
+        );
+      }
+
+      const parsed = parseOrderBarcodePayload(rawInput);
+      const expectedOrderCode = String(target.orderCode || '').trim().toUpperCase();
+      const expectedConfirmCode = getOrderConfirmationCode(target).toUpperCase();
+
+      if (parsed.orderCode && parsed.orderCode !== expectedOrderCode) {
+        throw new Error(
+          isEn
+            ? `This barcode belongs to order ${parsed.orderCode}, not ${expectedOrderCode}`
+            : `هذا الباركود يخص الطلب ${parsed.orderCode} وليس هذا الطلب`
+        );
+      }
+
+      const providedCode = String(parsed.confirmationCode || '').trim().toUpperCase();
+      if (!providedCode || providedCode !== expectedConfirmCode) {
+        throw new Error(
+          isEn
+            ? 'Invalid delivery confirmation code or barcode. Please check the invoice.'
+            : 'كود تأكيد الاستلام أو الباركود غير صحيح، يرجى التأكد من الفاتورة'
+        );
+      }
+    }
 
     const shouldDeduct = target.status === 'pending' || target.status === 'rejected';
     const now = new Date().toISOString();
     const cleanNote = String(note || '').trim();
+    const resolvedConfirmCode = getOrderConfirmationCode(target);
 
     const updated = list.map((o) =>
-      o.id === id
+      o.id === target.id
         ? {
             ...o,
+            deliveryConfirmationCode: resolvedConfirmCode,
             status: 'delivered',
             rejectionReason: '',
             deliveredAt: now,
@@ -294,18 +355,25 @@ export const orderService = {
       productService.deductStock(target.items);
     }
 
+    const methodTag =
+      verificationMethod === 'barcode_scan'
+        ? ' [مسح الباركود]'
+        : verificationMethod === 'manual_code'
+          ? ' [كود التأكيد]'
+          : '';
+
     activityLogService.log({
       entity: 'order',
       actor,
       action: 'تأكيد استلام الطلب',
-      summary: `تم تأكيد استلام الطلب ${target.orderCode} (${target.customer.fullName})${
+      summary: `تم تأكيد استلام الطلب ${target.orderCode} (${target.customer.fullName})${methodTag}${
         cleanNote ? ` — "${cleanNote}"` : ''
       }`,
       oldValue: ORDER_STATUS_AR[target.status] || target.status,
       newValue: ORDER_STATUS_AR.delivered,
     });
 
-    return updated.find((o) => o.id === id);
+    return updated.find((o) => o.id === target.id);
   },
 
   async refuseDelivery(id, { reason, phone = '', actor = 'العميلة (رفض عند الاستلام)' } = {}) {

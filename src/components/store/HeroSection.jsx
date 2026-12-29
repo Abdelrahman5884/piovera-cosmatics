@@ -12,8 +12,10 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowDownLeft,
+  ArrowDownRight,
   Eye,
 } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 import { formatCurrency } from '../../utils/formatters';
 
 // Architectural cinema easing curves (calm, weighted, tactile — never bouncy)
@@ -21,63 +23,46 @@ const EDITORIAL_EASE = [0.16, 1, 0.3, 1];
 const CURTAIN_EASE = [0.76, 0, 0.24, 1];
 const AUTO_ADVANCE_MS = 6500;
 
-// Full 4-step PIOVERA GO SMOOTH sunlit editorial collection (matching bottle numbers N° 01 -> N° 04)
-const RITUAL_STEPS = [
+const RITUAL_BASE = [
   {
     id: 'prod-shampoo',
     step: '01',
-    shortLabel: 'الشامبو',
-    arabicTitle: 'شامبو الشعر GO SMOOTH',
     enName: 'Hair Shampoo',
-    ritualRole: 'الخطوة الأولى · تنظيف لطيف',
-    tagline: 'تنظيف متوازن لفروة الرأس والشعر بتركيبة خالية من السلفات القاسية وعطر المسك الأبيض.',
-    meta: 'خالٍ من السلفات · 500 مل',
     image: '/images/gosmooth-shampoo.jpg',
     fallbackPrice: 360,
     fallbackOldPrice: 440,
-    fallbackSize: '500 مل',
+    fallbackSizeAr: '500 مل',
+    fallbackSizeEn: '500 ml',
   },
   {
     id: 'prod-conditioner',
     step: '02',
-    shortLabel: 'البلسم',
-    arabicTitle: 'بلسم الشعر GO SMOOTH',
     enName: 'Hair Conditioner',
-    ritualRole: 'الخطوة الثانية · ترطيب عميق',
-    tagline: 'يفك التشابك فوراً ويعيد النعومة والمرونة للشعر الجاف والمجهد من أول استخدام.',
-    meta: 'ترطيب وانسيابية · 500 مل',
     image: '/images/gosmooth-conditioner.jpg',
     fallbackPrice: 380,
     fallbackOldPrice: 460,
-    fallbackSize: '500 مل',
+    fallbackSizeAr: '500 مل',
+    fallbackSizeEn: '500 ml',
   },
   {
     id: 'prod-mask',
     step: '03',
-    shortLabel: 'حمام الكريم',
-    arabicTitle: 'حمام كريم وماسك الشعر GO SMOOTH',
     enName: 'Hair Treatment Mask',
-    ritualRole: 'الخطوة الثالثة · إصلاح مكثف',
-    tagline: 'قوام كريمي غني يرمّم الألياف المتضررة ويهدّئ الهيشان ويعيد اللمعان الصحي للشعر التالف.',
-    meta: 'تغذية وإصلاح عميق · 500 مل',
     image: '/images/gosmooth-mask.jpg',
     fallbackPrice: 440,
     fallbackOldPrice: 540,
-    fallbackSize: '500 مل',
+    fallbackSizeAr: '500 مل',
+    fallbackSizeEn: '500 ml',
   },
   {
     id: 'prod-serum',
     step: '04',
-    shortLabel: 'السيروم',
-    arabicTitle: 'سيروم الشعر GO SMOOTH',
     enName: 'Hair Serum',
-    ritualRole: 'الخطوة الرابعة · لمعان وحماية',
-    tagline: 'تركيبة خفيفة غير دهنية تمنح لمعاناً طبيعياً فورياً وتغلق الأطراف المتقصفة وتحميها من الحرارة.',
-    meta: 'لمعان وحماية حرارية · 100 مل',
     image: '/images/gosmooth-serum.jpg',
     fallbackPrice: 390,
     fallbackOldPrice: 480,
-    fallbackSize: '100 مل',
+    fallbackSizeAr: '100 مل',
+    fallbackSizeEn: '100 ml',
   },
 ];
 
@@ -88,6 +73,7 @@ export default function HeroSection({
   onQuickAdd,
   onQuickInspect,
 }) {
+  const { lang, isRtl, dict, localizeProduct } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef(null);
 
@@ -98,7 +84,6 @@ export default function HeroSection({
   const [isPaused, setIsPaused] = useState(false);
   const [justAddedId, setJustAddedId] = useState(null);
 
-  // Subtle physical scroll-linked parallax on desktop only (prevents mobile overlap/jitter)
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
@@ -107,21 +92,29 @@ export default function HeroSection({
 
   const items = useMemo(() => {
     const byId = new Map(products.map((p) => [p.id, p]));
-    return RITUAL_STEPS.map((step, idx) => ({
-      ...step,
-      product: byId.get(step.id) || products[idx] || null,
-    }));
-  }, [products]);
+    return RITUAL_BASE.map((step, idx) => {
+      const rawProduct = byId.get(step.id) || products[idx] || null;
+      const localized = rawProduct ? localizeProduct(rawProduct) : null;
+      const copy = dict.hero.steps[step.id];
+      return {
+        ...step,
+        ...copy,
+        fallbackSize: lang === 'en' ? step.fallbackSizeEn : step.fallbackSizeAr,
+        rawProduct,
+        product: localized,
+      };
+    });
+  }, [products, dict, lang, localizeProduct]);
 
   const activeItem = items[activeIdx % items.length];
   const previousItem = items[previousIdx % items.length];
   const nextIdx = (activeIdx + 1) % items.length;
   const nextItem = items[nextIdx];
   const activeProduct = activeItem?.product;
+  const activeRawProduct = activeItem?.rawProduct;
 
-  // Preload all 4 editorial photographs so curtain transitions are instantaneous
   useEffect(() => {
-    RITUAL_STEPS.forEach((step) => {
+    RITUAL_BASE.forEach((step) => {
       const img = new Image();
       img.src = step.image;
     });
@@ -151,7 +144,6 @@ export default function HeroSection({
     [activeIdx, selectStep]
   );
 
-  // Calm magazine-paced auto-advance (pauses whenever user hovers or interacts)
   useEffect(() => {
     if (isPaused || prefersReducedMotion) return;
     const timer = setTimeout(() => {
@@ -179,9 +171,12 @@ export default function HeroSection({
   const oldPriceValue = activeProduct?.oldPrice ?? activeItem.fallbackOldPrice;
   const sizeValue = activeProduct?.size ?? activeItem.fallbackSize;
 
-  // Direction-aware full-frame curtain wipe (sweeps cleanly edge-to-edge)
   const curtainInitialClip =
     direction >= 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)';
+
+  const PrevArrow = isRtl ? ArrowRight : ArrowLeft;
+  const NextArrow = isRtl ? ArrowLeft : ArrowRight;
+  const AllProductsArrow = isRtl ? ArrowDownLeft : ArrowDownRight;
 
   return (
     <section
@@ -195,7 +190,7 @@ export default function HeroSection({
         <div className="hidden lg:flex items-center justify-between pb-4 mb-6 border-b border-[#DFD9CE] text-[11px] font-semibold text-[#646A71]">
           <div className="flex items-center gap-3">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#008BB8]" />
-            <span>مجموعة العناية المتكاملة بالشعر — ٤ خطوات بعطر المسك الأبيض</span>
+            <span>{dict.hero.masthead}</span>
           </div>
           <div
             dir="ltr"
@@ -206,12 +201,12 @@ export default function HeroSection({
           </div>
         </div>
 
-        {/* MOBILE COMPACT EDITORIAL HEADLINE ABOVE THE PHOTO — FITS ENTIRE FIRST SCREEN IN ONE VIEW */}
-        <div className="lg:hidden mb-2.5 text-right">
+        {/* MOBILE COMPACT EDITORIAL HEADLINE ABOVE THE PHOTO */}
+        <div className="lg:hidden mb-2.5 text-start">
           <div className="flex items-center justify-between gap-2 mb-1">
             <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-[#008BB8]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#008BB8]" />
-              <span>مجموعة GO SMOOTH · المسك الأبيض</span>
+              <span>{dict.hero.mobileTag}</span>
             </span>
             <span
               dir="ltr"
@@ -222,17 +217,17 @@ export default function HeroSection({
           </div>
 
           <h1 className="text-[20px] sm:text-2xl font-extrabold text-[#141619] leading-[1.22] tracking-tight">
-            روتين الحرير،{' '}
-            <span className="text-[#4A535C] font-bold">بلمسة المسك الأبيض.</span>
+            {dict.hero.headlineLine1}{' '}
+            <span className="text-[#4A535C] font-bold">{dict.hero.headlineLine2}</span>
           </h1>
         </div>
 
         {/* MAIN ASYMMETRIC EDITORIAL GRID */}
         <div className="grid lg:grid-cols-12 gap-3.5 sm:gap-6 lg:gap-10 items-center">
-          {/* VISUAL GALLERY STAGE — PURE, 100% CLEAN UNOBSTRUCTED PHOTOGRAPHY (ZERO TEXT ON IMAGES) */}
+          {/* VISUAL GALLERY STAGE */}
           <div className="lg:col-span-7 order-1 lg:order-2">
             <div className="relative flex items-end gap-2.5 sm:gap-4 lg:gap-5">
-              {/* PRIMARY FULL-BLEED EDITORIAL PHOTOGRAPH — ZERO OVERLAYS, ZERO TEXT, ZERO SCRIM */}
+              {/* PRIMARY FULL-BLEED EDITORIAL PHOTOGRAPH */}
               <motion.div
                 style={{
                   y: prefersReducedMotion ? 0 : undefined,
@@ -254,7 +249,6 @@ export default function HeroSection({
                     }}
                     className="relative aspect-[4/4.65] w-full overflow-hidden rounded-2xl bg-[#E9E4DB] select-none cursor-grab active:cursor-grabbing shadow-[0_24px_60px_-34px_rgba(20,22,25,0.28)]"
                   >
-                    {/* Base Layer: Outgoing Photograph Receding Smoothly */}
                     <motion.img
                       key={`desk-prev-${previousItem.id}-${transitionId}`}
                       src={previousItem.image}
@@ -270,7 +264,6 @@ export default function HeroSection({
                       className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
                     />
 
-                    {/* Foreground Layer: Incoming Photograph Curtain Wipe */}
                     <motion.div
                       key={`desk-curr-${activeItem.id}-${transitionId}`}
                       initial={
@@ -284,7 +277,7 @@ export default function HeroSection({
                     >
                       <motion.img
                         src={activeItem.image}
-                        alt={activeProduct?.name || activeItem.arabicTitle}
+                        alt={activeProduct?.name || activeItem.title}
                         draggable={false}
                         initial={
                           prefersReducedMotion
@@ -302,7 +295,7 @@ export default function HeroSection({
                   </motion.div>
                 </motion.div>
 
-                {/* MOBILE & TABLET CLEAN PHOTO FRAME (Sized proportionally so entire Hero fits Screen 1) */}
+                {/* MOBILE & TABLET PHOTO FRAME */}
                 <motion.div
                   drag="x"
                   dragConstraints={{ left: 0, right: 0 }}
@@ -314,7 +307,6 @@ export default function HeroSection({
                   }}
                   className="lg:hidden relative aspect-[4/4.15] max-h-[268px] sm:max-h-[420px] w-full overflow-hidden rounded-2xl bg-[#E9E4DB] select-none cursor-grab active:cursor-grabbing shadow-[0_18px_40px_-24px_rgba(20,22,25,0.28)]"
                 >
-                  {/* Base Layer */}
                   <motion.img
                     key={`mob-prev-${previousItem.id}-${transitionId}`}
                     src={previousItem.image}
@@ -330,7 +322,6 @@ export default function HeroSection({
                     className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
                   />
 
-                  {/* Incoming Layer */}
                   <motion.div
                     key={`mob-curr-${activeItem.id}-${transitionId}`}
                     initial={
@@ -344,7 +335,7 @@ export default function HeroSection({
                   >
                     <motion.img
                       src={activeItem.image}
-                      alt={activeProduct?.name || activeItem.arabicTitle}
+                      alt={activeProduct?.name || activeItem.title}
                       draggable={false}
                       initial={
                         prefersReducedMotion
@@ -362,15 +353,15 @@ export default function HeroSection({
                 </motion.div>
               </motion.div>
 
-              {/* SECONDARY PEEKING NEXT-PRODUCT PHOTO (Now Visible on Mobile TOO for Editorial Lookbook Proportions! Zero Text On Image) */}
+              {/* SECONDARY PEEKING NEXT-PRODUCT PHOTO */}
               <motion.button
                 type="button"
                 onClick={() => handleStepDelta(1)}
                 whileHover={prefersReducedMotion ? undefined : { y: -5 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ duration: 0.4, ease: EDITORIAL_EASE }}
-                aria-label={`الانتقال إلى ${nextItem.shortLabel}`}
-                className="flex flex-col text-right w-[92px] sm:w-[136px] lg:w-[164px] shrink-0 group focus:outline-none"
+                aria-label={`${dict.hero.goToAria} ${nextItem.shortLabel}`}
+                className="flex flex-col text-start w-[92px] sm:w-[136px] lg:w-[164px] shrink-0 group focus:outline-none"
               >
                 <div className="relative w-full aspect-[3/4] overflow-hidden rounded-xl bg-[#E7E1D7] border border-[#DDD7CB] shadow-[0_14px_30px_-20px_rgba(20,22,25,0.24)]">
                   <AnimatePresence mode="wait">
@@ -391,18 +382,18 @@ export default function HeroSection({
                 <div className="mt-1.5 sm:mt-2.5 flex items-center justify-between gap-1 px-0.5">
                   <div className="min-w-0">
                     <span className="block text-[9.5px] sm:text-[10px] font-semibold text-[#787F87]">
-                      التالي
+                      {dict.hero.next}
                     </span>
                     <span className="block text-[11px] sm:text-xs font-extrabold text-[#141619] group-hover:text-[#008BB8] transition-colors truncate">
                       {nextItem.shortLabel}
                     </span>
                   </div>
-                  <ArrowLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#787F87] group-hover:text-[#008BB8] group-hover:-translate-x-0.5 transition-all shrink-0" />
+                  <NextArrow className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#787F87] group-hover:text-[#008BB8] transition-all shrink-0" />
                 </div>
               </motion.button>
             </div>
 
-            {/* DESKTOP CLEAN CONTROL BAR BELOW THE PHOTOS (Keeps Photos 100% Text-Free!) */}
+            {/* DESKTOP CLEAN CONTROL BAR BELOW THE PHOTOS */}
             <div className="hidden lg:flex items-center justify-between gap-4 mt-4 pt-3.5 border-t border-[#DFD9CE]">
               <div className="flex items-center gap-3 min-w-0">
                 <span
@@ -429,23 +420,23 @@ export default function HeroSection({
                 <button
                   type="button"
                   onClick={() => handleStepDelta(-1)}
-                  aria-label="المنتج السابق"
+                  aria-label={dict.hero.prevProductAria}
                   className="w-9 h-9 rounded-full bg-white hover:bg-[#141619] text-[#141619] hover:text-[#F4F1EB] border border-[#DDD7CB] flex items-center justify-center transition-colors active:scale-95"
                 >
-                  <ArrowRight className="w-4 h-4" />
+                  <PrevArrow className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => handleStepDelta(1)}
-                  aria-label="المنتج التالي"
+                  aria-label={dict.hero.nextProductAria}
                   className="w-9 h-9 rounded-full bg-[#141619] hover:bg-[#0084B0] text-[#F4F1EB] flex items-center justify-center transition-colors active:scale-95"
                 >
-                  <ArrowLeft className="w-4 h-4" />
+                  <NextArrow className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* MOBILE CLEAN ARCHITECTURAL 4-STEP SWITCHER (All 4 Products Including حمام الكريم on 1 Crisp Row) */}
+            {/* MOBILE 4-STEP SWITCHER */}
             <div className="lg:hidden mt-2.5">
               <div className="grid grid-cols-4 border-b border-[#DCD6CA]">
                 {items.map((item, idx) => {
@@ -483,15 +474,14 @@ export default function HeroSection({
                 })}
               </div>
 
-              {/* Quiet Progress Hairline Beneath Mobile Bar */}
               <div className="h-[1.5px] w-full bg-transparent overflow-hidden">
                 {!isPaused && !prefersReducedMotion && (
                   <motion.div
-                    key={`mob-progress-${activeIdx}`}
+                    key={`mob-progress-${activeIdx}-${lang}`}
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: 1 }}
                     transition={{ duration: AUTO_ADVANCE_MS / 1000, ease: 'linear' }}
-                    style={{ transformOrigin: 'right' }}
+                    style={{ transformOrigin: isRtl ? 'right' : 'left' }}
                     className="h-full w-full bg-[#008BB8]/60"
                   />
                 )}
@@ -499,9 +489,8 @@ export default function HeroSection({
             </div>
           </div>
 
-          {/* EDITORIAL COPY, 4-STEP CHAPTER INDEX & ACTIONS — RIGHT SIDE ON DESKTOP */}
-          <div className="lg:col-span-5 order-2 lg:order-1 flex flex-col justify-between text-right">
-            {/* Desktop Editorial Headline with Masked Reveal (Hidden on Mobile because Mobile Headline sits cleanly at Top!) */}
+          {/* EDITORIAL COPY, 4-STEP CHAPTER INDEX & ACTIONS */}
+          <div className="lg:col-span-5 order-2 lg:order-1 flex flex-col justify-between text-start">
             <div className="hidden lg:block">
               <div className="overflow-hidden">
                 <motion.p
@@ -514,7 +503,7 @@ export default function HeroSection({
                 </motion.p>
               </div>
 
-              <h1 className="text-[42px] xl:text-[46px] font-extrabold text-[#141619] leading-[1.2] tracking-tight">
+              <h1 className="text-[40px] xl:text-[44px] font-extrabold text-[#141619] leading-[1.18] tracking-tight">
                 <span className="block overflow-hidden">
                   <motion.span
                     initial={{ y: '100%' }}
@@ -522,7 +511,7 @@ export default function HeroSection({
                     transition={{ duration: 0.75, ease: EDITORIAL_EASE }}
                     className="block"
                   >
-                    روتين الحرير،
+                    {dict.hero.headlineLine1}
                   </motion.span>
                 </span>
                 <span className="block overflow-hidden mt-0.5">
@@ -532,17 +521,17 @@ export default function HeroSection({
                     transition={{ duration: 0.75, delay: 0.08, ease: EDITORIAL_EASE }}
                     className="block text-[#4A535C] font-bold"
                   >
-                    بلمسة المسك الأبيض.
+                    {dict.hero.headlineLine2}
                   </motion.span>
                 </span>
               </h1>
             </div>
 
-            {/* Active Product Details (Mobile & Desktop Smooth Cross-Fade) */}
+            {/* Active Product Details */}
             <div className="mt-0.5 sm:mt-2 lg:mt-5">
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={`info-${activeItem.id}`}
+                  key={`info-${activeItem.id}-${lang}`}
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
@@ -551,7 +540,7 @@ export default function HeroSection({
                   <div className="flex items-baseline justify-between gap-2">
                     <div className="min-w-0">
                       <h2 className="text-[15px] sm:text-lg lg:text-xl font-extrabold text-[#141619] leading-snug truncate">
-                        {activeProduct?.name || activeItem.arabicTitle}
+                        {activeProduct?.name || activeItem.title}
                       </h2>
                       <span className="lg:hidden inline-block text-[10.5px] font-bold text-[#008BB8] mt-0.5">
                         {sizeValue} · {activeItem.ritualRole}
@@ -560,11 +549,11 @@ export default function HeroSection({
 
                     <div className="flex items-baseline gap-1.5 sm:gap-2 shrink-0">
                       <span className="text-base sm:text-xl font-extrabold text-[#141619]">
-                        {formatCurrency(priceValue)}
+                        {formatCurrency(priceValue, lang)}
                       </span>
                       {oldPriceValue && oldPriceValue > priceValue && (
                         <span className="text-[11px] sm:text-sm text-[#8F959C] line-through">
-                          {formatCurrency(oldPriceValue)}
+                          {formatCurrency(oldPriceValue, lang)}
                         </span>
                       )}
                     </div>
@@ -586,7 +575,7 @@ export default function HeroSection({
                     key={item.id}
                     type="button"
                     onClick={() => selectStep(idx)}
-                    className="group relative w-full text-right py-3 border-b border-[#DCD6CA] focus:outline-none transition-colors"
+                    className="group relative w-full text-start py-3 border-b border-[#DCD6CA] focus:outline-none transition-colors"
                   >
                     {isActive && (
                       <span
@@ -595,11 +584,11 @@ export default function HeroSection({
                       >
                         {!isPaused && !prefersReducedMotion ? (
                           <motion.span
-                            key={`desk-rule-${activeIdx}`}
+                            key={`desk-rule-${activeIdx}-${lang}`}
                             initial={{ scaleX: 0 }}
                             animate={{ scaleX: 1 }}
                             transition={{ duration: AUTO_ADVANCE_MS / 1000, ease: 'linear' }}
-                            style={{ transformOrigin: 'right' }}
+                            style={{ transformOrigin: isRtl ? 'right' : 'left' }}
                             className="block h-full w-full bg-[#141619]"
                           />
                         ) : (
@@ -629,15 +618,17 @@ export default function HeroSection({
                         >
                           {item.shortLabel}
                         </span>
-                        <span
-                          dir="ltr"
-                          style={{ fontFamily: 'var(--font-serif-en)' }}
-                          className={`text-sm italic transition-colors ${
-                            isActive ? 'text-[#5A6169]' : 'text-[#A3A8AE]'
-                          }`}
-                        >
-                          {item.enName}
-                        </span>
+                        {isRtl && (
+                          <span
+                            dir="ltr"
+                            style={{ fontFamily: 'var(--font-serif-en)' }}
+                            className={`text-sm italic transition-colors ${
+                              isActive ? 'text-[#5A6169]' : 'text-[#A3A8AE]'
+                            }`}
+                          >
+                            {item.enName}
+                          </span>
+                        )}
                       </div>
 
                       <span className="text-[11px] font-semibold text-[#7A8087] shrink-0">
@@ -651,11 +642,11 @@ export default function HeroSection({
 
             {/* CLEAN ARCHITECTURAL CTAs */}
             <div className="mt-3 sm:mt-5 lg:mt-6 flex items-center gap-2 sm:gap-3">
-              {activeProduct && (
+              {activeRawProduct && (
                 <button
                   type="button"
-                  onClick={() => handleQuickAdd(activeProduct)}
-                  disabled={activeProduct.stock <= 0}
+                  onClick={() => handleQuickAdd(activeRawProduct)}
+                  disabled={activeRawProduct.stock <= 0}
                   className="group relative flex-1 sm:flex-initial overflow-hidden min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center gap-2 rounded-full bg-[#141619] text-[#F4F1EB] px-4 sm:px-7 py-2.5 sm:py-3 text-xs sm:text-sm font-bold transition-transform active:scale-[0.98] disabled:opacity-40"
                 >
                   <span
@@ -663,15 +654,15 @@ export default function HeroSection({
                     className="absolute inset-0 translate-y-full group-hover:translate-y-0 bg-[#0084B0] transition-transform duration-400 ease-out"
                   />
                   <span className="relative z-10 inline-flex items-center gap-1.5 sm:gap-2">
-                    {justAddedId === activeProduct.id ? (
+                    {justAddedId === activeRawProduct.id ? (
                       <>
                         <Check className="w-4 h-4" />
-                        <span>تمت الإضافة</span>
+                        <span>{dict.hero.added}</span>
                       </>
                     ) : (
                       <>
                         <ShoppingBag className="w-4 h-4" />
-                        <span>أضيفي للطلب</span>
+                        <span>{dict.hero.addToOrder}</span>
                       </>
                     )}
                   </span>
@@ -683,20 +674,20 @@ export default function HeroSection({
                 onClick={onOrderRoutine}
                 className="flex-1 sm:flex-initial min-h-[44px] sm:min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-full bg-transparent hover:bg-[#141619]/5 text-[#141619] border border-[#141619]/25 hover:border-[#141619] px-3.5 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-bold transition-colors active:scale-[0.98]"
               >
-                <span>المجموعة الكاملة</span>
+                <span>{dict.hero.fullCollection}</span>
               </button>
             </div>
 
             {/* Minimal Editorial Secondary Links */}
             <div className="mt-2.5 sm:mt-4 flex items-center justify-between lg:justify-start gap-3 sm:gap-4 text-[11px] sm:text-xs font-bold text-[#61676E]">
-              {activeProduct && (
+              {activeRawProduct && (
                 <button
                   type="button"
-                  onClick={() => onQuickInspect?.(activeProduct)}
+                  onClick={() => onQuickInspect?.(activeRawProduct)}
                   className="inline-flex items-center gap-1.5 hover:text-[#141619] transition-colors"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  <span>التفاصيل والمكونات</span>
+                  <span>{dict.hero.detailsIngredients}</span>
                 </button>
               )}
               <span className="hidden lg:inline text-[#CFC9BE]">|</span>
@@ -705,8 +696,8 @@ export default function HeroSection({
                 onClick={onExploreProducts}
                 className="inline-flex items-center gap-1 hover:text-[#141619] transition-colors"
               >
-                <span>كل المنتجات</span>
-                <ArrowDownLeft className="w-3.5 h-3.5" />
+                <span>{dict.hero.allProducts}</span>
+                <AllProductsArrow className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>

@@ -1,14 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Tag, CheckCircle2, AlertCircle, Truck, ShieldCheck, ArrowRight } from 'lucide-react';
+import {
+  Tag,
+  CheckCircle2,
+  AlertCircle,
+  Truck,
+  ShieldCheck,
+  ArrowRight,
+  ArrowLeft,
+} from 'lucide-react';
 import Button from '../common/Button';
 import PaymentMethodBox from './PaymentMethodBox';
 import { useStore } from '../../context/StoreContext';
 import { useCart } from '../../context/CartContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { formatCurrency, isValidEgyptianPhone } from '../../utils/formatters';
 
 export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
   const { settings, validateCoupon, createOrder, addToast } = useStore();
   const { items, subtotal, clearCart, activeCouponCode, applyGiftCoupon } = useCart();
+  const { lang, isRtl, dict, localizeGovernorate } = useLanguage();
 
   const [form, setForm] = useState({
     fullName: '',
@@ -81,7 +91,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
     if (!res?.valid) {
       setAppliedPromo(null);
       setDiscount(0);
-      setPromoMessage({ text: res?.message || 'كود الخصم غير صالح', isError: true });
+      setPromoMessage({ text: res?.message || dict.checkout.invalidCoupon, isError: true });
       return;
     }
     setAppliedPromo(res.coupon);
@@ -94,31 +104,31 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
   const validate = () => {
     const nextErrors = {};
     if (form.fullName.trim().length < 3) {
-      nextErrors.fullName = 'يرجى كتابة الاسم الثلاثي بشكل صحيح';
+      nextErrors.fullName = dict.checkout.errors.fullName;
     }
     if (!isValidEgyptianPhone(form.phone)) {
-      nextErrors.phone = 'أدخلي رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)';
+      nextErrors.phone = dict.checkout.errors.phone;
     }
     if (form.backupPhone.trim() && !isValidEgyptianPhone(form.backupPhone)) {
-      nextErrors.backupPhone = 'رقم الهاتف الاحتياطي يجب أن يكون 11 رقم يبدأ بـ 01';
+      nextErrors.backupPhone = dict.checkout.errors.backupPhone;
     }
     if (!form.governorate) {
-      nextErrors.governorate = 'يرجى اختيار المحافظة';
+      nextErrors.governorate = dict.checkout.errors.governorate;
     }
     if (form.city.trim().length < 2) {
-      nextErrors.city = 'يرجى كتابة المدينة أو المنطقة';
+      nextErrors.city = dict.checkout.errors.city;
     }
     if (form.address.trim().length < 8) {
-      nextErrors.address = 'يرجى كتابة العنوان التفصيلي لتسهيل التوصيل';
+      nextErrors.address = dict.checkout.errors.address;
     }
     if (senderIdentifier.trim().length < 4) {
       nextErrors.senderIdentifier =
         paymentMethod === 'instapay'
-          ? 'يرجى كتابة حساب InstaPay أو الرقم المحوّل منه'
-          : 'يرجى كتابة رقم محفظة فودافون كاش المحوّل منها';
+          ? dict.checkout.errors.senderInstapay
+          : dict.checkout.errors.senderVodafone;
     }
     if (!receiptImage) {
-      nextErrors.receiptImage = 'إرفاق صورة إيصال التحويل مطلوب لتأكيد الطلب';
+      nextErrors.receiptImage = dict.checkout.errors.receiptImage;
     }
 
     setErrors(nextErrors);
@@ -129,7 +139,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
     e.preventDefault();
     if (!items.length) return;
     if (!validate()) {
-      addToast('يرجى مراجعة الحقول المطلوبة قبل إرسال الطلب', 'error');
+      addToast(dict.checkout.reviewFieldsToast, 'error');
       return;
     }
 
@@ -167,40 +177,45 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
         },
       });
       clearCart();
-      addToast(`تم استلام طلبك بنجاح! كود الطلب: ${created.orderCode}`);
+      addToast(dict.checkout.orderSuccessToast(created.orderCode));
       onOrderSuccess(created);
     } catch (err) {
-      addToast(err?.message || 'تعذر تسجيل الطلب، يرجى المحاولة مرة أخرى', 'error');
+      addToast(err?.message || dict.checkout.orderFailedToast, 'error');
     } finally {
       setSubmitting(false);
     }
   };
 
+  const BackArrow = isRtl ? ArrowRight : ArrowLeft;
+  const phoneAlignClass = isRtl ? 'text-right' : 'text-left';
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 pb-4">
+    <form onSubmit={handleSubmit} className="space-y-6 pb-4 text-start">
       <button
         type="button"
         onClick={onBackToCart}
         className="inline-flex items-center gap-1.5 text-xs font-bold text-[#64748B] hover:text-[#111111]"
       >
-        <ArrowRight className="w-4 h-4" />
-        <span>العودة لمراجعة السلة</span>
+        <BackArrow className="w-4 h-4" />
+        <span>{dict.checkout.backToCart}</span>
       </button>
 
       {/* Shipping Information */}
       <div className="space-y-3.5">
         <h4 className="text-sm font-extrabold text-[#111111] flex items-center gap-2">
           <Truck className="w-4 h-4 text-[#008BB8]" />
-          <span>بيانات التوصيل والشحن</span>
+          <span>{dict.checkout.shippingHeading}</span>
         </h4>
 
         <div>
-          <label className="block text-xs font-bold text-[#111111] mb-1">الاسم الكامل *</label>
+          <label className="block text-xs font-bold text-[#111111] mb-1">
+            {dict.checkout.fullNameLabel}
+          </label>
           <input
             type="text"
             value={form.fullName}
             onChange={(e) => handleField('fullName', e.target.value)}
-            placeholder="مثال: نورهان أحمد محمد"
+            placeholder={dict.checkout.fullNamePlaceholder}
             className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 ${
               errors.fullName ? 'border-[#C24141]' : 'border-[#C6DFEC]'
             }`}
@@ -213,7 +228,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-bold text-[#111111] mb-1">
-              رقم الموبايل الأساسي *
+              {dict.checkout.phoneLabel}
             </label>
             <input
               type="tel"
@@ -222,7 +237,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
               value={form.phone}
               onChange={(e) => handleField('phone', e.target.value.replace(/[^\d]/g, ''))}
               placeholder="01xxxxxxxxx"
-              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 ${
+              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm ${phoneAlignClass} focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 ${
                 errors.phone ? 'border-[#C24141]' : 'border-[#C6DFEC]'
               }`}
             />
@@ -231,7 +246,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
 
           <div>
             <label className="block text-xs font-bold text-[#111111] mb-1">
-              رقم احتياطي (اختياري)
+              {dict.checkout.backupPhoneLabel}
             </label>
             <input
               type="tel"
@@ -240,7 +255,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
               value={form.backupPhone}
               onChange={(e) => handleField('backupPhone', e.target.value.replace(/[^\d]/g, ''))}
               placeholder="01xxxxxxxxx"
-              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 ${
+              className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm ${phoneAlignClass} focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 ${
                 errors.backupPhone ? 'border-[#C24141]' : 'border-[#C6DFEC]'
               }`}
             />
@@ -252,7 +267,9 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-[#111111] mb-1">المحافظة *</label>
+            <label className="block text-xs font-bold text-[#111111] mb-1">
+              {dict.checkout.governorateLabel}
+            </label>
             <select
               value={form.governorate}
               onChange={(e) => handleField('governorate', e.target.value)}
@@ -260,7 +277,11 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
             >
               {settings.shippingZones.map((zone) => (
                 <option key={zone.id} value={zone.name}>
-                  {zone.name} ({qualifiesFreeShipping ? 'شحن مجاني' : `${zone.fee} ج.م`})
+                  {localizeGovernorate(zone.name)} (
+                  {qualifiesFreeShipping
+                    ? dict.checkout.freeShippingOption
+                    : formatCurrency(zone.fee, lang)}
+                  )
                 </option>
               ))}
             </select>
@@ -268,13 +289,13 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
 
           <div>
             <label className="block text-xs font-bold text-[#111111] mb-1">
-              المدينة / المنطقة *
+              {dict.checkout.cityLabel}
             </label>
             <input
               type="text"
               value={form.city}
               onChange={(e) => handleField('city', e.target.value)}
-              placeholder="مثال: التجمع الخامس / سموحة"
+              placeholder={dict.checkout.cityPlaceholder}
               className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 ${
                 errors.city ? 'border-[#C24141]' : 'border-[#C6DFEC]'
               }`}
@@ -284,12 +305,14 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#111111] mb-1">العنوان التفصيلي *</label>
+          <label className="block text-xs font-bold text-[#111111] mb-1">
+            {dict.checkout.addressLabel}
+          </label>
           <textarea
             rows={2}
             value={form.address}
             onChange={(e) => handleField('address', e.target.value)}
-            placeholder="اسم الشارع، رقم العمارة، الدور، الشقة أو أقرب علامة مميزة"
+            placeholder={dict.checkout.addressPlaceholder}
             className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 ${
               errors.address ? 'border-[#C24141]' : 'border-[#C6DFEC]'
             }`}
@@ -299,13 +322,13 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
 
         <div>
           <label className="block text-xs font-bold text-[#111111] mb-1">
-            ملاحظات للتوصيل (اختياري)
+            {dict.checkout.notesLabel}
           </label>
           <input
             type="text"
             value={form.notes}
             onChange={(e) => handleField('notes', e.target.value)}
-            placeholder="مثال: التوصيل بعد الساعة 4 عصراً أو تغليف هدية"
+            placeholder={dict.checkout.notesPlaceholder}
             className="w-full rounded-xl border border-[#C6DFEC] bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40"
           />
         </div>
@@ -315,7 +338,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
       <div className="rounded-2xl bg-[#EEF7FB] border border-[#D4E6F0] p-4">
         <label className="text-xs font-bold text-[#111111] flex items-center gap-1.5 mb-2">
           <Tag className="w-3.5 h-3.5 text-[#008BB8]" />
-          <span>هل لديكِ كود خصم؟ (جرّبي PIOVERA10)</span>
+          <span>{dict.checkout.promoLabel}</span>
         </label>
         <div className="flex gap-2">
           <input
@@ -327,7 +350,7 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
             className="flex-1 rounded-xl border border-[#C6DFEC] bg-white px-3.5 py-2 text-sm uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40"
           />
           <Button type="button" variant="secondary" size="sm" onClick={handleApplyPromo}>
-            تطبيق
+            {dict.checkout.applyBtn}
           </Button>
         </div>
         {promoMessage.text && (
@@ -370,30 +393,40 @@ export default function CheckoutForm({ onBackToCart, onOrderSuccess }) {
       {/* Order Summary Breakdown */}
       <div className="rounded-2xl bg-white border border-[#D4E6F0] p-4 space-y-2 text-sm">
         <div className="flex justify-between text-[#475569]">
-          <span>المجموع الفرعي</span>
-          <span className="font-semibold">{formatCurrency(subtotal)}</span>
+          <span>{dict.checkout.subtotal}</span>
+          <span className="font-semibold">{formatCurrency(subtotal, lang)}</span>
         </div>
         {discount > 0 && (
           <div className="flex justify-between text-[#3B593B]">
-            <span>خصم الكوبون ({appliedPromo?.code})</span>
-            <span className="font-bold">- {formatCurrency(discount)}</span>
+            <span>
+              {dict.checkout.couponDiscount} ({appliedPromo?.code})
+            </span>
+            <span className="font-bold">- {formatCurrency(discount, lang)}</span>
           </div>
         )}
         <div className="flex justify-between text-[#475569]">
-          <span>مصاريف الشحن ({form.governorate})</span>
+          <span>
+            {dict.checkout.shippingFees} ({localizeGovernorate(form.governorate)})
+          </span>
           <span className={qualifiesFreeShipping ? 'font-bold text-[#3B593B]' : 'font-semibold'}>
-            {qualifiesFreeShipping ? 'مجاني 🎉' : formatCurrency(shippingFee)}
+            {qualifiesFreeShipping ? dict.checkout.freeEmoji : formatCurrency(shippingFee, lang)}
           </span>
         </div>
         <div className="pt-2.5 mt-1 border-t border-[#E6F2F8] flex justify-between items-baseline">
-          <span className="font-extrabold text-[#111111]">الإجمالي المطلوب تحويله</span>
-          <span className="text-xl font-extrabold text-[#008BB8]">{formatCurrency(total)}</span>
+          <span className="font-extrabold text-[#111111]">{dict.checkout.totalToTransfer}</span>
+          <span className="text-xl font-extrabold text-[#008BB8]">
+            {formatCurrency(total, lang)}
+          </span>
         </div>
       </div>
 
       <Button type="submit" variant="primary" size="lg" disabled={submitting} className="w-full">
         <ShieldCheck className="w-5 h-5 text-[#38C6F0]" />
-        <span>{submitting ? 'جاري تسجيل الطلب...' : `تأكيد الطلب وإرسال الإيصال (${formatCurrency(total)})`}</span>
+        <span>
+          {submitting
+            ? dict.checkout.submitting
+            : `${dict.checkout.submitOrder} (${formatCurrency(total, lang)})`}
+        </span>
       </Button>
     </form>
   );

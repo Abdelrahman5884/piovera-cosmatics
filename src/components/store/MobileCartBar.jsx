@@ -1,13 +1,16 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ShoppingBag, ArrowLeft } from 'lucide-react';
+import { ShoppingBag, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { formatCurrency, LUXURY_EASE } from '../../utils/formatters';
 
 export default function MobileCartBar() {
   const { itemCount, subtotal, openCart, isOpen } = useCart();
+  const { lang, isRtl, dict } = useLanguage();
 
-  // Only show floating checkout bar on mobile when the cart actually has items
   if (isOpen || itemCount <= 0) return null;
+
+  const CheckoutArrow = isRtl ? ArrowLeft : ArrowRight;
 
   return (
     <div className="sm:hidden fixed bottom-3 inset-x-3 z-30 pointer-events-none">
@@ -23,14 +26,14 @@ export default function MobileCartBar() {
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="relative w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
               <ShoppingBag className="w-4 h-4 text-[#38C6F0]" />
-              <span className="absolute -top-1.5 -left-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#00B2E3] text-white text-[10px] font-extrabold flex items-center justify-center">
+              <span className="absolute -top-1.5 -end-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#00B2E3] text-white text-[10px] font-extrabold flex items-center justify-center">
                 {itemCount}
               </span>
             </div>
-            <div className="min-w-0">
-              <p className="text-[10px] text-[#94A3B8] leading-none">الإجمالي</p>
+            <div className="min-w-0 text-start">
+              <p className="text-[10px] text-[#94A3B8] leading-none">{dict.cart.mobileTotal}</p>
               <p className="text-sm font-extrabold text-[#38C6F0] truncate mt-0.5">
-                {formatCurrency(subtotal)}
+                {formatCurrency(subtotal, lang)}
               </p>
             </div>
           </div>
@@ -40,8 +43,8 @@ export default function MobileCartBar() {
             onClick={() => openCart('checkout')}
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#00B2E3] px-3.5 py-2 text-xs font-extrabold text-white shrink-0 active:scale-95 transition-transform"
           >
-            <span>إتمام الطلب</span>
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>{dict.cart.mobileCheckout}</span>
+            <CheckoutArrow className="w-3.5 h-3.5" />
           </button>
         </motion.div>
       </AnimatePresence>

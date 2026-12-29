@@ -1,3 +1,5 @@
+import { getCurrentLang } from '../i18n/langState';
+
 const TOKEN_STORAGE_KEY = 'piovera_cosmatics_v3_admin_token';
 
 const rawBaseUrl = (import.meta.env.VITE_API_URL || '').trim();
@@ -85,11 +87,17 @@ async function request(method, path, { body, query, auth = false, headers = {} }
       body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError('تعذر الاتصال بالخادم، يرجى التأكد من تشغيل السيرفر والاتصال بالإنترنت', {
-      status: 0,
-      errorCode: 'NETWORK_ERROR',
-      isNetworkError: true,
-    });
+    const isEn = getCurrentLang() === 'en';
+    throw new ApiError(
+      isEn
+        ? 'Unable to connect to the server. Please check your connection and try again.'
+        : 'تعذر الاتصال بالخادم، يرجى التأكد من تشغيل السيرفر والاتصال بالإنترنت',
+      {
+        status: 0,
+        errorCode: 'NETWORK_ERROR',
+        isNetworkError: true,
+      }
+    );
   }
 
   let payload = null;
@@ -110,7 +118,12 @@ async function request(method, path, { body, query, auth = false, headers = {} }
   }
 
   if (!response.ok) {
-    const message = payload?.message || `حدث خطأ في الاتصال بالخادم (${response.status})`;
+    const isEn = getCurrentLang() === 'en';
+    const message =
+      payload?.message ||
+      (isEn
+        ? `Server request failed (${response.status})`
+        : `حدث خطأ في الاتصال بالخادم (${response.status})`);
     throw new ApiError(message, {
       status: response.status,
       errorCode: payload?.errorCode || 'HTTP_ERROR',

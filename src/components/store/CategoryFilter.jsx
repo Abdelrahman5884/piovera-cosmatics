@@ -1,14 +1,19 @@
 import { motion } from 'framer-motion';
+import { useLanguage } from '../../context/LanguageContext';
 import { LUXURY_EASE } from '../../utils/formatters';
 
 export default function CategoryFilter({ categories, activeCategory, onSelect }) {
-  const tabs = [{ id: 'all', name: 'كل المنتجات' }, ...categories];
+  const { dict, localizeCategory } = useLanguage();
+  const tabs = [
+    { id: 'all', name: dict.products.allProductsTab },
+    ...categories.map(localizeCategory),
+  ];
 
   return (
     <div
       className="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto pb-2 px-1 no-scrollbar"
       role="tablist"
-      aria-label="تصنيفات المنتجات"
+      aria-label={dict.products.categoriesAria}
     >
       {tabs.map((cat) => {
         const isActive = activeCategory === cat.id;

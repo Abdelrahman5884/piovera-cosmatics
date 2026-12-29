@@ -12,6 +12,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { LUXURY_EASE } from '../../utils/formatters';
 
 const MAX_RECEIPT_SIZE_MB = 5;
@@ -27,13 +28,18 @@ export default function PaymentMethodBox({
   errors = {},
 }) {
   const { settings, addToast } = useStore();
+  const { lang, isRtl, dict } = useLanguage();
   const [copiedField, setCopiedField] = useState(null);
   const [uploadError, setUploadError] = useState('');
   const fileInputRef = useRef(null);
 
   const payment = settings.payment;
+  const vodafoneDisplayName =
+    lang === 'en' && /محفظة\s*بيوفيرا/.test(payment.vodafoneCashName || '')
+      ? 'PIOVERA — Official Wallet'
+      : payment.vodafoneCashName;
 
-  const handleCopy = async (value, label) => {
+  const handleCopy = async (value, key, label) => {
     try {
       await navigator.clipboard.writeText(value);
     } catch {
@@ -44,8 +50,8 @@ export default function PaymentMethodBox({
       document.execCommand('copy');
       document.body.removeChild(ta);
     }
-    setCopiedField(label);
-    addToast(`تم نسخ ${label} بنجاح`);
+    setCopiedField(key);
+    addToast(dict.payment.copiedToast(label));
     setTimeout(() => setCopiedField(null), 2000);
   };
 
@@ -55,12 +61,12 @@ export default function PaymentMethodBox({
     setUploadError('');
 
     if (!file.type.startsWith('image/')) {
-      setUploadError('يرجى رفع صورة صالحة لإيصال التحويل (PNG / JPG / WebP)');
+      setUploadError(dict.payment.invalidFileType);
       return;
     }
 
     if (file.size > MAX_RECEIPT_SIZE_MB * 1024 * 1024) {
-      setUploadError(`حجم الصورة يجب ألا يتجاوز ${MAX_RECEIPT_SIZE_MB} ميجابايت`);
+      setUploadError(dict.payment.fileTooLarge(MAX_RECEIPT_SIZE_MB));
       return;
     }
 
@@ -71,11 +77,15 @@ export default function PaymentMethodBox({
     reader.readAsDataURL(file);
   };
 
+  const inputAlignClass = isRtl ? 'text-right' : 'text-left';
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 text-start">
       <div className="flex items-center justify-between">
-        <h4 className="text-sm font-extrabold text-[#111111]">طريقة الدفع وتأكيد التحويل</h4>
-        <span className="text-[11px] font-semibold text-[#008BB8]">تأكيد يدوي سريع</span>
+        <h4 className="text-sm font-extrabold text-[#111111]">{dict.payment.heading}</h4>
+        <span className="text-[11px] font-semibold text-[#008BB8]">
+          {dict.payment.fastVerification}
+        </span>
       </div>
 
       {/* Method Selector Cards */}
@@ -84,14 +94,14 @@ export default function PaymentMethodBox({
           {
             id: 'instapay',
             title: 'InstaPay',
-            subtitle: 'تحويل لحظي إنستاباي',
+            subtitle: dict.payment.instapaySubtitle,
             icon: Landmark,
             accent: 'text-[#5E3B8C]',
           },
           {
             id: 'vodafone_cash',
             title: 'Vodafone Cash',
-            subtitle: 'محفظة فودافون كاش',
+            subtitle: dict.payment.vodafoneSubtitle,
             icon: Smartphone,
             accent: 'text-[#C81E1E]',
           },
@@ -103,7 +113,7 @@ export default function PaymentMethodBox({
               key={opt.id}
               type="button"
               onClick={() => onMethodChange(opt.id)}
-              className={`relative rounded-2xl border p-3.5 text-right transition-all ${
+              className={`relative rounded-2xl border p-3.5 text-start transition-all ${
                 active
                   ? 'border-[#00B2E3] bg-[#E6F7FC] ring-2 ring-[#00B2E3]/20'
                   : 'border-[#D4E6F0] bg-white hover:border-[#00B2E3]/50'
@@ -130,7 +140,7 @@ export default function PaymentMethodBox({
         })}
       </div>
 
-      {/* Dynamic Transfer Details with Smooth AnimatePresence */}
+      {/* Dynamic Transfer Details */}
       <AnimatePresence mode="wait">
         <motion.div
           key={method}
@@ -144,9 +154,11 @@ export default function PaymentMethodBox({
             {method === 'vodafone_cash' ? (
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-[#B8D4E6]">رقم محفظة Vodafone Cash</span>
+                  <span className="text-xs text-[#B8D4E6]">
+                    {dict.payment.vodafoneWalletLabel}
+                  </span>
                   <span className="text-[11px] font-semibold text-[#7CD8F5]">
-                    {payment.vodafoneCashName}
+                    {vodafoneDisplayName}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3 rounded-xl bg-white/8 px-3.5 py-2.5 border border-white/10">
@@ -159,11 +171,17 @@ export default function PaymentMethodBox({
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.94 }}
-                    onClick={() => handleCopy(payment.vodafoneCashNumber, 'رقم فودافون كاش')}
+                    onClick={() =>
+                      handleCopy(
+                        payment.vodafoneCashNumber,
+                        'vodafone',
+                        dict.payment.vodafoneCopyLabel
+                      )
+                    }
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#00B2E3] hover:bg-[#0094BF] px-3 py-1.5 text-xs font-bold text-white transition-colors shrink-0"
                   >
                     <AnimatePresence mode="wait" initial={false}>
-                      {copiedField === 'رقم فودافون كاش' ? (
+                      {copiedField === 'vodafone' ? (
                         <motion.span
                           key="copied"
                           initial={{ scale: 0.5, opacity: 0 }}
@@ -173,7 +191,7 @@ export default function PaymentMethodBox({
                           className="inline-flex items-center gap-1"
                         >
                           <Check className="w-3.5 h-3.5" />
-                          <span>تم النسخ</span>
+                          <span>{dict.payment.copied}</span>
                         </motion.span>
                       ) : (
                         <motion.span
@@ -184,7 +202,7 @@ export default function PaymentMethodBox({
                           className="inline-flex items-center gap-1"
                         >
                           <Copy className="w-3.5 h-3.5" />
-                          <span>نسخ الرقم</span>
+                          <span>{dict.payment.copyNumber}</span>
                         </motion.span>
                       )}
                     </AnimatePresence>
@@ -194,7 +212,9 @@ export default function PaymentMethodBox({
             ) : (
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-[#B8D4E6]">حساب InstaPay الرسمي</span>
+                  <span className="text-xs text-[#B8D4E6]">
+                    {dict.payment.instapayAccountLabel}
+                  </span>
                   <span className="text-[11px] font-semibold text-[#7CD8F5]">
                     {payment.instaPayName}
                   </span>
@@ -218,11 +238,17 @@ export default function PaymentMethodBox({
                   <motion.button
                     type="button"
                     whileTap={{ scale: 0.94 }}
-                    onClick={() => handleCopy(payment.instaPayHandle, 'حساب إنستاباي')}
+                    onClick={() =>
+                      handleCopy(
+                        payment.instaPayHandle,
+                        'instapay',
+                        dict.payment.instapayCopyLabel
+                      )
+                    }
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#00B2E3] hover:bg-[#0094BF] px-3 py-1.5 text-xs font-bold text-white transition-colors shrink-0"
                   >
                     <AnimatePresence mode="wait" initial={false}>
-                      {copiedField === 'حساب إنستاباي' ? (
+                      {copiedField === 'instapay' ? (
                         <motion.span
                           key="copied"
                           initial={{ scale: 0.5, opacity: 0 }}
@@ -232,7 +258,7 @@ export default function PaymentMethodBox({
                           className="inline-flex items-center gap-1"
                         >
                           <Check className="w-3.5 h-3.5" />
-                          <span>تم النسخ</span>
+                          <span>{dict.payment.copied}</span>
                         </motion.span>
                       ) : (
                         <motion.span
@@ -243,7 +269,7 @@ export default function PaymentMethodBox({
                           className="inline-flex items-center gap-1"
                         >
                           <Copy className="w-3.5 h-3.5" />
-                          <span>نسخ الرقم</span>
+                          <span>{dict.payment.copyNumber}</span>
                         </motion.span>
                       )}
                     </AnimatePresence>
@@ -258,7 +284,7 @@ export default function PaymentMethodBox({
                     className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#7CD8F5] hover:underline"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
-                    <span>فتح رابط التحويل المباشر على InstaPay</span>
+                    <span>{dict.payment.openInstapayLink}</span>
                   </a>
                 )}
               </div>
@@ -271,8 +297,8 @@ export default function PaymentMethodBox({
       <div>
         <label className="block text-xs font-bold text-[#111111] mb-1.5">
           {method === 'instapay'
-            ? 'حساب InstaPay أو الرقم المحوّل منه *'
-            : 'رقم المحفظة المحوّل منها (Vodafone Cash) *'}
+            ? dict.payment.senderLabelInstapay
+            : dict.payment.senderLabelVodafone}
         </label>
         <input
           type="text"
@@ -280,9 +306,9 @@ export default function PaymentMethodBox({
           value={senderIdentifier}
           onChange={(e) => onSenderChange(e.target.value)}
           placeholder={
-            method === 'instapay' ? 'name@instapay أو 010xxxxxxxx' : '010xxxxxxxx'
+            method === 'instapay' ? dict.payment.senderPlaceholderInstapay : '010xxxxxxxx'
           }
-          className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 ${
+          className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm ${inputAlignClass} focus:outline-none focus:ring-2 focus:ring-[#00B2E3]/40 ${
             errors.senderIdentifier ? 'border-[#C24141]' : 'border-[#C6DFEC]'
           }`}
         />
@@ -297,7 +323,7 @@ export default function PaymentMethodBox({
       {/* Payment Receipt Upload + Instant Preview */}
       <div>
         <label className="block text-xs font-bold text-[#111111] mb-1.5">
-          صورة إيصال التحويل (Screenshot) *
+          {dict.payment.receiptLabel}
         </label>
 
         <input
@@ -322,10 +348,10 @@ export default function PaymentMethodBox({
               <Upload className="w-5 h-5" />
             </div>
             <p className="mt-2.5 text-sm font-bold text-[#111111]">
-              اضغطي لرفع صورة إيصال التحويل
+              {dict.payment.uploadPrompt}
             </p>
             <p className="mt-1 text-xs text-[#64748B]">
-              PNG, JPG أو WebP — بحد أقصى {MAX_RECEIPT_SIZE_MB} ميجابايت
+              {dict.payment.uploadHint(MAX_RECEIPT_SIZE_MB)}
             </p>
           </button>
         ) : (
@@ -333,23 +359,25 @@ export default function PaymentMethodBox({
             <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#EEF7FB] border border-[#D8EAF3] shrink-0">
               <img
                 src={receiptImage}
-                alt="معاينة إيصال التحويل"
+                alt={dict.payment.receiptAlt}
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#3B593B]">
                 <ImageIcon className="w-4 h-4 shrink-0" />
-                <span>تم إرفاق الإيصال بنجاح</span>
+                <span>{dict.payment.receiptAttached}</span>
               </div>
-              <p className="mt-0.5 text-xs text-[#64748B] truncate">{receiptName || 'receipt.png'}</p>
+              <p className="mt-0.5 text-xs text-[#64748B] truncate">
+                {receiptName || 'receipt.png'}
+              </p>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#008BB8] hover:text-[#111111]"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span>استبدال الصورة</span>
+                <span>{dict.payment.replaceImage}</span>
               </button>
             </div>
           </div>

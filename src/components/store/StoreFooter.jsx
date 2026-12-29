@@ -7,12 +7,15 @@ import {
   Truck,
 } from 'lucide-react';
 import BrandLogo from '../common/BrandLogo';
+import { useLanguage } from '../../context/LanguageContext';
 
 const CONTACT_PHONE = '01020255375';
 const WHATSAPP_URL = 'https://wa.me/201020255375';
 const FACEBOOK_URL = 'https://www.facebook.com/share/1HCgLu9FEh/';
 
 export default function StoreFooter() {
+  const { dict } = useLanguage();
+
   return (
     <footer className="relative bg-[#0B1622] text-[#DCEAF2]">
       {/* Subtle Signature Cyan Top Accent */}
@@ -27,39 +30,40 @@ export default function StoreFooter() {
           <div className="md:col-span-5 space-y-4">
             <BrandLogo variant="light" size="md" animated={false} />
             <p className="text-sm text-[#9FB4C7] leading-relaxed max-w-sm">
-              مجموعة <span className="text-[#38C6F0] font-semibold">GO SMOOTH</span> بعطر المسك
-              الأبيض للعناية الفاخرة بالشعر — ترطيب عميق وإصلاح ولمعان طبيعي.
+              {dict.footer.brandDescBefore}{' '}
+              <span className="text-[#38C6F0] font-semibold">GO SMOOTH</span>{' '}
+              {dict.footer.brandDescAfter}
             </p>
             <p className="inline-flex items-center gap-2 text-xs text-[#9FB4C7]">
               <Truck className="w-3.5 h-3.5 text-[#38C6F0] shrink-0" />
-              <span>توصيل لجميع محافظات مصر خلال 1 – 4 أيام</span>
+              <span>{dict.footer.deliveryNote}</span>
             </p>
           </div>
 
           {/* Quick Links */}
           <div className="md:col-span-3">
             <h4 className="text-xs font-extrabold tracking-wider text-[#38C6F0] mb-4">
-              المتجر
+              {dict.footer.storeHeading}
             </h4>
             <ul className="space-y-2.5 text-sm text-[#C4D6E5]">
               <li>
                 <a href="/#products" className="hover:text-white transition-colors">
-                  منتجات GO SMOOTH
+                  {dict.footer.productsLink}
                 </a>
               </li>
               <li>
                 <a href="/#bundles" className="hover:text-white transition-colors">
-                  الباقات والعروض
+                  {dict.footer.bundlesLink}
                 </a>
               </li>
               <li>
                 <a href="/#reviews" className="hover:text-white transition-colors">
-                  آراء العميلات
+                  {dict.footer.reviewsLink}
                 </a>
               </li>
               <li>
                 <a href="/#faq" className="hover:text-white transition-colors">
-                  الأسئلة الشائعة
+                  {dict.footer.faqLink}
                 </a>
               </li>
               <li>
@@ -68,16 +72,16 @@ export default function StoreFooter() {
                   className="inline-flex items-center gap-1.5 text-white hover:text-[#38C6F0] transition-colors font-bold pt-0.5"
                 >
                   <PackageSearch className="w-3.5 h-3.5 text-[#38C6F0]" />
-                  <span>تتبع الطلبات</span>
+                  <span>{dict.footer.trackLink}</span>
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Clean Contact & Socials (No Email) */}
+          {/* Clean Contact & Socials */}
           <div className="md:col-span-4 space-y-4">
             <h4 className="text-xs font-extrabold tracking-wider text-[#38C6F0]">
-              تواصلي معنا
+              {dict.footer.contactHeading}
             </h4>
 
             <a
@@ -88,7 +92,7 @@ export default function StoreFooter() {
                 <span className="w-8 h-8 rounded-xl bg-[#00B2E3]/15 text-[#38C6F0] flex items-center justify-center">
                   <Phone className="w-4 h-4" />
                 </span>
-                <span>هاتف خدمة العملاء</span>
+                <span>{dict.footer.supportPhoneLabel}</span>
               </span>
               <span dir="ltr" className="text-sm font-extrabold text-white tracking-wide">
                 {CONTACT_PHONE}
@@ -100,22 +104,22 @@ export default function StoreFooter() {
                 href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="واتساب"
+                aria-label={dict.footer.whatsapp}
                 className="flex items-center justify-center gap-2 rounded-xl bg-white/[0.04] hover:bg-[#00B2E3]/15 border border-white/10 hover:border-[#38C6F0]/60 py-2.5 px-3 text-xs font-bold text-[#DCEAF2] hover:text-[#38C6F0] transition-all"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" />
-                <span>واتساب</span>
+                <span>{dict.footer.whatsapp}</span>
               </a>
 
               <a
                 href={FACEBOOK_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="فيسبوك"
+                aria-label={dict.footer.facebook}
                 className="flex items-center justify-center gap-2 rounded-xl bg-white/[0.04] hover:bg-[#00B2E3]/15 border border-white/10 hover:border-[#38C6F0]/60 py-2.5 px-3 text-xs font-bold text-[#DCEAF2] hover:text-[#38C6F0] transition-all"
               >
                 <Facebook className="w-4 h-4 shrink-0" />
-                <span>فيسبوك</span>
+                <span>{dict.footer.facebook}</span>
               </a>
             </div>
           </div>

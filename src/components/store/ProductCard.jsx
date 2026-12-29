@@ -10,15 +10,18 @@ import {
 import { ShoppingBag, Eye, Check } from 'lucide-react';
 import Badge from '../common/Badge';
 import Button from '../common/Button';
+import { useLanguage } from '../../context/LanguageContext';
 import { calcDiscountPercent, formatCurrency, LUXURY_EASE } from '../../utils/formatters';
 
 export default function ProductCard({
-  product,
+  product: rawProduct,
   categoryName,
   index = 0,
   onAddToCart,
   onOpenDetails,
 }) {
+  const { lang, dict, localizeProduct } = useLanguage();
+  const product = localizeProduct(rawProduct);
   const discount = calcDiscountPercent(product.price, product.oldPrice);
   const isOutOfStock = product.stock <= 0;
   const [justAdded, setJustAdded] = useState(false);
@@ -60,7 +63,7 @@ export default function ProductCard({
   const handleAddClick = () => {
     if (isOutOfStock) return;
     setJustAdded(true);
-    onAddToCart(product);
+    onAddToCart(rawProduct);
     setTimeout(() => setJustAdded(false), 1150);
   };
 
@@ -120,9 +123,9 @@ export default function ProductCard({
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1622]/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
           />
 
-          <div className="absolute top-3 left-3 z-10 pointer-events-none">
+          <div className="absolute top-3 end-3 z-10 pointer-events-none">
             {isOutOfStock ? (
-              <Badge tone="danger">نفدت الكمية</Badge>
+              <Badge tone="danger">{dict.products.outOfStock}</Badge>
             ) : (
               discount > 0 && (
                 <motion.div
@@ -140,17 +143,17 @@ export default function ProductCard({
           <div className="absolute inset-x-3.5 bottom-3.5 z-10 opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hidden sm:flex justify-center">
             <button
               type="button"
-              onClick={() => onOpenDetails(product)}
+              onClick={() => onOpenDetails(rawProduct)}
               className="bg-white/95 backdrop-blur-md w-full py-2.5 px-4 rounded-xl border border-[#DCEBF2] text-xs font-extrabold text-[#111111] flex items-center justify-center gap-2 hover:bg-white shadow-lg"
             >
               <Eye className="w-4 h-4 text-[#00B2E3]" />
-              <span>معاينة سريعة</span>
+              <span>{dict.products.quickView}</span>
             </button>
           </div>
         </div>
 
         {/* Clean Card Body */}
-        <div className="relative z-10 flex flex-col flex-1 p-2.5 sm:p-5">
+        <div className="relative z-10 flex flex-col flex-1 p-2.5 sm:p-5 text-start">
           <div className="flex items-center justify-between gap-1.5 text-[10px] sm:text-xs text-[#64748B]">
             <span className="font-bold text-[#008BB8] truncate">{categoryName || product.size}</span>
             <span className="font-semibold shrink-0">{product.size}</span>
@@ -166,11 +169,11 @@ export default function ProductCard({
 
           <div className="mt-auto pt-2.5 sm:mt-4 sm:pt-3.5 border-t border-[#EBF4F8] flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:gap-2.5">
             <span className="text-sm sm:text-xl font-extrabold text-[#111111]">
-              {formatCurrency(product.price)}
+              {formatCurrency(product.price, lang)}
             </span>
             {product.oldPrice && product.oldPrice > product.price && (
               <span className="text-[11px] sm:text-sm text-[#94A3B8] line-through">
-                {formatCurrency(product.oldPrice)}
+                {formatCurrency(product.oldPrice, lang)}
               </span>
             )}
           </div>
@@ -207,7 +210,7 @@ export default function ProductCard({
                       className="inline-flex items-center gap-1"
                     >
                       <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span>تمت</span>
+                      <span>{dict.products.addedShort}</span>
                     </motion.span>
                   ) : (
                     <motion.span
@@ -219,8 +222,12 @@ export default function ProductCard({
                       className="inline-flex items-center gap-1 sm:gap-1.5"
                     >
                       <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#38C6F0] shrink-0" />
-                      <span className="sm:hidden">{isOutOfStock ? 'نفدت' : 'أضيفي'}</span>
-                      <span className="hidden sm:inline">{isOutOfStock ? 'نفدت الكمية' : 'أضيفي للطلب'}</span>
+                      <span className="sm:hidden">
+                        {isOutOfStock ? dict.products.outOfStockShort : dict.products.addShort}
+                      </span>
+                      <span className="hidden sm:inline">
+                        {isOutOfStock ? dict.products.outOfStock : dict.products.addToOrder}
+                      </span>
                     </motion.span>
                   )}
                 </AnimatePresence>
@@ -230,12 +237,12 @@ export default function ProductCard({
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => onOpenDetails(product)}
-              aria-label="التفاصيل"
+              onClick={() => onOpenDetails(rawProduct)}
+              aria-label={dict.products.details}
               className="min-h-[36px] sm:min-h-[44px] px-2.5 sm:px-3.5 whitespace-nowrap shrink-0"
             >
               <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span className="hidden sm:inline">التفاصيل</span>
+              <span className="hidden sm:inline">{dict.products.details}</span>
             </Button>
           </div>
         </div>

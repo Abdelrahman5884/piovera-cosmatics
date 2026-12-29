@@ -18,16 +18,18 @@ import MobileCartBar from '../components/store/MobileCartBar';
 import ScrollReveal from '../components/common/ScrollReveal';
 import { useStore } from '../context/StoreContext';
 import { useCart } from '../context/CartContext';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function HomePage() {
   const { approvedProducts, visibleCategories, bundles } = useStore();
   const { addItem, addBundle, itemCount } = useCart();
+  const { dict, localizeCategory } = useLanguage();
 
   const [selectedProduct, setSelectedProduct] = useState(null);
 
   const categoryNameMap = useMemo(
-    () => new Map(visibleCategories.map((c) => [c.id, c.name])),
-    [visibleCategories]
+    () => new Map(visibleCategories.map((c) => [c.id, localizeCategory(c).name])),
+    [visibleCategories, localizeCategory]
   );
 
   const scrollToProducts = () => {
@@ -54,7 +56,7 @@ export default function HomePage() {
           onQuickInspect={(p) => setSelectedProduct(p)}
         />
 
-        {/* Restored Kinetic Floating Product Showcase Strip (Strict 3-Color Palette) */}
+        {/* Kinetic Floating Product Showcase Strip */}
         <ProductKineticShowcase
           products={approvedProducts}
           onSelectProduct={(p) => setSelectedProduct(p)}
@@ -67,14 +69,14 @@ export default function HomePage() {
         >
           <ScrollReveal>
             <h2 className="text-xl sm:text-3xl font-extrabold text-[#0F172A]">
-              المنتجات
+              {dict.products.sectionTitle}
             </h2>
           </ScrollReveal>
 
           {approvedProducts.length === 0 ? (
             <div className="mt-6 sm:mt-10 rounded-2xl border border-[#E2E8F0] bg-white p-8 sm:p-10 text-center">
               <p className="text-sm font-bold text-[#0F172A]">
-                لا توجد منتجات متاحة حالياً
+                {dict.products.empty}
               </p>
             </div>
           ) : (
