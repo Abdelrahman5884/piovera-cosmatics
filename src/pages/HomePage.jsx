@@ -21,7 +21,7 @@ import { useCart } from '../context/CartContext';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function HomePage() {
-  const { approvedProducts, visibleCategories, bundles } = useStore();
+  const { approvedProducts, visibleCategories, activeBundles, bundles } = useStore();
   const { addItem, addBundle, itemCount } = useCart();
   const { dict, localizeCategory } = useLanguage();
 
@@ -37,7 +37,7 @@ export default function HomePage() {
   };
 
   const handleOrderRoyalRoutine = () => {
-    const royal = bundles[0];
+    const royal = activeBundles[0] || bundles[0];
     if (royal) addBundle(royal);
   };
 

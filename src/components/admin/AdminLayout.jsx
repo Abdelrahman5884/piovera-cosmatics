@@ -6,6 +6,7 @@ import {
   ShoppingBag,
   Bell,
   Package,
+  Layers,
   FolderTree,
   Truck,
   Settings,
@@ -41,6 +42,7 @@ const NAV_GROUPS = [
     title: 'المتجر',
     items: [
       { id: 'products', label: 'المنتجات', subtitle: 'الأسعار والمخزون', icon: Package },
+      { id: 'bundles', label: 'الباقات والعروض', subtitle: 'تشكيل وإدارة العروض الخاصة', icon: Layers },
       { id: 'categories', label: 'التصنيفات', subtitle: 'أقسام المتجر', icon: FolderTree },
       { id: 'shipping', label: 'الشحن والخصم', subtitle: 'المحافظات والكوبونات', icon: Truck },
       { id: 'settings', label: 'الإعدادات', subtitle: 'الدفع والحساب والأمان', icon: Settings },

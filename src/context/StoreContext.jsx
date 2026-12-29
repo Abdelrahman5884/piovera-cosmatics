@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  SEED_BUNDLES,
   SEED_FAQS,
   SEED_REVIEWS,
 } from '../data/seedData';
@@ -10,6 +9,7 @@ import { IS_STOREFRONT_ONLY } from '../utils/appMode';
 import { storefrontService } from '../services/storefrontService';
 import { productService } from '../services/productService';
 import { categoryService } from '../services/categoryService';
+import { bundleService } from '../services/bundleService';
 import { orderService } from '../services/orderService';
 import { settingsService } from '../services/settingsService';
 import { couponService } from '../services/couponService';
@@ -27,7 +27,7 @@ const StoreContext = createContext(null);
 export function StoreProvider({ children }) {
   const [products, setProducts] = useState(() => productService.getAll());
   const [categories, setCategories] = useState(() => categoryService.getAll());
-  const [bundles, setBundles] = useState(() => SEED_BUNDLES);
+  const [bundles, setBundles] = useState(() => bundleService.getAll());
   const [reviews, setReviews] = useState(() => SEED_REVIEWS);
   const [faqs, setFaqs] = useState(() => SEED_FAQS);
   const [orders, setOrders] = useState(() => orderService.getAll());
@@ -115,6 +115,7 @@ export function StoreProvider({ children }) {
     if (!isApiEnabled()) {
       setProducts(productService.getAll());
       setCategories(categoryService.getAll());
+      setBundles(bundleService.getAll());
       setOrders(orderService.getAll());
       setSettings(settingsService.get());
       setCoupons(couponService.getAll());
@@ -129,6 +130,7 @@ export function StoreProvider({ children }) {
     const [
       adminProducts,
       adminCategories,
+      adminBundles,
       adminOrders,
       adminSettings,
       adminCoupons,
@@ -137,6 +139,7 @@ export function StoreProvider({ children }) {
     ] = await Promise.all([
       productService.fetchAdmin(),
       categoryService.fetchAdmin(),
+      bundleService.fetchAdmin().catch(() => bundleService.getAll()),
       orderService.fetchAdmin(),
       settingsService.fetchAdmin(),
       couponService.fetchAdmin(),
@@ -146,6 +149,7 @@ export function StoreProvider({ children }) {
 
     setProducts(adminProducts);
     setCategories(adminCategories);
+    setBundles(adminBundles);
     setOrders(adminOrders);
     setSettings(adminSettings);
     setCoupons(adminCoupons);
@@ -377,6 +381,62 @@ export function StoreProvider({ children }) {
         setCategories((prev) => prev.filter((c) => c.id !== id));
       } else {
         setCategories(categoryService.getAll());
+      }
+      await refreshLogs();
+    },
+    [refreshLogs]
+  );
+
+  // Bundles & Offers
+  const createBundle = useCallback(
+    async (data) => {
+      const item = await bundleService.create(data);
+      if (isApiEnabled()) {
+        setBundles((prev) =>
+          [item, ...prev.filter((b) => b.id !== item.id)].sort((a, b) => {
+            const hDiff = Number(Boolean(b.highlight)) - Number(Boolean(a.highlight));
+            if (hDiff !== 0) return hDiff;
+            return (Number(a.order) || 0) - (Number(b.order) || 0);
+          })
+        );
+      } else {
+        setBundles(bundleService.getAll());
+      }
+      await refreshLogs();
+      return item;
+    },
+    [refreshLogs]
+  );
+
+  const updateBundle = useCallback(
+    async (id, patch) => {
+      const item = await bundleService.update(id, patch);
+      if (isApiEnabled() && item) {
+        setBundles((prev) =>
+          prev
+            .map((b) => (b.id === id || b.id === item.id ? item : b))
+            .sort((a, b) => {
+              const hDiff = Number(Boolean(b.highlight)) - Number(Boolean(a.highlight));
+              if (hDiff !== 0) return hDiff;
+              return (Number(a.order) || 0) - (Number(b.order) || 0);
+            })
+        );
+      } else {
+        setBundles(bundleService.getAll());
+      }
+      await refreshLogs();
+      return item;
+    },
+    [refreshLogs]
+  );
+
+  const deleteBundle = useCallback(
+    async (id) => {
+      await bundleService.delete(id);
+      if (isApiEnabled()) {
+        setBundles((prev) => prev.filter((b) => b.id !== id));
+      } else {
+        setBundles(bundleService.getAll());
       }
       await refreshLogs();
     },
@@ -687,6 +747,11 @@ export function StoreProvider({ children }) {
     [categories]
   );
 
+  const activeBundles = useMemo(
+    () => bundles.filter((b) => b.isActive !== false),
+    [bundles]
+  );
+
   const value = useMemo(
     () => ({
       products,
@@ -694,6 +759,7 @@ export function StoreProvider({ children }) {
       categories,
       visibleCategories,
       bundles,
+      activeBundles,
       reviews,
       faqs,
       orders,
@@ -724,6 +790,9 @@ export function StoreProvider({ children }) {
       updateCategory,
       reorderCategories,
       deleteCategory,
+      createBundle,
+      updateBundle,
+      deleteBundle,
       createOrder,
       approveOrder,
       markOrderShipped,
@@ -751,6 +820,7 @@ export function StoreProvider({ children }) {
       categories,
       visibleCategories,
       bundles,
+      activeBundles,
       reviews,
       faqs,
       orders,
@@ -781,6 +851,9 @@ export function StoreProvider({ children }) {
       updateCategory,
       reorderCategories,
       deleteCategory,
+      createBundle,
+      updateBundle,
+      deleteBundle,
       createOrder,
       approveOrder,
       markOrderShipped,
