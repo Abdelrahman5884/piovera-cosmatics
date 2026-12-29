@@ -52,7 +52,7 @@ export default function HomePage() {
           products={approvedProducts}
           onExploreProducts={scrollToProducts}
           onOrderRoutine={handleOrderRoyalRoutine}
-          onQuickAdd={(p) => addItem(p, 1, true)}
+          onQuickAdd={(p) => addItem(p, 1, false)}
           onQuickInspect={(p) => setSelectedProduct(p)}
         />
 
@@ -90,7 +90,7 @@ export default function HomePage() {
                   product={product}
                   index={idx}
                   categoryName={categoryNameMap.get(product.categoryId)}
-                  onAddToCart={(p) => addItem(p, 1, true)}
+                  onAddToCart={(p) => addItem(p, 1, false)}
                   onOpenDetails={(p) => setSelectedProduct(p)}
                 />
               ))}
@@ -111,7 +111,7 @@ export default function HomePage() {
         product={selectedProduct}
         categoryName={selectedProduct ? categoryNameMap.get(selectedProduct.categoryId) : ''}
         onClose={() => setSelectedProduct(null)}
-        onAddToCart={(p, qty) => addItem(p, qty, true)}
+        onAddToCart={(p, qty) => addItem(p, qty, false)}
       />
 
       <CartDrawer />

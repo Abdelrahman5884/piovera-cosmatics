@@ -51,7 +51,7 @@ export function CartProvider({ children }) {
   }, []);
 
   const addItem = useCallback(
-    (product, qty = 1, openDrawerAfter = true) => {
+    (product, qty = 1, openDrawerAfter = false) => {
       if (product.stock !== undefined && product.stock <= 0) {
         addToast(dict.cart.outOfStockToast, 'error');
         return;
@@ -89,7 +89,7 @@ export function CartProvider({ children }) {
   );
 
   const addBundle = useCallback(
-    (bundle) => {
+    (bundle, openDrawerAfter = false) => {
       setItems((prev) => {
         const existing = prev.find((i) => i.id === bundle.id);
         if (existing) {
@@ -113,8 +113,10 @@ export function CartProvider({ children }) {
       });
       const displayBundle = localizeBundle(bundle);
       addToast(dict.cart.addedBundleToast(displayBundle.name));
-      setDrawerView('cart');
-      setIsOpen(true);
+      if (openDrawerAfter) {
+        setDrawerView('cart');
+        setIsOpen(true);
+      }
     },
     [addToast, dict, localizeBundle]
   );
