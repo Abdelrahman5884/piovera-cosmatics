@@ -79,21 +79,21 @@ export default function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: isRtl ? '-100%' : '100%' }}
             transition={{ duration: 0.36, ease: LUXURY_EASE }}
-            className="relative z-10 w-full max-w-lg bg-[#F6FAFD] h-full shadow-2xl border-s border-[#E2E8F0] flex flex-col"
+            className="relative z-10 w-full max-w-lg bg-[#F6FAFD] h-full h-[100dvh] shadow-2xl border-s border-[#E2E8F0] flex flex-col"
           >
             {/* Header */}
-            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#E2E8F0] bg-white">
-              <div className="flex items-center gap-2.5 text-start">
+            <div className="flex items-center justify-between gap-2.5 px-4 py-3.5 sm:px-5 sm:py-4 border-b border-[#E2E8F0] bg-white shrink-0">
+              <div className="flex items-center gap-2.5 text-start min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-[#121212] text-[#38C6F0] flex items-center justify-center shrink-0">
                   <ShoppingBag className="w-4 h-4" />
                 </div>
-                <div>
-                  <h3 className="text-base font-extrabold text-[#0F172A]">
+                <div className="min-w-0">
+                  <h3 className="text-[15px] sm:text-base font-extrabold text-[#0F172A] truncate">
                     {drawerView === 'cart' && dict.cart.titleCart}
                     {drawerView === 'checkout' && dict.cart.titleCheckout}
                     {drawerView === 'confirmation' && dict.cart.titleConfirmation}
                   </h3>
-                  <p className="text-[11px] text-[#64748B]">{dict.cart.subtitle}</p>
+                  <p className="text-[11px] text-[#64748B] truncate">{dict.cart.subtitle}</p>
                 </div>
               </div>
 
@@ -101,14 +101,14 @@ export default function CartDrawer() {
                 type="button"
                 onClick={closeCart}
                 aria-label={dict.cart.closeAria}
-                className="rounded-full p-2 text-[#64748B] hover:bg-[#D8EAF3] hover:text-[#111111] transition-colors"
+                className="rounded-full p-2 text-[#64748B] hover:bg-[#D8EAF3] hover:text-[#111111] transition-colors shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto px-5 py-5">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-3.5 py-4 sm:px-5 sm:py-5">
               <AnimatePresence mode="wait">
                 {drawerView === 'cart' && (
                   <motion.div
@@ -355,7 +355,7 @@ export default function CartDrawer() {
 
             {/* Footer for Cart View */}
             {drawerView === 'cart' && items.length > 0 && (
-              <div className="border-t border-[#D8EAF3] bg-white px-5 py-4 space-y-3 text-start">
+              <div className="border-t border-[#D8EAF3] bg-white px-4 sm:px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4 space-y-3 text-start shrink-0">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-[#64748B]">
                     {dict.cart.subtotal}

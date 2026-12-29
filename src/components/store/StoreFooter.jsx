@@ -3,6 +3,7 @@ import {
   Phone,
   PackageSearch,
   Facebook,
+  Instagram,
   MessageCircle,
   Truck,
 } from 'lucide-react';
@@ -12,6 +13,7 @@ import { useLanguage } from '../../context/LanguageContext';
 const CONTACT_PHONE = '01020255375';
 const WHATSAPP_URL = 'https://wa.me/201020255375';
 const FACEBOOK_URL = 'https://www.facebook.com/share/1HCgLu9FEh/';
+const INSTAGRAM_URL = 'https://www.instagram.com/pioverapharma.eg?bqrl=ODNnZHloOWw3ZjI5';
 
 export default function StoreFooter() {
   const { dict } = useLanguage();
@@ -99,16 +101,16 @@ export default function StoreFooter() {
               </span>
             </a>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-3 gap-2">
               <a
                 href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={dict.footer.whatsapp}
-                className="flex items-center justify-center gap-2 rounded-xl bg-white/[0.04] hover:bg-[#00B2E3]/15 border border-white/10 hover:border-[#38C6F0]/60 py-2.5 px-3 text-xs font-bold text-[#DCEAF2] hover:text-[#38C6F0] transition-all"
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-white/[0.04] hover:bg-[#00B2E3]/15 border border-white/10 hover:border-[#38C6F0]/60 py-2.5 px-2.5 text-xs font-bold text-[#DCEAF2] hover:text-[#38C6F0] transition-all"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" />
-                <span>{dict.footer.whatsapp}</span>
+                <span className="truncate">{dict.footer.whatsapp}</span>
               </a>
 
               <a
@@ -116,10 +118,21 @@ export default function StoreFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={dict.footer.facebook}
-                className="flex items-center justify-center gap-2 rounded-xl bg-white/[0.04] hover:bg-[#00B2E3]/15 border border-white/10 hover:border-[#38C6F0]/60 py-2.5 px-3 text-xs font-bold text-[#DCEAF2] hover:text-[#38C6F0] transition-all"
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-white/[0.04] hover:bg-[#00B2E3]/15 border border-white/10 hover:border-[#38C6F0]/60 py-2.5 px-2.5 text-xs font-bold text-[#DCEAF2] hover:text-[#38C6F0] transition-all"
               >
                 <Facebook className="w-4 h-4 shrink-0" />
-                <span>{dict.footer.facebook}</span>
+                <span className="truncate">{dict.footer.facebook}</span>
+              </a>
+
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={dict.footer.instagram}
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-white/[0.04] hover:bg-[#00B2E3]/15 border border-white/10 hover:border-[#38C6F0]/60 py-2.5 px-2.5 text-xs font-bold text-[#DCEAF2] hover:text-[#38C6F0] transition-all"
+              >
+                <Instagram className="w-4 h-4 shrink-0" />
+                <span className="truncate">{dict.footer.instagram}</span>
               </a>
             </div>
           </div>
