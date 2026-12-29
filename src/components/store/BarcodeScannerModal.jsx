@@ -381,8 +381,12 @@ export default function BarcodeScannerModal({
         {/* USB BARCODE SCANNER / QUICK MANUAL CODE MODE */}
         {mode === 'manual' && (
           <form onSubmit={handleManualSubmit} className="space-y-3.5 text-start">
-            <label className="block text-xs font-bold text-[#0B1622]">{s.manualLabel}</label>
+            <label htmlFor="barcode-manual-input" className="block text-xs font-bold text-[#0B1622]">
+              {s.manualLabel}
+            </label>
             <input
+              id="barcode-manual-input"
+              name="barcodeCode"
               ref={manualInputRef}
               type="text"
               dir="ltr"

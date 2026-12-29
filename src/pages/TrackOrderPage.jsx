@@ -424,6 +424,9 @@ export default function TrackOrderPage() {
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 text-[#38C6F0] absolute start-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
+                    id="track-order-search"
+                    name="orderQuery"
+                    aria-label={tr.searchPlaceholder}
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}

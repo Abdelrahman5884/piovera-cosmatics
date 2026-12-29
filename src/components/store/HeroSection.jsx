@@ -539,7 +539,7 @@ export default function HeroSection({
                 >
                   <div className="flex items-baseline justify-between gap-2">
                     <div className="min-w-0">
-                      <h2 className="text-[15px] sm:text-lg lg:text-xl font-extrabold text-[#141619] leading-snug truncate">
+                      <h2 className="text-[15px] sm:text-lg lg:text-xl font-extrabold text-[#141619] leading-snug truncate lg:whitespace-normal">
                         {activeProduct?.name || activeItem.title}
                       </h2>
                       <span className="lg:hidden inline-block text-[10.5px] font-bold text-[#008BB8] mt-0.5">
