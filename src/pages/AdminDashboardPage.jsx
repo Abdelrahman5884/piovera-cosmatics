@@ -13,6 +13,7 @@ import ShippingAndCoupons from '../components/admin/ShippingAndCoupons';
 import SettingsPage from '../components/admin/SettingsPage';
 import ActivityLog from '../components/admin/ActivityLog';
 import NotificationsPage from '../components/admin/NotificationsPage';
+import OrderAlarmOverlay from '../components/admin/OrderAlarmOverlay';
 import { useStore } from '../context/StoreContext';
 import { IS_ADMIN_ONLY } from '../utils/appMode';
 
@@ -24,6 +25,9 @@ export default function AdminDashboardPage() {
     refreshAdminData,
     orders,
     unreadNotificationsCount,
+    activeOrderAlarm,
+    stopOrderAlarm,
+    unmuteOrderAlarm,
     approveOrder,
     markOrderShipped,
     confirmOrderDelivery,
@@ -62,6 +66,16 @@ export default function AdminDashboardPage() {
   );
 
   useEffect(() => {
+    const orderParam = searchParams.get('order') || '';
+    const ackParam = searchParams.get('ack');
+    if (ackParam === '1') {
+      stopOrderAlarm({ markRead: true, orderCode: orderParam });
+      searchParams.delete('ack');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams, stopOrderAlarm]);
+
+  useEffect(() => {
     if (!pendingOpenOrderCode || orders.length === 0) return;
     const match = orders.find(
       (o) => String(o.orderCode).toLowerCase() === String(pendingOpenOrderCode).toLowerCase()
@@ -69,13 +83,14 @@ export default function AdminDashboardPage() {
     if (match) {
       setActiveTab('orders');
       setReviewingOrderId(match.id);
+      stopOrderAlarm({ markRead: true, orderCode: match.orderCode });
       setPendingOpenOrderCode('');
       if (searchParams.has('order')) {
         searchParams.delete('order');
         setSearchParams(searchParams, { replace: true });
       }
     }
-  }, [pendingOpenOrderCode, orders, searchParams, setSearchParams]);
+  }, [pendingOpenOrderCode, orders, searchParams, setSearchParams, stopOrderAlarm]);
 
   useEffect(() => {
     const onOpenOrderEvent = (e) => {
@@ -129,7 +144,12 @@ export default function AdminDashboardPage() {
 
       {activeTab === 'orders' && (
         <OrdersTable
-          onReviewOrder={(order) => setReviewingOrderId(order.id)}
+          onReviewOrder={(order) => {
+            if (order?.orderCode) {
+              stopOrderAlarm({ markRead: true, orderCode: order.orderCode });
+            }
+            setReviewingOrderId(order.id);
+          }}
           onOpenInvoice={(order) => setInvoiceOrderId(order.id)}
         />
       )}
@@ -186,6 +206,23 @@ export default function AdminDashboardPage() {
       <OrderInvoiceModal
         order={invoiceOrder}
         onClose={() => setInvoiceOrderId(null)}
+      />
+      <OrderAlarmOverlay
+        alarm={activeOrderAlarm}
+        onRespondOrder={(item) => {
+          stopOrderAlarm({
+            markRead: true,
+            orderCode: item?.orderCode || '',
+            id: item?.id || '',
+          });
+          if (item?.orderCode) {
+            openOrderByCode(item.orderCode);
+          }
+        }}
+        onSilence={() => {
+          stopOrderAlarm({ markRead: true });
+        }}
+        onUnmuteAudio={unmuteOrderAlarm}
       />
     </AdminLayout>
   );

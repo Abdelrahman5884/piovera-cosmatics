@@ -5,6 +5,7 @@ import {
   Wallet,
   ShoppingBag,
   Bell,
+  BellRing,
   Package,
   Layers,
   FolderTree,
@@ -20,9 +21,13 @@ import {
   PanelRightOpen,
   Sun,
   Moon,
+  Smartphone,
 } from 'lucide-react';
 import BrandLogo from '../common/BrandLogo';
 import NotificationsMenu from './NotificationsMenu';
+import { useStore } from '../../context/StoreContext';
+import { isIosDevice, isStandalonePwa } from '../../services/notificationService';
+import { playOrderAlertSound, unlockAlertAudio } from '../../utils/notificationSound';
 import { IS_ADMIN_ONLY, STOREFRONT_URL } from '../../utils/appMode';
 import { LUXURY_EASE } from '../../utils/formatters';
 
@@ -352,6 +357,34 @@ export default function AdminLayout({
     }
   });
   const [floatingTip, setFloatingTip] = useState(null);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [enablingPushBanner, setEnablingPushBanner] = useState(false);
+  const {
+    devicePushStatus,
+    enableDevicePushNotifications,
+    addToast,
+  } = useStore();
+
+  const needsIosInstall = isIosDevice() && !isStandalonePwa();
+  const showPushSetupBanner =
+    !bannerDismissed &&
+    devicePushStatus?.supported &&
+    !devicePushStatus?.checking &&
+    (!devicePushStatus?.subscribed || devicePushStatus?.permission !== 'granted');
+
+  const handleEnablePushFromBanner = async () => {
+    unlockAlertAudio();
+    setEnablingPushBanner(true);
+    try {
+      await enableDevicePushNotifications();
+      playOrderAlertSound('order_approved', { force: true });
+      addToast('تم تفعيل إشعارات الجهاز وإنذار الطلبات (60 ثانية) بنجاح');
+    } catch (err) {
+      addToast(err?.message || 'تعذر تفعيل إشعارات الجهاز', 'error');
+    } finally {
+      setEnablingPushBanner(false);
+    }
+  };
 
   const currentTabMeta =
     ALL_NAV_ITEMS.find((i) => i.id === activeTab) || ALL_NAV_ITEMS[0];
@@ -572,6 +605,55 @@ export default function AdminLayout({
 
         {/* Main Content Area */}
         <main className="admin-surface flex-1 min-w-0 pt-[80px] lg:pt-[96px] px-3 sm:px-6 lg:px-8 pb-28 lg:pb-10 max-w-7xl w-full mx-auto">
+          {showPushSetupBanner && (
+            <div className="mb-4 rounded-2xl bg-gradient-to-l from-[#E6F7FC] via-[#F2FBFE] to-white dark:from-[#0E273B] dark:via-[#102436] dark:to-[#0D1C2B] border border-[#9ADDF2] dark:border-[#1E4566] px-3.5 py-3 sm:px-4 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+              <div className="flex items-start sm:items-center gap-3 min-w-0">
+                <span className="w-10 h-10 rounded-xl bg-[#00B2E3] text-white flex items-center justify-center shrink-0 shadow-xs">
+                  <BellRing className="w-5 h-5" />
+                </span>
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-xs sm:text-sm font-extrabold text-[#0B1622] dark:text-[#F2F9FD]">
+                    فعّل إشعارات الجهاز وإنذار الطلبات (لمدة دقيقة)
+                  </p>
+                  {devicePushStatus.permission === 'denied' ? (
+                    <p className="text-[11px] sm:text-xs font-semibold text-[#BE123C] dark:text-[#FDA4AF]">
+                      الإشعارات محظورة على هذا الجهاز — اسمح بإشعارات التطبيق من إعدادات الجهاز أو المتصفح ثم أعد المحاولة.
+                    </p>
+                  ) : needsIosInstall ? (
+                    <p className="text-[11px] sm:text-xs text-[#475569] dark:text-[#B5CBE0] flex items-center gap-1">
+                      <Smartphone className="w-3.5 h-3.5 text-[#00B2E3] shrink-0" />
+                      <span>على iPhone: افتح التطبيق من الشاشة الرئيسية (Add to Home Screen) ثم اضغط تفعيل.</span>
+                    </p>
+                  ) : (
+                    <p className="text-[11px] sm:text-xs text-[#475569] dark:text-[#B5CBE0]">
+                      لتظهر التنبيهات خارج التطبيق مع إشعارات جهازك، ويرن إنذار مستمر لمدة دقيقة فور وصول أي طلب حتى ترد.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                {devicePushStatus.permission !== 'denied' && (
+                  <button
+                    type="button"
+                    disabled={enablingPushBanner}
+                    onClick={handleEnablePushFromBanner}
+                    className="rounded-xl bg-gradient-to-l from-[#00B2E3] to-[#008BB8] hover:from-[#009FC9] hover:to-[#007CA3] text-white px-4 py-2 text-xs font-extrabold shadow-xs transition-all disabled:opacity-60"
+                  >
+                    {enablingPushBanner ? 'جاري التفعيل...' : 'تفعيل الآن'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setBannerDismissed(true)}
+                  aria-label="إخفاء التنبيه"
+                  className="w-8 h-8 rounded-lg text-[#64748B] dark:text-[#86A3BC] hover:bg-white/70 dark:hover:bg-[#173049] flex items-center justify-center transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
           {children}
         </main>
       </div>

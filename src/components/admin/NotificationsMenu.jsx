@@ -15,7 +15,6 @@ import {
 import { useStore } from '../../context/StoreContext';
 import {
   isIosDevice,
-  isPushSupported,
   isStandalonePwa,
   notificationService,
 } from '../../services/notificationService';
@@ -60,7 +59,12 @@ export default function NotificationsMenu({ onOpenOrder, onOpenAllNotifications 
   const {
     notifications,
     unreadNotificationsCount,
-    vapidPublicKey,
+    subscribedPushDevices,
+    devicePushStatus,
+    refreshDevicePushStatus,
+    enableDevicePushNotifications,
+    disableDevicePushNotifications,
+    triggerTestOrderAlarm,
     markNotificationRead,
     markAllNotificationsRead,
     deleteNotification,
@@ -69,20 +73,16 @@ export default function NotificationsMenu({ onOpenOrder, onOpenAllNotifications 
 
   const [open, setOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(() => isAlertSoundEnabled());
-  const [pushStatus, setPushStatus] = useState({
-    supported: isPushSupported(),
-    permission: typeof Notification !== 'undefined' ? Notification.permission : 'default',
-    subscribed: false,
-  });
   const [pushBusy, setPushBusy] = useState(false);
   const [testingPush, setTestingPush] = useState(false);
+  const [testingAlarm, setTestingAlarm] = useState(false);
 
   const containerRef = useRef(null);
   const needsIosInstall = isIosDevice() && !isStandalonePwa();
 
   useEffect(() => {
-    notificationService.getDevicePushStatus().then(setPushStatus).catch(() => {});
-  }, [open]);
+    refreshDevicePushStatus().catch(() => {});
+  }, [open, refreshDevicePushStatus]);
 
   useEffect(() => {
     if (!open) return;
@@ -130,13 +130,11 @@ export default function NotificationsMenu({ onOpenOrder, onOpenAllNotifications 
     unlockAlertAudio();
     setPushBusy(true);
     try {
-      await notificationService.enableDevicePush(vapidPublicKey);
-      const status = await notificationService.getDevicePushStatus();
-      setPushStatus({ ...status, subscribed: true });
+      await enableDevicePushNotifications();
       playOrderAlertSound('order_approved', { force: true });
-      addToast('تم تفعيل إشعارات الهاتف بنجاح');
+      addToast('تم تفعيل إشعارات الجهاز وإنذار الطلبات بنجاح');
     } catch (err) {
-      addToast(err?.message || 'تعذر تفعيل إشعارات الهاتف', 'error');
+      addToast(err?.message || 'تعذر تفعيل إشعارات الجهاز', 'error');
     } finally {
       setPushBusy(false);
     }
@@ -145,9 +143,7 @@ export default function NotificationsMenu({ onOpenOrder, onOpenAllNotifications 
   const handleDisablePush = async () => {
     setPushBusy(true);
     try {
-      await notificationService.disableDevicePush();
-      const status = await notificationService.getDevicePushStatus();
-      setPushStatus({ ...status, subscribed: false });
+      await disableDevicePushNotifications();
       addToast('تم إيقاف إشعارات هذا الجهاز', 'info');
     } finally {
       setPushBusy(false);
@@ -158,13 +154,26 @@ export default function NotificationsMenu({ onOpenOrder, onOpenAllNotifications 
     unlockAlertAudio();
     setTestingPush(true);
     try {
-      playOrderAlertSound('new_order', { force: true });
-      await notificationService.sendTestAlert();
-      addToast('تم إرسال إشعار تجريبي');
+      playOrderAlertSound('order_approved', { force: true });
+      await notificationService.sendTestAlert({ mode: 'normal' });
+      addToast('تم إرسال إشعار تجريبي إلى إشعارات الجهاز');
     } catch (err) {
       addToast(err?.message || 'تعذر إرسال الإشعار التجريبي', 'error');
     } finally {
       setTestingPush(false);
+    }
+  };
+
+  const handleTestAlarm = async () => {
+    unlockAlertAudio();
+    setTestingAlarm(true);
+    setOpen(false);
+    try {
+      await triggerTestOrderAlarm();
+    } catch (err) {
+      addToast(err?.message || 'تعذر تشغيل الإنذار التجريبي', 'error');
+    } finally {
+      setTestingAlarm(false);
     }
   };
 
@@ -250,44 +259,34 @@ export default function NotificationsMenu({ onOpenOrder, onOpenAllNotifications 
           </div>
 
           {/* Phone Background Push Bar */}
-          <div className="px-4 py-2.5 bg-[#F6FAFD] dark:bg-[#112336] border-b border-[#DCEBF2] dark:border-[#1E3852] space-y-1.5">
+          <div className="px-4 py-2.5 bg-[#F6FAFD] dark:bg-[#112336] border-b border-[#DCEBF2] dark:border-[#1E3852] space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span
                   className={`w-2 h-2 rounded-full shrink-0 ${
-                    pushStatus.subscribed ? 'bg-[#00B2E3]' : 'bg-[#94A3B8]'
+                    devicePushStatus.subscribed ? 'bg-[#00B2E3]' : 'bg-[#94A3B8]'
                   }`}
                 />
                 <span className="text-xs font-bold text-[#334155] dark:text-[#C5D8E8] truncate">
-                  {pushStatus.subscribed
-                    ? 'إشعارات الهاتف مفعّلة'
-                    : 'تفعيل رنة الإشعارات على الهاتف'}
+                  {devicePushStatus.subscribed
+                    ? `إشعارات الجهاز مفعّلة${subscribedPushDevices > 0 ? ` (${subscribedPushDevices})` : ''}`
+                    : 'تفعيل إشعارات الجهاز وإنذار الطلبات'}
                 </span>
               </div>
 
-              {pushStatus.subscribed ? (
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    disabled={testingPush}
-                    onClick={handleTestPush}
-                    className="rounded-lg bg-white dark:bg-[#162C42] border border-[#CBE8F5] dark:border-[#23415D] px-2.5 py-1 text-[11px] font-bold text-[#008BB8] dark:text-[#38C6F0] hover:bg-[#E6F7FC] dark:hover:bg-[#1C3854] transition-colors disabled:opacity-50"
-                  >
-                    {testingPush ? '...' : 'تجربة'}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={pushBusy}
-                    onClick={handleDisablePush}
-                    className="rounded-lg px-2 py-1 text-[11px] font-bold text-[#64748B] dark:text-[#8BA6BF] hover:text-[#BE123C] dark:hover:text-[#FDA4AF] transition-colors"
-                  >
-                    إيقاف
-                  </button>
-                </div>
+              {devicePushStatus.subscribed ? (
+                <button
+                  type="button"
+                  disabled={pushBusy}
+                  onClick={handleDisablePush}
+                  className="shrink-0 rounded-lg px-2 py-1 text-[11px] font-bold text-[#64748B] dark:text-[#8BA6BF] hover:text-[#BE123C] dark:hover:text-[#FDA4AF] transition-colors"
+                >
+                  إيقاف
+                </button>
               ) : (
                 <button
                   type="button"
-                  disabled={pushBusy || !pushStatus.supported}
+                  disabled={pushBusy || !devicePushStatus.supported}
                   onClick={handleEnablePush}
                   className="shrink-0 rounded-lg bg-[#00B2E3] hover:bg-[#008BB8] text-white px-3 py-1 text-[11px] font-extrabold transition-colors disabled:opacity-50"
                 >
@@ -296,16 +295,37 @@ export default function NotificationsMenu({ onOpenOrder, onOpenAllNotifications 
               )}
             </div>
 
-            {needsIosInstall && !pushStatus.subscribed && (
+            {devicePushStatus.subscribed && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={testingPush}
+                  onClick={handleTestPush}
+                  className="flex-1 rounded-lg bg-white dark:bg-[#162C42] border border-[#CBE8F5] dark:border-[#23415D] px-2.5 py-1.5 text-[11px] font-bold text-[#008BB8] dark:text-[#38C6F0] hover:bg-[#E6F7FC] dark:hover:bg-[#1C3854] transition-colors disabled:opacity-50"
+                >
+                  {testingPush ? '...' : 'تجربة إشعار'}
+                </button>
+                <button
+                  type="button"
+                  disabled={testingAlarm}
+                  onClick={handleTestAlarm}
+                  className="flex-1 rounded-lg bg-[#E6F7FC] dark:bg-[#00B2E3]/20 border border-[#9ADDF2] dark:border-[#00B2E3]/40 px-2.5 py-1.5 text-[11px] font-extrabold text-[#007CA3] dark:text-[#38C6F0] hover:bg-[#D4F1FA] dark:hover:bg-[#00B2E3]/30 transition-colors disabled:opacity-50"
+                >
+                  {testingAlarm ? '...' : 'تجربة الإنذار (دقيقة)'}
+                </button>
+              </div>
+            )}
+
+            {needsIosInstall && !devicePushStatus.subscribed && (
               <p className="text-[11px] text-[#64748B] dark:text-[#8BA6BF] flex items-center gap-1.5">
                 <Smartphone className="w-3.5 h-3.5 text-[#00B2E3] shrink-0" />
-                <span>على iPhone: أضف الموقع للشاشة الرئيسية لتفعيل إشعارات الخلفية</span>
+                <span>على iPhone: افتح التطبيق من الشاشة الرئيسية لتفعيل إشعارات الخلفية</span>
               </p>
             )}
 
-            {pushStatus.permission === 'denied' && (
+            {devicePushStatus.permission === 'denied' && (
               <p className="text-[11px] text-[#BE123C] dark:text-[#FDA4AF]">
-                الإشعارات محظورة من المتصفح — اسمح بها من إعدادات الموقع.
+                الإشعارات محظورة من الجهاز — اسمح بها من إعدادات التطبيق أو المتصفح.
               </p>
             )}
           </div>

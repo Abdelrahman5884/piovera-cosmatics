@@ -15,12 +15,20 @@ function urlBase64ToUint8Array(base64String) {
   return outputArray;
 }
 
+function uint8ArraysEqual(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
 function detectDeviceLabel() {
   if (typeof navigator === 'undefined') return 'جهاز الإدارة';
   const ua = navigator.userAgent || '';
-  if (/iPhone/i.test(ua)) return 'iPhone';
-  if (/iPad/i.test(ua)) return 'iPad';
-  if (/Android/i.test(ua)) return 'هاتف Android';
+  if (/iPhone/i.test(ua)) return 'iPhone (تطبيق الإدارة)';
+  if (/iPad/i.test(ua)) return 'iPad (تطبيق الإدارة)';
+  if (/Android/i.test(ua)) return 'هاتف Android (تطبيق الإدارة)';
   if (/Windows/i.test(ua)) return 'كمبيوتر Windows';
   if (/Macintosh/i.test(ua)) return 'Mac';
   return 'متصفح الإدارة';
@@ -50,7 +58,11 @@ export function isPushSupported() {
 export async function registerPushServiceWorker() {
   if (!('serviceWorker' in navigator)) return null;
   try {
-    const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    const registration = await navigator.serviceWorker.register('/sw.js', {
+      scope: '/',
+      updateViaCache: 'none',
+    });
+    registration.update().catch(() => {});
     await navigator.serviceWorker.ready;
     return registration;
   } catch {
@@ -58,49 +70,188 @@ export async function registerPushServiceWorker() {
   }
 }
 
-export async function showSystemNotification({ title, body, orderCode = '', tag = '', type = 'new_order' }) {
+export async function postMessageToServiceWorker(message) {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return false;
+  try {
+    const reg =
+      (await navigator.serviceWorker.getRegistration('/')) ||
+      (await navigator.serviceWorker.ready);
+    const worker = navigator.serviceWorker.controller || reg?.active || reg?.waiting;
+    if (worker) {
+      worker.postMessage(message);
+      return true;
+    }
+  } catch {
+    // Ignore SW messaging failures
+  }
+  return false;
+}
+
+export async function stopServiceWorkerAlarm({ id = '', orderCode = '', tag = '', all = false } = {}) {
+  return postMessageToServiceWorker({
+    type: 'PIOVERA_STOP_ALARM',
+    id,
+    orderCode,
+    tag,
+    all,
+  });
+}
+
+export function updateAppBadge(unreadCount) {
+  const safeCount = Math.max(0, Number(unreadCount) || 0);
+  try {
+    if (typeof navigator !== 'undefined') {
+      if (safeCount > 0 && typeof navigator.setAppBadge === 'function') {
+        navigator.setAppBadge(safeCount).catch(() => {});
+      } else if (safeCount === 0 && typeof navigator.clearAppBadge === 'function') {
+        navigator.clearAppBadge().catch(() => {});
+      }
+    }
+  } catch {
+    // Ignore unsupported badge API
+  }
+  postMessageToServiceWorker({ type: 'PIOVERA_SET_BADGE', count: safeCount }).catch(() => {});
+}
+
+export async function showSystemNotification({
+  id = '',
+  title,
+  body,
+  orderCode = '',
+  tag = '',
+  type = 'new_order',
+  isAlarm = false,
+  alarmDurationSec = 60,
+}) {
   if (!isPushSupported() || Notification.permission !== 'granted') return false;
 
-  const options = {
+  const alarm = Boolean(isAlarm || type === 'new_order' || type === 'test_alarm');
+  const resolvedTag = tag || (id ? `piovera-ntf-${id}` : `piovera-${orderCode || Date.now()}`);
+  const targetUrl = IS_ADMIN_ONLY
+    ? orderCode
+      ? `/?order=${encodeURIComponent(orderCode)}`
+      : '/'
+    : orderCode
+      ? `/admin?order=${encodeURIComponent(orderCode)}`
+      : '/admin';
+
+  const swOptions = {
     body,
-    icon: '/images/piovera-favicon.png',
-    badge: '/images/piovera-favicon.png',
-    tag: tag || `piovera-${orderCode || Date.now()}`,
+    icon: '/images/piovera-icon-192.png',
+    badge: '/images/piovera-icon-192.png',
+    tag: resolvedTag,
     renotify: true,
     requireInteraction: true,
     silent: false,
-    vibrate: [240, 100, 240, 100, 360],
+    vibrate: alarm ? [550, 180, 550, 180, 750, 220, 550, 180, 750] : [240, 100, 240],
     dir: 'rtl',
     lang: 'ar',
+    timestamp: Date.now(),
+    actions: alarm
+      ? [
+          { action: 'open', title: 'عرض الطلب والرد' },
+          { action: 'acknowledge', title: 'إيقاف التنبيه' },
+        ]
+      : [{ action: 'open', title: 'فتح لوحة التحكم' }],
     data: {
-      url: IS_ADMIN_ONLY
-        ? orderCode
-          ? `/?order=${encodeURIComponent(orderCode)}`
-          : '/'
-        : orderCode
-          ? `/admin?order=${encodeURIComponent(orderCode)}`
-          : '/admin',
+      url: targetUrl,
       orderCode,
       type,
+      id,
+      tag: resolvedTag,
+      isAlarm: alarm,
+      alarmDurationSec: alarm ? alarmDurationSec : 0,
     },
   };
 
   try {
     const reg = await registerPushServiceWorker();
     if (reg && typeof reg.showNotification === 'function') {
-      await reg.showNotification(title, options);
+      await reg.showNotification(title, swOptions);
       return true;
     }
   } catch {
-    // Fallback to Notification constructor below
+    // Fallback to Window Notification constructor below
   }
 
   try {
-    new Notification(title, options);
+    const ntf = new Notification(title, {
+      body: swOptions.body,
+      icon: swOptions.icon,
+      badge: swOptions.badge,
+      tag: swOptions.tag,
+      renotify: true,
+      requireInteraction: true,
+      silent: false,
+      dir: 'rtl',
+      lang: 'ar',
+      data: swOptions.data,
+    });
+    ntf.onclick = () => {
+      try {
+        window.focus();
+      } catch {
+        // Ignore
+      }
+      if (orderCode) {
+        window.dispatchEvent(
+          new CustomEvent('piovera:open-order', { detail: { orderCode } })
+        );
+      }
+      ntf.close();
+    };
     return true;
   } catch {
     return false;
   }
+}
+
+async function subscribePushWithVapid(registration, vapidKey) {
+  const expectedKey = urlBase64ToUint8Array(vapidKey);
+  let subscription = await registration.pushManager.getSubscription();
+
+  // If an existing subscription uses a different/stale VAPID public key, renew it cleanly!
+  if (subscription) {
+    const existingAppServerKey = subscription.options?.applicationServerKey
+      ? new Uint8Array(subscription.options.applicationServerKey)
+      : null;
+    if (existingAppServerKey && !uint8ArraysEqual(existingAppServerKey, expectedKey)) {
+      try {
+        await subscription.unsubscribe();
+      } catch {
+        // Ignore unsubscribe error
+      }
+      subscription = null;
+    }
+  }
+
+  if (!subscription) {
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: expectedKey,
+    });
+  }
+
+  const json = subscription.toJSON();
+  const saveRes = await apiClient.post(
+    '/admin/push/subscribe',
+    {
+      endpoint: json.endpoint,
+      keys: json.keys,
+      contentEncoding:
+        (typeof PushManager !== 'undefined' &&
+          PushManager.supportedContentEncodings &&
+          PushManager.supportedContentEncodings[0]) ||
+        'aes128gcm',
+      deviceLabel: detectDeviceLabel(),
+    },
+    { auth: true }
+  );
+
+  return {
+    subscription,
+    subscribedDevices: Number(saveRes?.data?.subscribedDevices) || 1,
+  };
 }
 
 export const notificationService = {
@@ -150,7 +301,11 @@ export const notificationService = {
 
   async markRead(id) {
     if (isApiEnabled()) {
-      const res = await apiClient.patch(`/admin/notifications/${encodeURIComponent(id)}/read`, {}, { auth: true });
+      const res = await apiClient.patch(
+        `/admin/notifications/${encodeURIComponent(id)}/read`,
+        {},
+        { auth: true }
+      );
       return res?.data || null;
     }
 
@@ -169,7 +324,11 @@ export const notificationService = {
     }
 
     const now = new Date().toISOString();
-    const updated = this.getAllLocal().map((n) => ({ ...n, isRead: true, readAt: n.readAt || now }));
+    const updated = this.getAllLocal().map((n) => ({
+      ...n,
+      isRead: true,
+      readAt: n.readAt || now,
+    }));
     storage.set(KEY, updated);
     return true;
   },
@@ -208,18 +367,49 @@ export const notificationService = {
     return { supported: true, permission, subscribed };
   },
 
+  /**
+   * Silently ensure this device is subscribed & synced with the server
+   * whenever Notification.permission is already granted (e.g. after PWA restart or VAPID rotation).
+   */
+  async syncDevicePushIfGranted(knownVapidPublicKey = '') {
+    if (!isPushSupported() || Notification.permission !== 'granted') {
+      return { synced: false, subscribed: false };
+    }
+
+    const registration = await registerPushServiceWorker();
+    if (!registration) return { synced: false, subscribed: false };
+
+    if (!isApiEnabled() || !registration.pushManager) {
+      return { synced: true, subscribed: true, backgroundPush: false };
+    }
+
+    try {
+      let vapidKey = knownVapidPublicKey;
+      if (!vapidKey) {
+        const res = await apiClient.get('/admin/push/vapid-key', { auth: true });
+        vapidKey = res?.data?.publicKey || '';
+      }
+      if (!vapidKey) return { synced: false, subscribed: false };
+
+      const { subscribedDevices } = await subscribePushWithVapid(registration, vapidKey);
+      return { synced: true, subscribed: true, backgroundPush: true, subscribedDevices };
+    } catch {
+      return { synced: false, subscribed: false };
+    }
+  },
+
   async enableDevicePush(knownVapidPublicKey = '') {
     if (!isPushSupported()) {
       throw new Error('المتصفح لا يدعم إشعارات الخلفية');
     }
 
     if (isIosDevice() && !isStandalonePwa()) {
-      throw new Error('على iPhone: أضف الموقع إلى الشاشة الرئيسية أولاً ثم فعّل الإشعارات');
+      throw new Error('على iPhone: أضف تطبيق الإدارة للشاشة الرئيسية أولاً ثم فعّل الإشعارات');
     }
 
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') {
-      throw new Error('لم يتم السماح بالإشعارات من إعدادات المتصفح');
+      throw new Error('لم يتم السماح بالإشعارات من إعدادات الجهاز/المتصفح');
     }
 
     const registration = await registerPushServiceWorker();
@@ -227,7 +417,6 @@ export const notificationService = {
       throw new Error('تعذر تشغيل خدمة إشعارات الخلفية');
     }
 
-    // If backend API is enabled and PushManager is available, register real background Web Push subscription!
     if (isApiEnabled() && registration.pushManager) {
       let vapidKey = knownVapidPublicKey;
       if (!vapidKey) {
@@ -239,30 +428,12 @@ export const notificationService = {
         throw new Error('مفتاح إشعارات الخلفية غير متاح على الخادم');
       }
 
-      let subscription = await registration.pushManager.getSubscription();
-      if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(vapidKey),
-        });
-      }
-
-      const json = subscription.toJSON();
-      const saveRes = await apiClient.post(
-        '/admin/push/subscribe',
-        {
-          endpoint: json.endpoint,
-          keys: json.keys,
-          contentEncoding: (PushManager.supportedContentEncodings && PushManager.supportedContentEncodings[0]) || 'aes128gcm',
-          deviceLabel: detectDeviceLabel(),
-        },
-        { auth: true }
-      );
+      const { subscribedDevices } = await subscribePushWithVapid(registration, vapidKey);
 
       return {
         subscribed: true,
         backgroundPush: true,
-        subscribedDevices: Number(saveRes?.data?.subscribedDevices) || 1,
+        subscribedDevices,
       };
     }
 
@@ -291,26 +462,36 @@ export const notificationService = {
     return { subscribed: false, subscribedDevices };
   },
 
-  async sendTestAlert() {
+  async sendTestAlert({ mode = 'normal' } = {}) {
+    const isAlarm = mode === 'alarm';
+
     if (isApiEnabled()) {
-      const res = await apiClient.post('/admin/push/test', {}, { auth: true });
+      const res = await apiClient.post('/admin/push/test', { mode }, { auth: true });
       const data = res?.data || {};
       if ((Number(data.sent) || 0) === 0) {
         await showSystemNotification({
-          title: 'Piovera',
-          body: 'إشعار تجريبي — تنبيهات الطلبات مفعّلة على هذا الجهاز',
-          tag: 'piovera-test-local',
-          type: 'test',
+          title: isAlarm ? '🔔 تجربة إنذار طلب جديد — Piovera' : 'Piovera — إشعارات الجهاز',
+          body: isAlarm
+            ? 'هكذا يعمل إنذار الطلبات الجديدة على جهازك ويستمر لمدة دقيقة حتى ترد'
+            : 'إشعار تجريبي — إشعارات الجهاز مفعّلة وتظهر خارج التطبيق بنجاح',
+          tag: isAlarm ? `piovera-test-alarm-${Date.now()}` : `piovera-test-local-${Date.now()}`,
+          type: isAlarm ? 'test_alarm' : 'test',
+          isAlarm,
+          alarmDurationSec: isAlarm ? 60 : 0,
         });
       }
       return data;
     }
 
     await showSystemNotification({
-      title: 'Piovera',
-      body: 'إشعار تجريبي — تنبيهات الطلبات مفعّلة على هذا الجهاز',
-      tag: 'piovera-test-local',
-      type: 'test',
+      title: isAlarm ? '🔔 تجربة إنذار طلب جديد — Piovera' : 'Piovera — إشعارات الجهاز',
+      body: isAlarm
+        ? 'هكذا يعمل إنذار الطلبات الجديدة على جهازك ويستمر لمدة دقيقة حتى ترد'
+        : 'إشعار تجريبي — إشعارات الجهاز مفعّلة وتظهر خارج التطبيق بنجاح',
+      tag: isAlarm ? `piovera-test-alarm-${Date.now()}` : `piovera-test-local-${Date.now()}`,
+      type: isAlarm ? 'test_alarm' : 'test',
+      isAlarm,
+      alarmDurationSec: isAlarm ? 60 : 0,
     });
     return { sent: 1, failed: 0, total: 1 };
   },
